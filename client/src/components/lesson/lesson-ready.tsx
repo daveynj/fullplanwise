@@ -23,6 +23,8 @@ interface StudentMemoryNote {
   studentName: string;
   earlierWords: number;
   earlierWordList?: string[];
+  /** Earlier words the server found in this lesson's reading (it checks all of them, not only the named ones). */
+  reusedInReading?: string[];
 }
 
 interface LessonReadyProps {
@@ -103,7 +105,11 @@ export function LessonReady({ lesson, onMakeNext, canMakeNext, freeLessonsLeft, 
   const earlierList = note?.earlierWordList ?? [];
   const earlierCount = note?.earlierWords ?? 0;
   const buildsOnEarlier = earlierCount > 0;
-  const backInReading = buildsOnEarlier ? earlierWordsInReading(lesson.content, earlierList) : { words: [], sentences: [] };
+  // The named list stops at 40 words, so also look for the earlier words the
+  // server already found in the reading.
+  const backInReading = buildsOnEarlier
+    ? earlierWordsInReading(lesson.content, [...earlierList, ...(note?.reusedInReading ?? [])])
+    : { words: [], sentences: [] };
   const hiddenEarlier = earlierCount - Math.min(earlierList.length, EARLIER_WORDS_SHOWN);
 
   const copyClassLink = async () => {
