@@ -117,6 +117,7 @@ export function buildLandingPrerenderHtml(): string {
       .map((proof) => `<li>${e(proof.text)}${proof.href && proof.linkLabel ? ` <a href="${e(proof.href)}">${e(proof.linkLabel)}</a>` : ''}</li>`)
       .join('')}</ul>
     <p>${e(hero.chatgptLine)}</p>
+    <blockquote><p>&ldquo;${e(hero.teacherQuote.text)}&rdquo;</p><p>${e(hero.teacherQuote.attribution)}</p></blockquote>
     <p>
       <a class="lp-btn" href="/auth?register=true">${e(hero.primaryCta)}</a>
       <a class="lp-btn lp-btn-alt" href="#sample-lesson">${e(hero.secondaryCta)}</a>

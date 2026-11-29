@@ -69,6 +69,15 @@ export const hero = {
   /** The answer to "ChatGPT does this free", shown under the proof points. */
   chatgptLine:
     "Already use ChatGPT? It starts from nothing every Monday. PlanWise remembers Maria's words, so you don't have to paste them back in.",
+  /**
+   * A real teacher's words, quoted exactly from her email (4 Aug 2026), shown
+   * without her name because we have not asked her permission to name her.
+   * Don't edit the wording; don't add invented quotes.
+   */
+  teacherQuote: {
+    text: 'Just wanted to let you know that I am really enjoying your platform, thus far I have thrown some pretty technical stuff at it and it has surpassed my expectations.',
+    attribution: 'An online English teacher using PlanWise ESL, by email',
+  },
   audienceIntro: "Who it's for:",
   audience: [
     'Online English tutors on Preply, italki, Cambly and other platforms.',
