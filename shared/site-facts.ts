@@ -56,6 +56,8 @@ export const organizationSameAs = [
   'https://www.g2.com/products/planwise-esl/reviews',
   'https://www.capterra.com/p/10296345/PlanWise-ESL/',
   'https://www.trustpilot.com/review/planwiseesl.com',
+  // Crunchbase company profile (checked live 29 Nov 2026).
+  'https://www.crunchbase.com/organization/planwise-esl',
 ] as const;
 
 /** Real public profiles representing founder Dave Jackson. */
@@ -63,6 +65,7 @@ export const founderSameAs = [
   siteFacts.founderSite,
   'https://x.com/DaveTeacher1',
   'https://www.youtube.com/@EnglishteacherDave',
+  'https://www.crunchbase.com/person/dave-jackson-49a4',
 ] as const;
 
 /**
