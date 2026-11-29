@@ -8,7 +8,8 @@ import {
   FormField, 
   FormItem, 
   FormLabel, 
-  FormMessage 
+  FormMessage,
+  FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -31,6 +32,8 @@ const studentFormSchema = z.object({
   cefrLevel: z.string().min(1, "Please select a CEFR level"),
   email: z.string().email("Invalid email address").or(z.string().length(0)),
   notes: z.string(),
+  // Words the student already knows, before PlanWise (server/student-known-words.ts).
+  knownWords: z.string().optional(),
 });
 
 type StudentFormValues = z.infer<typeof studentFormSchema>;
@@ -46,13 +49,17 @@ export function StudentForm({
   isSubmitting = false, 
   defaultValues 
 }: StudentFormProps) {
+  // Editing a student: pasted words are added to their list, never replacing it.
+  const editing = Boolean(defaultValues);
   const form = useForm<StudentFormValues>({
     resolver: zodResolver(studentFormSchema),
-    defaultValues: defaultValues || {
+    defaultValues: {
       name: "",
       cefrLevel: "",
       email: "",
       notes: "",
+      knownWords: "",
+      ...defaultValues,
     },
   });
 
@@ -131,6 +138,28 @@ export function StudentForm({
           )}
         />
         
+        <FormField
+          control={form.control}
+          name="knownWords"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{editing ? "Add words they already know (optional)" : "Words they already know (optional)"}</FormLabel>
+              <FormControl>
+                <Textarea
+                  placeholder="Paste words or phrases, separated by commas or new lines: negotiate, look forward to, deadline"
+                  className="resize-none"
+                  rows={3}
+                  {...field}
+                />
+              </FormControl>
+              <FormDescription>
+                From your own notes or earlier lessons. Their lessons won't teach these as new words, and may reuse them where they fit.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
         <div className="flex justify-end">
           <Button 
             type="submit" 

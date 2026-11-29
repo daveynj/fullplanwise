@@ -70,7 +70,9 @@ const mockStorage = {
   getStudentByPageToken: vi.fn(async (token: string) => (token === TOKEN ? { ...STUDENT } : undefined)),
   getStudentLessons: vi.fn(async () => ASSIGNMENTS),
   getStudentVocabulary: vi.fn(async () => [
-    { id: 3, studentId: 5, lessonId: 43, word: "commute", definition: "the journey to work", kind: "word", learnedAt: new Date("2026-10-21T00:00:00Z"), originLessonTitle: null, practiceLevel: 0, nextPracticeAt: null, lastPractisedAt: null },
+    { id: 3, studentId: 5, lessonId: 43, word: "commute", definition: "the journey to work", kind: "word", learnedAt: new Date("2026-10-21T00:00:00Z"), originLessonTitle: null, practiceLevel: 0, nextPracticeAt: null, lastPractisedAt: null, source: "lesson" },
+    // A word the teacher said Shingo already knew: never on his page or flashcards.
+    { id: 6, studentId: 5, lessonId: null, word: "deadline", definition: null, kind: null, learnedAt: new Date("2026-10-01T00:00:00Z"), originLessonTitle: null, practiceLevel: 0, nextPracticeAt: null, lastPractisedAt: null, source: "known" },
   ]),
   checkLessonAssignment: vi.fn(async (_studentId: number, lessonId: number) => ASSIGNMENTS.find((a) => a.lessonId === lessonId)),
   getLesson: vi.fn(async (id: number) => ({ ...ASSIGNMENTS.find((a) => a.lessonId === id)!.lesson, grammarSpotlight: null, content: CONTENT })),
@@ -380,7 +382,8 @@ describe("ideas and lessons the student makes", () => {
     const [params, avoid] = generateLesson.mock.calls[0] as unknown as [any, string[]];
     expect(params).toMatchObject({ cefrLevel: "B2", topic: "Talking about my hobbies", studentId: 5, focus: "general", lessonLength: 60 });
     expect(params.components).toContain("expressions");
-    expect(avoid).toEqual(["commute", "interview"]);
+    // Learned words, the word the teacher said he knew, then planned lessons' words.
+    expect(avoid).toEqual(["commute", "deadline", "interview"]);
     expectNothingPrivate(JSON.stringify(generateLesson.mock.calls));
 
     const [savedJob, savedFor, lesson] = mockStorage.completeStudentLessonJob.mock.calls[0];
