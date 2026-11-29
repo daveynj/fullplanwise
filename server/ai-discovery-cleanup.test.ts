@@ -122,11 +122,13 @@ describe("AI discovery cleanup (option 1)", () => {
       "https://www.g2.com/products/planwise-esl/reviews",
       "https://www.capterra.com/p/10296345/PlanWise-ESL/",
       "https://www.trustpilot.com/review/planwiseesl.com",
+      "https://www.crunchbase.com/organization/planwise-esl",
     ]);
     expect([...founderSameAs]).toEqual([
       "https://speakwithdave.com",
       "https://x.com/DaveTeacher1",
       "https://www.youtube.com/@EnglishteacherDave",
+      "https://www.crunchbase.com/person/dave-jackson-49a4",
     ]);
     expect(founderPerson).not.toHaveProperty("description");
 
