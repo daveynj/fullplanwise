@@ -77,6 +77,8 @@ import multer from 'multer';
 import { sendGaEvent } from './ga-measurement';
 import { ensureUserSignupDate } from './user-signup-date-schema';
 import { getActivationReport } from './activation-funnel';
+import { getScoreboard, scoreboardTokenMatches } from './scoreboard';
+import { ensureSignupSourceColumns } from './signup-source-schema';
 import { siteFacts } from '@shared/site-facts';
 
 // In-memory job store for async lesson generation
@@ -163,6 +165,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // users.created_at (sign-up date) for the admin activation report. Not in
   // the drizzle users schema, so nothing else waits for it.
   void ensureUserSignupDate().catch(() => {});
+  void ensureSignupSourceColumns().catch(() => {});
   app.use("/api", async (_req, _res, next) => {
     await ensureStudentPageSchema();
     next();
@@ -1905,6 +1908,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error building activation report:", error);
       res.status(500).json({ message: "Could not build the activation report" });
+    }
+  });
+
+  // Team scoreboard: counts only. A signed-in admin, or the analytics job with
+  // `Authorization: Bearer <SCOREBOARD_TOKEN>` (token access is off when unset).
+  app.get("/api/admin/scoreboard", async (req, res) => {
+    try {
+      res.set("Cache-Control", "no-store");
+      const tokenAllowed = scoreboardTokenMatches(req.headers.authorization, process.env.SCOREBOARD_TOKEN);
+      if (!tokenAllowed) {
+        if (!req.isAuthenticated()) return res.status(401).json({ message: "Unauthorized" });
+        const currentUser = await storage.getUser(req.user!.id);
+        if (!currentUser?.isAdmin) {
+          return res.status(403).json({ message: "Unauthorized. Admin privileges required." });
+        }
+      }
+      res.json(await getScoreboard());
+    } catch (error) {
+      console.error("Error building the scoreboard:", error);
+      res.status(500).json({ message: "Could not build the scoreboard" });
     }
   });
 
