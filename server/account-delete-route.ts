@@ -86,12 +86,12 @@ export function createAccountDeleteRoute(overrides: Partial<AccountDeleteDeps> =
   const deps = { ...defaultDeps, ...overrides };
   return async function accountDeleteRoute(req: Request, res: Response) {
     const userId = req.user?.id;
-    if (!userId) return res.status(401).json({ message: "Please sign in." });
-    if (!deps.limiter.allow(String(userId))) {
-      return res.status(429).json({ message: "Too many attempts. Please try again later." });
-    }
+    if (!userId || req.isAuthenticated?.() === false) return res.status(401).json({ message: "Please sign in." });
     if (!req.is("application/json") || req.body?.confirm !== ACCOUNT_DELETE_CONFIRM_WORD) {
       return res.status(400).json({ message: `Type ${ACCOUNT_DELETE_CONFIRM_WORD} to confirm.` });
+    }
+    if (!deps.limiter.allow(String(userId))) {
+      return res.status(429).json({ message: "Too many attempts. Please try again later." });
     }
     try {
       const user = await deps.getUser(userId);

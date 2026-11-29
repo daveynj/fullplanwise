@@ -138,7 +138,9 @@ export class MailchimpService {
       return { success: false, error: 'Service not initialized' };
     }
     try {
-      await this.client.lists.deleteListMember(this.listId, subscriberHash(email));
+      // deleteListMember (Mailchimp's "archive") exists at runtime but is missing from the installed typings.
+      await (this.client.lists as unknown as { deleteListMember(listId: string, hash: string): Promise<unknown> })
+        .deleteListMember(this.listId, subscriberHash(email));
       return { success: true };
     } catch (error: any) {
       const status = error?.status ?? error?.response?.status;

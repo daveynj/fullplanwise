@@ -164,6 +164,7 @@ function fakeRes() {
   return res as Response & { statusCode: number; body: any };
 }
 function fakeReq(body: unknown, user: unknown = { id: 5 }): Request {
+  // Pass null for a signed-out request (undefined would use the default user).
   return {
     user,
     body,
@@ -202,7 +203,7 @@ describe("POST /api/account/delete", () => {
     await route(fakeReq({ confirm: "delete" }), wrong);
     expect(wrong.statusCode).toBe(400);
     const out = fakeRes();
-    await route(fakeReq({ confirm: "DELETE" }, undefined), out);
+    await route(fakeReq({ confirm: "DELETE" }, null), out);
     expect(out.statusCode).toBe(401);
     expect(calls).toEqual([]);
   });
