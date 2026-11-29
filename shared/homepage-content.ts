@@ -493,7 +493,7 @@ export const footer = {
   ],
   aboutItems: ['Created by an ESL teacher', 'CEFR A1–C2', 'Built for one-to-one and online classes'],
   social: {
-    linkedin: 'https://www.linkedin.com/in/davidjackson113',
+    youtube: 'https://www.youtube.com/@EnglishteacherDave',
     twitter: 'https://x.com/DaveTeacher1',
   },
   copyright: `© ${new Date().getFullYear()} ${brand}. Created by Dave Jackson, ESL Teacher.`,

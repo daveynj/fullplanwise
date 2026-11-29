@@ -292,7 +292,7 @@ const about: MarketingPage = {
     {
       heading: 'Get in touch',
       paragraphs: [
-        'I read every message, and many of PlanWise ESL’s features came from teachers’ suggestions. Email me at [dave@planwiseesl.com](mailto:dave@planwiseesl.com), or find me on [LinkedIn](https://www.linkedin.com/in/davidjackson113), [X](https://x.com/DaveTeacher1) and my tutoring site, [speakwithdave.com](https://speakwithdave.com).',
+        'I read every message, and many of PlanWise ESL’s features came from teachers’ suggestions. Email me at [dave@planwiseesl.com](mailto:dave@planwiseesl.com), or find me on [YouTube](https://www.youtube.com/@EnglishteacherDave), [X](https://x.com/DaveTeacher1) and my tutoring site, [speakwithdave.com](https://speakwithdave.com).',
       ],
     },
   ],

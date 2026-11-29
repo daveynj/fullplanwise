@@ -224,7 +224,7 @@ export function buildLandingPrerenderHtml(): string {
     <ul>${quickLinksHtml}</ul>
     <ul>${footer.aboutItems.map((i) => `<li>${e(i)}</li>`).join('')}</ul>
     <p>
-      <a href="${e(footer.social.linkedin)}" rel="noopener noreferrer">LinkedIn</a> &bull;
+      <a href="${e(footer.social.youtube)}" rel="noopener noreferrer">YouTube</a> &bull;
       <a href="${e(footer.social.twitter)}" rel="noopener noreferrer">X (Twitter)</a>
     </p>
     <p>${e(footer.copyright)}</p>
