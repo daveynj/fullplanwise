@@ -21,6 +21,7 @@ import { hasLevelTopicPage, levelTopicCounts, levelTopicPages, parseLevelTopicPa
 import { registerPublicLessonTagRoutes } from "./public-lesson-tag-routes";
 import { registerMcpRoutes } from "./mcp-server";
 import { registerClassStageRoutes } from "./class-stage";
+import { ClassEventRecorder, classLoopTablesReady, registerClassLoopRoutes } from "./class-loop";
 import { serveLessonShareImage } from "./lesson-share-image";
 import { ensureStudentPageSchema } from "./student-page-schema";
 import { registerStudentPageRoutes } from "./student-page-routes";
@@ -78,6 +79,8 @@ import multer from 'multer';
 import { sendGaEvent } from './ga-measurement';
 import { ensureUserSignupDate } from './user-signup-date-schema';
 import { getActivationReport } from './activation-funnel';
+import { getScoreboard, scoreboardTokenMatches } from './scoreboard';
+import { ensureSignupSourceColumns } from './signup-source-schema';
 import { siteFacts } from '@shared/site-facts';
 
 // In-memory job store for async lesson generation
@@ -164,6 +167,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // users.created_at (sign-up date) for the admin activation report. Not in
   // the drizzle users schema, so nothing else waits for it.
   void ensureUserSignupDate().catch(() => {});
+  void ensureSignupSourceColumns().catch(() => {});
   app.use("/api", async (_req, _res, next) => {
     await ensureStudentPageSchema();
     next();
@@ -1703,7 +1707,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (req.query.format === 'html') {
         // Generate HTML document
         const pdfService = await getPdfGeneratorService();
-        const htmlContent = await pdfService.generateVocabularyReviewHTML(lessonData);
+        const htmlContent = await pdfService.generateVocabularyReviewHTML(lessonData, { printButton: true });
 
         // Set headers for HTML download
         const htmlFilename = `vocabulary-review-${lesson.title.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase()}.html`;
@@ -1909,6 +1913,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Team scoreboard: counts only. A signed-in admin, or the analytics job with
+  // `Authorization: Bearer <SCOREBOARD_TOKEN>` (token access is off when unset).
+  app.get("/api/admin/scoreboard", async (req, res) => {
+    try {
+      res.set("Cache-Control", "no-store");
+      const tokenAllowed = scoreboardTokenMatches(req.headers.authorization, process.env.SCOREBOARD_TOKEN);
+      if (!tokenAllowed) {
+        if (!req.isAuthenticated()) return res.status(401).json({ message: "Unauthorized" });
+        const currentUser = await storage.getUser(req.user!.id);
+        if (!currentUser?.isAdmin) {
+          return res.status(403).json({ message: "Unauthorized. Admin privileges required." });
+        }
+      }
+      res.json(await getScoreboard());
+    } catch (error) {
+      console.error("Error building the scoreboard:", error);
+      res.status(500).json({ message: "Could not build the scoreboard" });
+    }
+  });
+
   // Admin analytics endpoint  
   app.get("/api/admin/analytics", ensureAuthenticated, async (req, res) => {
     try {
@@ -1930,10 +1954,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Connector for AI assistants: search and open the free lesson library.
   registerMcpRoutes(app, storage);
   // Class screen ↔ teacher presenter: which lesson stage is open right now.
+  // Closing the class loop (server/class-loop.ts): class opened / last stage
+  // reached are saved, plus "Send <Name> their page", "How did the class go?"
+  // and the teacher home's "Taught it?" list.
+  void classLoopTablesReady(pool);
+  const classEvents = new ClassEventRecorder(pool);
   registerClassStageRoutes(app, {
     getLesson: (id) => storage.getLesson(id),
     ensureAuthenticated,
     parseId: parseIdParam,
+    recordStage: (lessonId, stage) => classEvents.recordStage(lessonId, stage),
+  });
+  registerClassLoopRoutes(app, {
+    db: pool,
+    ensureAuthenticated,
+    parseId: parseIdParam,
+    getStudent: (id) => storage.getStudent(id),
+    updateStudent: (id, updates) => storage.updateStudent(id, updates),
+    getLesson: (id) => storage.getLesson(id),
+    events: classEvents,
   });
 
   // Admin lessons browser endpoint

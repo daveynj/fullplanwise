@@ -32,8 +32,8 @@ export const homepageMeta = {
     'ready-to-teach ESL lessons',
     'AI ESL lesson generator',
     'ESL lessons made for each student',
-    'CEFR lesson plans',
-    'lesson plans for online English tutors',
+    'CEFR ESL lessons',
+    'ready-made lessons for online English tutors',
     'Preply italki lessons',
     'ESL vocabulary tracking',
     'AI for English teachers',
@@ -43,23 +43,39 @@ export const homepageMeta = {
   imageAlt: `${brand} — CEFR-aligned, ready-to-teach ESL lessons in minutes.`,
 };
 
+const heroProofs: { text: string; href?: string; linkLabel?: string }[] = [
+  { text: 'Open a real B2 lesson first: no sign-up, nothing hidden.', href: '#sample-lesson', linkLabel: 'Open the lesson' },
+  {
+    text: 'Each student gets their own page: every lesson, flashcards and a printable word sheet. No login for them.',
+    href: '/student-experience',
+    linkLabel: 'See a student page',
+  },
+  { text: 'Built by Dave Jackson, teaching English since 2015, who uses it with his own students.' },
+];
+
 export const hero = {
-  badge: 'For online tutors, freelance teachers and small language schools',
-  heading: `Finished ESL lessons in ${generationTime}, made for each student`,
+  badge: 'For Preply, italki and Cambly tutors, and freelance teachers',
+  heading: "Your student's next lesson, ready in 2 minutes, built on the words they already know.",
   subheading:
-    `Type your student's topic and level. In ${generationTime} you have a complete lesson to screen-share or print: key words with pictures, a reading at their level, practice and discussion. ${brand} remembers each student's words, so the next lesson builds on this one.`,
-  benefits: [
-    'Get your evenings back: no more unpaid prep, even when a student arrives with a new topic.',
-    "Lessons your student cares about: their job, their hobby, this morning's news, at their CEFR level (A1–C2).",
-    'Students who keep booking: each lesson builds on the words they already know, and they get a private page with their lessons and flashcards.',
-  ],
+    `Type your student's first name, pick their level and a topic. ${brand} writes a finished lesson to screen-share and remembers the words each student has learned. Next week's lesson never re-teaches them, and brings earlier ones back where they fit naturally.`,
+  /** The three proof points under the headline. */
+  proofs: heroProofs,
+  /** The line under the button. */
+  buttonNote: `${trialText} · No card · You keep every lesson you make`,
+  /** The part of the line that follows the trial or end-date wording. */
+  buttonNoteTail: 'No card · You keep every lesson you make',
+  /** Plain-text version of the proof points, for llms-full.txt. */
+  benefits: heroProofs.map((p) => p.text),
+  /** The answer to "ChatGPT does this free", shown under the proof points. */
+  chatgptLine:
+    "Already use ChatGPT? It starts from nothing every Monday. PlanWise remembers Maria's words, so you don't have to paste them back in.",
   audienceIntro: "Who it's for:",
   audience: [
-    'Online English tutors on Preply, italki and other platforms.',
+    'Online English tutors on Preply, italki, Cambly and other platforms.',
     'Freelance teachers with their own private students.',
     'Small language schools that want the same quality from every teacher.',
   ],
-  primaryCta: 'Make your first lesson free',
+  primaryCta: "Make my first student's lesson free",
   secondaryCta: 'See a real lesson',
   noCardNote: 'No credit card required',
   freeLessonsNote: trialText,
@@ -81,7 +97,7 @@ export const hero = {
  */
 export const definition = {
   heading: `What is ${brand}?`,
-  text: `${brand} makes finished, ready-to-teach English lessons in ${generationTime}, made for each of your students. Choose a student, a CEFR level (A1–C2) and any topic, and it writes a complete conversation lesson: five key words with pictures and pronunciation, a reading at the student's level, practice exercises, discussion questions and a study PDF. It remembers the words each student has learned, so their next lesson teaches new words and reuses familiar ones where they fit, and each student gets a private page with their lessons and flashcards. It was built by Dave Jackson, a British ESL teacher since 2015, who uses it with his own students.`,
+  text: `${brand} makes finished, ready-to-teach English lessons in ${generationTime}, made for each of your students. Type a student’s first name, pick their level (A1–C2) and a topic, and it writes a complete conversation lesson: five key words with pictures and pronunciation, a reading at the student's level, practice exercises, discussion questions and a study PDF. It remembers the words each student has learned, so their next lesson teaches new words and reuses familiar ones where they fit, and each student gets a private page with their lessons and flashcards. It was built by Dave Jackson, a British ESL teacher since 2015, who uses it with his own students.`,
 };
 
 /** Real lesson titles from two of Dave's courses (one personalised, one general). */
@@ -133,7 +149,7 @@ export const problem = {
     items: [
       'Re-explain your student, their level and their goals every time',
       'One long block of text to copy, check and format',
-      'The level drifts: a B1 reading comes back full of C1 words',
+      'Keeping the level right is up to you, every time',
       'No record of the words you have already taught, and no student practice tools',
     ],
   },
@@ -142,7 +158,7 @@ export const problem = {
     items: [
       'Pick the student, the level and any topic—or let the student create a custom lesson on their own subject',
       'A complete lesson, ready to screen-share: key words with pictures, a reading, practice, discussion and a study PDF',
-      'Written for the CEFR level you choose and checked section by section before you see it',
+      'Written at the CEFR level you choose, with the structure and answers checked by code before you see it',
       "Each student's words remembered, so the next lesson builds on them, plus a private page with flashcards",
     ],
   },
@@ -178,7 +194,7 @@ export const features = {
     {
       icon: 'shield' as FeatureIcon,
       title: 'Checked before you teach',
-      text: 'Every new lesson is checked automatically before it is saved, and a broken exercise is fixed or remade, so you don’t find a bad question mid-class.',
+      text: 'The lesson’s structure and its quiz and gap-fill answers are checked by code before it is saved, so you are less likely to find a broken question mid-class. The wording and level are the AI’s judgement, so give each lesson a quick look.',
     },
     {
       icon: 'monitor' as FeatureIcon,
@@ -191,10 +207,10 @@ export const features = {
 /** The research-based lesson sequence, summarised (full version: /how-it-works). */
 export const science = {
   heading: 'Built on How People Actually Learn Languages',
-  intro: 'Every lesson follows a scientific pedagogical formula—not a generic worksheet—and every stage prepares the student for the next.',
+  intro: 'Every lesson follows the same teaching sequence—not a generic worksheet—and every stage prepares the student for the next.',
   points: [
     { title: 'Warm-up recall', text: 'Opening discussion questions activate the vocabulary and ideas the student already knows about the subject.' },
-    { title: 'Pre-teach with depth', text: 'Five key words taught with pronunciation guides, levelled definitions, examples, word families, usage notes and pictures so ~96% of the reading is familiar.' },
+    { title: 'Pre-teach with depth', text: 'Five key words taught with pronunciation guides, levelled definitions, examples, word families, usage notes and pictures, so the reading holds fewer surprises.' },
     { title: 'Read in context', text: 'A CEFR-levelled reading uses each target word two or three times in natural context, paired with comprehension questions.' },
     { title: 'Recall flashcards', text: 'In-lesson flashcards prompt the student to recall each word’s meaning from memory and create their own original sentence.' },
     { title: 'Synonyms & semantic maps', text: 'Exploring synonyms, antonyms, related concepts and contexts deepens lexical understanding beyond a single definition.' },
@@ -230,8 +246,8 @@ export const steps = {
   items: [
     {
       number: 1,
-      title: 'Choose the student and level',
-      text: 'Pick one of your students and their CEFR level, from A1 to C2.',
+      title: 'Type the student’s first name and pick their level',
+      text: 'Add your student by first name and choose their CEFR level, from A1 to C2.',
     },
     {
       number: 2,
@@ -290,10 +306,10 @@ export const verifiableProof = {
     'No sign-up needed: open real lessons, follow one student through four lessons, or compare PlanWise with other ESL tools.',
   items: [
     {
-      badge: '36 items · 0 duplicates',
+      badge: 'One student, four lessons',
       title: 'One student, four lessons',
-      text: 'Four B2 lessons in a row for one sample student: 36 key words with none repeated, and familiar words coming back in later readings and questions.',
-      linkLabel: 'Inspect all 4 live lessons',
+      text: 'Four B2 lessons in a row for one sample student. Open them and see how each lesson builds on the words before it.',
+      linkLabel: 'Open all 4 live lessons',
       href: '/compare/student-memory-proof',
     },
     {
@@ -319,7 +335,7 @@ export const finalCta = {
     { value: '1–2 min', label: 'To a complete lesson' },
     { value: 'A1–C2', label: 'Every CEFR level' },
     { value: '1 page', label: 'For each of your students' },
-    { value: '5', label: 'New words per lesson, each met 5–6 times' },
+    { value: '5', label: 'New words per lesson, with pictures and pronunciation' },
   ],
   lead: `Try ${brand} free for ${siteFacts.trialDays} days and make as many lessons as you like.`,
   leadEmphasis: `free for ${siteFacts.trialDays} days`,
@@ -349,7 +365,7 @@ export const faq = {
       answer: [
         {
           type: 'text',
-          text: `Pre-made ESL libraries give every student the same fixed catalogue of generic lessons and do not track what an individual learner has already studied. ${brand} generates a fresh, CEFR-levelled lesson on any subject in ${generationTime} following a complete pedagogical sequence (warm-up recall, vocabulary with word families and usage notes, levelled reading, recall flashcards, synonyms and antonyms, targeted exercises, and deep discussion), remembers each student’s words so the next lesson builds on them, lets students create custom lessons on any subject, and includes a learner dashboard and downloadable study PDF. `,
+          text: `Pre-made ESL libraries give every student the same fixed catalogue of generic lessons and do not remember what an individual learner has already studied. ${brand} generates a fresh, CEFR-levelled lesson on any subject in ${generationTime} following a complete pedagogical sequence (warm-up recall, vocabulary with word families and usage notes, levelled reading, recall flashcards, synonyms and antonyms, targeted exercises, and deep discussion), remembers each student’s words so the next lesson builds on them, lets students create custom lessons on any subject, and includes a learner dashboard and downloadable study PDF. `,
         },
         { type: 'link', href: '/how-it-works', text: 'See the pedagogy behind every lesson' },
         { type: 'text', text: '.' },
@@ -360,7 +376,7 @@ export const faq = {
       answer: [
         {
           type: 'text',
-          text: `A general chatbot starts from nothing every time and returns an unformatted block of text. ${brand} follows the same tested lesson structure every time, keeps to the CEFR level you chose, remembers each student’s words across lessons, verifies every section before saving, exports a complete study PDF, and gives every student a private learner dashboard with flashcards. `,
+          text: `A general chatbot starts from nothing every time and returns an unformatted block of text. ${brand} follows the same lesson structure each time, writes at the CEFR level you chose, remembers each student’s words across lessons, checks the lesson’s structure and answers by code before saving, exports a complete study PDF, and gives every student a private page with flashcards. `,
         },
         { type: 'link', href: '/compare/chatgpt', text: 'Compare PlanWise ESL vs ChatGPT' },
         { type: 'text', text: '.' },
@@ -382,7 +398,7 @@ export const faq = {
       answer: [
         {
           type: 'text',
-          text: 'You choose the level, and the reading length, sentence style and the words used in definitions follow fixed rules for that level: at A1, for example, definitions use only the 500 most common English words. Every new lesson is checked section by section before it is saved. You can judge for yourself: ',
+          text: 'You choose the level, and the AI writes the reading, the definitions and the questions for that level, guided by the CEFR descriptors. The level is the AI’s judgement, not a measured word count, so look over a lesson before you teach it. The lesson’s structure and answers are checked by code before it is saved. You can judge for yourself: ',
         },
         {
           type: 'link',
@@ -397,7 +413,7 @@ export const faq = {
       answer: [
         {
           type: 'text',
-          text: 'Yes. When you make a lesson for a student, PlanWise avoids words they already know and words planned in their upcoming lessons, and reuses familiar words in new readings and questions where they fit. When you press "We did this" after class, that lesson’s words join the student’s list.',
+          text: 'Yes. When you make a lesson for a student, PlanWise asks the AI to avoid words they already know and words planned in their upcoming lessons, and reuses familiar words in new readings and questions where they fit. When you press "We did this" after class, that lesson’s words join the student’s list.',
         },
       ] as FaqAnswerPart[],
     },
@@ -490,6 +506,8 @@ export const footer = {
     { label: 'PlanWise vs ChatGPT', href: '/compare/chatgpt' },
     { label: 'ESL Teaching Blog', href: '/blog' },
     { label: 'About', href: '/about' },
+    { label: 'Privacy', href: '/privacy' },
+    { label: 'Terms', href: '/terms' },
   ],
   aboutItems: ['Created by an ESL teacher', 'CEFR A1–C2', 'Built for one-to-one and online classes'],
   social: {

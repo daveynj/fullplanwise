@@ -10,7 +10,7 @@ export function TopRemixBanner({ title, href }: TopRemixBannerProps) {
   return (
     <aside className="my-5 max-w-4xl mx-auto rounded-lg border border-[#edc437]/40 bg-[#051d40] px-4 py-3 text-[#fdfdfd] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 print:hidden">
       <p className="text-sm">
-        Teaching <span className="font-semibold text-[#edc437]">{title}</span> to one student? Start from this title, choose the student in the generator, and PlanWise ESL makes a new version at their level that avoids words they&apos;ve already learned. You can also change the CEFR level or adapt it to their job.
+        Teaching <span className="font-semibold text-[#edc437]">{title}</span> to one student? Make a lesson like this for your own student: type their first name, pick their level and a topic. PlanWise ESL remembers the words they learn.
       </p>
       <a
         href={href}
@@ -34,7 +34,7 @@ export function VocabFlashcardCTA({ href }: VocabFlashcardCTAProps) {
           Help students remember these words beyond today&apos;s lesson.
         </p>
         <p className="text-xs text-slate-600 mt-0.5">
-          Mark lessons complete from a student&apos;s page to add their vocabulary to spaced-repetition flashcards and recycle it in future lessons.
+          Mark lessons complete from a student&apos;s page to add their vocabulary to spaced-repetition flashcards, and PlanWise ESL reuses earlier words in future lessons where they fit naturally.
         </p>
       </div>
       <a

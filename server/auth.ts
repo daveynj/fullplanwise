@@ -14,6 +14,7 @@ import { isEmailAddress, mailConfig, sendMail } from "./mailer";
 import { buildPasswordResetEmail, RecentLimit, RESET_LINK_MINUTES } from "./password-reset-email";
 import { publicAppUrl } from "./public-app-url";
 import { registrationRateLimit, shortHash } from "./registration-rate-limit";
+import { saveSignupSource } from "./signup-source-schema";
 
 // Reset requests: a few an hour for one address, and a ceiling per visitor,
 // so the form can't be used to flood someone's inbox.
@@ -202,6 +203,7 @@ export function setupAuth(app: Express) {
       });
       
       console.log(`User created successfully with ID: ${user.id}`);
+      await saveSignupSource(user.id, req.body.signupSource);
       
       // Add user to email marketing list (Mailchimp)
       if (req.body.email) {

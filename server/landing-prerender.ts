@@ -113,12 +113,15 @@ export function buildLandingPrerenderHtml(): string {
     <p>${e(hero.badge)}</p>
     <h1>${e(hero.heading)}</h1>
     <p class="lp-lead">${e(hero.subheading)}</p>
-    <ul>${list(hero.benefits)}</ul>
+    <ul>${hero.proofs
+      .map((proof) => `<li>${e(proof.text)}${proof.href && proof.linkLabel ? ` <a href="${e(proof.href)}">${e(proof.linkLabel)}</a>` : ''}</li>`)
+      .join('')}</ul>
+    <p>${e(hero.chatgptLine)}</p>
     <p>
       <a class="lp-btn" href="/auth?register=true">${e(hero.primaryCta)}</a>
       <a class="lp-btn lp-btn-alt" href="#sample-lesson">${e(hero.secondaryCta)}</a>
     </p>
-    <p>${e(hero.noCardNote)} &bull; ${e(hero.freeLessonsNote)}</p>
+    <p>${e(hero.buttonNote)}</p>
     <figure>
       <img src="${e(hero.image)}" alt="${e(hero.imageAlt)}" width="${hero.imageWidth}" height="${hero.imageHeight}" />
       <figcaption><strong>${e(hero.previewTitle)}</strong> ${e(hero.previewText)}</figcaption>
@@ -215,7 +218,7 @@ export function buildLandingPrerenderHtml(): string {
     <h2>${e(finalCta.heading)}</h2>
     <p>${e(finalCta.lead)}</p>
     <p><a class="lp-btn" href="/auth?register=true">${e(finalCta.cta)}</a></p>
-    <p>${e(hero.noCardNote)} &bull; ${e(finalCta.freeLessonsNote)}</p>
+    <p>${e(finalCta.freeLessonsNote)} &bull; ${e(hero.buttonNoteTail)}</p>
   </section>
   </main>
 
@@ -293,14 +296,14 @@ export function buildLandingStructuredData(): string {
     url: siteFacts.url,
     description: `Finished, ready-to-teach CEFR ${siteFacts.levels} ESL lessons for 1-on-1 online tutors on Preply and italki, made for each student in ${siteFacts.generationTime}, with per-student vocabulary memory and private student flashcard dashboards.`,
     applicationCategory: 'EducationalApplication',
-    applicationSubCategory: 'ESL lesson planning',
+    applicationSubCategory: 'ESL lesson creation',
     operatingSystem: 'Web browser',
     inLanguage: 'en',
     image: `${siteFacts.url}${homepageMeta.imagePath}`,
     audience: {
       '@type': 'EducationalAudience',
       educationalRole: 'teacher',
-      audienceType: 'Preply and italki tutors, freelance ESL and EFL teachers, and small to medium language schools',
+      audienceType: 'Preply, italki and Cambly tutors, freelance ESL and EFL teachers, and small to medium language schools',
     },
     featureList: features.items.map((f) => f.title),
     offers: [

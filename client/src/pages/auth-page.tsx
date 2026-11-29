@@ -240,7 +240,7 @@ export default function AuthPage() {
                   <CardTitle className="font-nunito text-2xl text-brand-navy">
                     {pendingLesson
                       ? `Ready to build your ${pendingLesson.level} lesson`
-                      : "Make your first lesson in 2 minutes"}
+                      : "Make your first student’s lesson (two minutes)"}
                   </CardTitle>
                   <CardDescription>
                     {pendingLesson ? (
@@ -248,7 +248,7 @@ export default function AuthPage() {
                         Topic: <span className="font-semibold text-brand-navy">“{pendingLesson.topic}”</span>. Create your free account and we’ll open the generator pre-filled.
                       </>
                     ) : (
-                      <>Unlimited CEFR A1–C2 lessons during your {trialText}. Keep everything you create.</>
+                      <>Type your student’s first name, pick their level and a topic. {trialText}, no card, and you keep every lesson you make.</>
                     )}
                   </CardDescription>
                 </CardHeader>
@@ -338,6 +338,9 @@ export default function AuthPage() {
                         <Lock className="h-3 w-3 flex-shrink-0" />
                         No credit card required · Then {priceText} Unlimited, cancel anytime
                       </p>
+                      <p className="text-xs text-slate-500 text-center">
+                        By creating an account you agree to the <Link href="/terms" className="underline">Terms</Link> and <Link href="/privacy" className="underline">Privacy policy</Link>. We'll email you about your account and PlanWise ESL news; unsubscribe any time.
+                      </p>
                     </form>
                   </Form>
                 </CardContent>
@@ -354,16 +357,16 @@ export default function AuthPage() {
             Built by a working ESL teacher
           </span>
           <h1 className="text-4xl font-nunito font-bold leading-tight mb-4">
-            Bespoke ESL lessons your students actually remember
+            Your student’s next lesson, built on the words they already know
           </h1>
           <p className="text-lg text-white/80 mb-8 leading-relaxed">
-            In {siteFacts.generationTime}, build a complete CEFR A1–C2 conversation lesson on any topic—following a scientific 8-stage teaching sequence.
+            Type your student’s first name, pick their level and a topic. In {siteFacts.generationTime} you have a finished lesson to screen-share.
           </p>
 
           <div className="space-y-4 mb-10">
             {[
               "Full pedagogical sequence: warm-up recall, rich vocab (word families, collocations & usage notes), levelled reading, recall flashcards, semantic maps, exercises & deep discussion.",
-              "Tracks every student’s vocabulary so you never repeat words by accident—and recycles earlier words naturally when relevant.",
+              "Remembers each student’s words: never re-teaches known words, and reuses earlier ones where they fit naturally.",
               "Zero-login private learner dashboard with past lessons, flashcards, and student-created custom lessons.",
               "One-click printable Vocabulary Review study PDF to send straight after class.",
             ].map((point, i) => (
@@ -376,7 +379,7 @@ export default function AuthPage() {
 
           <div className="rounded-2xl bg-white/5 border border-white/10 p-5">
             <p className="text-sm italic text-white/85 leading-relaxed mb-3">
-              “I built PlanWise ESL for my own one-to-one students and still plan every lesson with it six days a week.”
+              “I built PlanWise ESL for my own one-to-one students and still make every lesson with it six days a week.”
             </p>
             <p className="text-xs font-semibold text-brand-yellow">
               Dave Jackson · British ESL teacher since 2015 · 2,000+ students taught

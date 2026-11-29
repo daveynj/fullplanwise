@@ -8,6 +8,8 @@ import { LessonContent } from "@/components/lesson/lesson-content";
 import type { ParsedLessonContent } from "../../../types/lessonContentTypes";
 import {
   BackLink,
+  MadeWithPlanWise,
+  WordSheetLink,
   StudentPageFrame,
   StudentPageLoading,
   StudentPageProblem,
@@ -184,6 +186,7 @@ function GetReady({ lesson, page, token }: { lesson: StudentPageLesson; page: st
         </div>
         <h1 className="font-nunito text-3xl font-extrabold leading-tight">{lesson.title}</h1>
         <p className="text-base font-normal text-gray-600">Level {lesson.cefrLevel} · Read the text and learn the new words before your lesson.</p>
+        <WordSheetLink token={token} lessonId={lesson.id} className="self-start" />
         <div className="grid grid-cols-3 gap-1 rounded-xl bg-gray-100 p-1" role="group" aria-label="Show">
           {tabs.map((option) => (
             <button
@@ -206,6 +209,7 @@ function GetReady({ lesson, page, token }: { lesson: StudentPageLesson; page: st
         <Layers className="h-5 w-5 shrink-0 text-green-700" aria-hidden="true" />
         <span className="text-sm font-normal text-gray-700">After your class, these words join your list and your flashcards.</span>
       </div>
+      <MadeWithPlanWise className="pb-6" />
     </div>
   );
 }
@@ -240,8 +244,10 @@ export default function StudentPageLessonPage() {
           <Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" />
           Done · {formatDay(data.date)}
         </span>
+        <WordSheetLink token={token} lessonId={data.id} className="self-start" />
       </div>
       <LessonContent content={{ ...data.content, grammarSpotlight: data.grammarSpotlight ?? undefined } as ParsedLessonContent} />
+      <MadeWithPlanWise className="pb-8 pt-4" />
     </div>
   );
 }

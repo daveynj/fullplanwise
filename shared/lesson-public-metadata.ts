@@ -72,9 +72,9 @@ export function lessonPublicMetadata(lesson: {
 }
 
 /** Safe route for remixing a public lesson without exposing its original prompt. */
-export function publicLessonRemixHref(title: string, level: string, signedIn: boolean): string {
+export function publicLessonRemixHref(title: string, level: string, signedIn: boolean, source = 'library-lesson'): string {
   const generatePath = `/generate?topic=${encodeURIComponent(title)}&level=${encodeURIComponent(level)}`;
   return signedIn
     ? generatePath
-    : `/auth?register=true&redirect=${encodeURIComponent(generatePath)}`;
+    : `/auth?register=true&source=${encodeURIComponent(source)}&redirect=${encodeURIComponent(generatePath)}`;
 }

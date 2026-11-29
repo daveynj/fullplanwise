@@ -14,12 +14,22 @@ interface ActivationReport {
   signupDatesEstimated: boolean;
 }
 
+interface ScoreboardSummary {
+  signups: { last7Days: number; bySourceLast7Days: Array<{ source: string; signups: number }> };
+  teaching: {
+    weeklyTeachingTeachers: number;
+    teachersTaught3PlusWeeks: number;
+    thirdLessonSameStudent: { studentsAllTime: number; studentsNewThisWeek: number };
+  };
+}
+
 /**
  * How far teachers get towards PlanWise's main benefit: a second lesson for
  * the same student that builds on their word list. Counts only.
  */
 export function ActivationFunnelCard() {
   const { data, isLoading, isError } = useQuery<ActivationReport>({ queryKey: ["/api/admin/activation"] });
+  const { data: board } = useQuery<ScoreboardSummary>({ queryKey: ["/api/admin/scoreboard"] });
 
   return (
     <Card>
@@ -64,6 +74,43 @@ export function ActivationFunnelCard() {
                 </tbody>
               </table>
             </div>
+            {board && (
+              <div className="mt-4 grid gap-3 border-t pt-4 text-sm sm:grid-cols-2">
+                <ul className="space-y-1">
+                  <li>
+                    Teachers who marked a lesson done in the last 7 days:{" "}
+                    <strong className="tabular-nums">{board.teaching.weeklyTeachingTeachers}</strong>
+                  </li>
+                  <li>
+                    Teachers who marked lessons done in 3 or more different weeks:{" "}
+                    <strong className="tabular-nums">{board.teaching.teachersTaught3PlusWeeks}</strong>
+                  </li>
+                  <li>
+                    Students with a 3rd lesson:{" "}
+                    <strong className="tabular-nums">{board.teaching.thirdLessonSameStudent.studentsAllTime}</strong>
+                    <span className="ml-1 text-gray-500">
+                      ({board.teaching.thirdLessonSameStudent.studentsNewThisWeek} new this week)
+                    </span>
+                  </li>
+                </ul>
+                <div>
+                  <p className="font-semibold">
+                    New sign-ups in the last 7 days by source ({board.signups.last7Days})
+                  </p>
+                  {board.signups.bySourceLast7Days.length === 0 ? (
+                    <p className="text-gray-500">No sign-ups yet this week.</p>
+                  ) : (
+                    <ul className="space-y-1">
+                      {board.signups.bySourceLast7Days.map((s) => (
+                        <li key={s.source}>
+                          {s.source}: <strong className="tabular-nums">{s.signups}</strong>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            )}
             <p className="mt-3 text-xs text-gray-500">
               Percentages are of teachers who signed up in that group. Admin accounts are excluded.
               {data.signupDatesEstimated &&

@@ -100,6 +100,8 @@ function Router() {
       <Route path="/blog" component={BlogIndex} />
       <Route path="/how-it-works" component={MarketingPage} />
       <Route path="/about" component={MarketingPage} />
+      <Route path="/privacy" component={MarketingPage} />
+      <Route path="/terms" component={MarketingPage} />
       <Route path="/pricing" component={MarketingPage} />
       <Route path="/student-experience" component={MarketingPage} />
       <Route path="/for/online-tutors" component={MarketingPage} />

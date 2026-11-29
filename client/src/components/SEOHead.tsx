@@ -115,7 +115,7 @@ export function SEOHead({
     setMetaTag('theme-color', '#2563eb');
     
     // Enhanced AI-focused meta tags
-    setMetaTag('subject', 'AI-powered ESL lesson planning and teaching tools');
+    setMetaTag('subject', 'Ready-to-teach ESL lessons made for each student');
     setMetaTag('classification', 'Education Technology, Language Learning, AI Tools');
     setMetaTag('category', 'Education');
     setMetaTag('coverage', 'Worldwide');
@@ -238,8 +238,8 @@ export function SEOHead({
           },
           {
             "@type": "Thing",
-            "name": "Lesson Planning",
-            "description": "Educational lesson planning and curriculum development"
+            "name": "ESL Lessons",
+            "description": "Finished, ready-to-teach English lessons made for each student"
           }
         ]
       };

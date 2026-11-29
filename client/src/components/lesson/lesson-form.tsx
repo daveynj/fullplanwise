@@ -287,6 +287,9 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
                   className="bg-white"
                   maxLength={200}
                 />
+                <p className="text-xs text-slate-500 mt-1">
+                  First names and learning notes only. Please don't add health, family or contact details.
+                </p>
               </div>
               {askedForName && !newStudentName.trim() && (
                 <p className="text-sm text-amber-800" role="status">

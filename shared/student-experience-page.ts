@@ -7,7 +7,7 @@
  *  2. The printable Vocabulary Review study sheet (downloaded as HTML and
  *     printed to PDF with zero login—available on every public sample lesson
  *     at /esl-lessons too), illustrated with real entries from a B2 lesson.
- *  3. How natural cross-lesson vocabulary recycling works (avoiding duplicates
+ *  3. How reusing earlier words works (avoiding duplicates
  *     strictly while only weaving earlier words into future readings/questions
  *     when they fit the new topic naturally).
  */
@@ -65,14 +65,14 @@ export const studentExperiencePage: MarketingPage = {
       },
     },
     {
-      heading: '3. Natural cross-lesson vocabulary recycling (never forced)',
+      heading: '3. Natural cross-lesson reusing earlier words (never forced)',
       paragraphs: [
         'Each time you mark a lesson "We did this", its target words join that student’s personal vocabulary record. When you generate their next lesson:',
       ],
       bullets: [
-        '**No accidental repeats:** PlanWise ESL strictly excludes words the student has already learned or has planned in upcoming lessons from being pre-taught again.',
+        '**No accidental repeats:** PlanWise ESL excludes words the student has already learned or has planned in upcoming lessons from being pre-taught again.',
         '**Relevant, natural reuse only:** The student’s previous vocabulary is passed into lesson generation so earlier words can reappear in future readings and questions—**only when they fit the new subject naturally and relevantly**. Words are never awkwardly shoehorned into an unrelated topic just to tick a box.',
-        '**Long-term recall across channels:** Between classes, the student’s flashcards and Vocabulary Review PDFs keep every word active, and earlier words can reappear naturally in future lessons where they fit. Inspect [our live 4-lesson student memory case study](/compare/student-memory-proof) (36 taught items, 0 duplicates) with zero login.',
+        '**Long-term recall across channels:** Between classes, the student’s flashcards and Vocabulary Review PDFs keep every word active, and earlier words can reappear naturally in future lessons where they fit. Inspect [our live 4-lesson student memory case study](/compare/student-memory-proof) with zero login.',
       ],
     },
     {
@@ -93,7 +93,7 @@ export const studentExperiencePage: MarketingPage = {
     },
     {
       question: 'Does PlanWise ESL force old vocabulary into unrelated lessons?',
-      answer: 'No. PlanWise ESL strictly avoids re-teaching words a student already knows, and only weaves earlier vocabulary into a new reading or question when it fits the new subject naturally and relevantly.',
+      answer: 'No. PlanWise ESL avoids re-teaching words a student already knows, and only weaves earlier vocabulary into a new reading or question when it fits the new subject naturally and relevantly.',
     },
     {
       question: 'Can students print their study sheets for offline revision?',

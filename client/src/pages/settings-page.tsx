@@ -633,12 +633,10 @@ export default function SettingsPage() {
                     <div>
                       <h3 className="font-semibold">Delete Account</h3>
                       <p className="text-sm text-gray-500">
-                        Once you delete your account, there is no going back. This action cannot be undone.
+                        To delete your account and all your students' data, email{" "}
+                        <a href="mailto:dave@planwiseesl.com" className="underline">dave@planwiseesl.com</a>. It's done within 30 days.
                       </p>
                     </div>
-                    <Button variant="destructive">
-                      Delete Account
-                    </Button>
                   </div>
                 </CardContent>
               </Card>

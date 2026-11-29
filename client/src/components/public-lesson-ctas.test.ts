@@ -13,7 +13,7 @@ describe("public lesson conversion calls to action", () => {
     }));
 
     expect(screen.getByText(/Travel Plans/)).toBeTruthy();
-    expect(screen.getByText(/choose the student in the generator/)).toBeTruthy();
+    expect(screen.getByText(/type their first name, pick their level and a topic/)).toBeTruthy();
     expect(screen.getByRole("link", { name: "Make this lesson for your student" }).getAttribute("href"))
       .toContain("/auth?register=true");
   });

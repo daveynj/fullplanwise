@@ -7,6 +7,7 @@ import { StudentLessonFinish } from "@/components/lesson/student-lesson-finish";
 import { trackEvent } from "@/lib/analytics";
 import { apiRequest } from "@/lib/queryClient";
 import type { Lesson } from "@shared/schema";
+import { isLastStageOfRoute } from "@shared/class-loop";
 import {
   CLASS_LENGTHS,
   type ClassLength,
@@ -50,6 +51,9 @@ function formatClock(seconds: number) {
  * by the student, who shares their screen and presses Next) shows only the
  * lesson. This page, open only on the teacher's computer, holds the route for
  * today's class length, how to run each stage, a stage timer and "We did this".
+ * At the last stage of the route, a lesson made for a student swaps the timer
+ * for "Class finished? We did this", then sending the student their page and
+ * making their next lesson.
  */
 export default function TeachPage() {
   const [, params] = useRoute("/teach/:id");
@@ -146,6 +150,9 @@ export default function TeachPage() {
   const stage = live?.stage ?? null;
   const seenAt = useRef<{ key: string; at: number } | null>(null);
   const [now, setNow] = useState(Date.now());
+  // Once "We did this" is pressed at the end of class, the end-of-class panel
+  // stays, even if the class screen goes back a stage.
+  const [classEnded, setClassEnded] = useState(false);
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
@@ -161,7 +168,9 @@ export default function TeachPage() {
   const routeStages = stages.filter((s) => activeRoute.includes(s.id));
   const posInRoute = stage ? routeStages.findIndex((s) => s.id === stage.id) : -1;
   const upNext = posInRoute >= 0 ? routeStages[posInRoute + 1] : routeStages[0];
-  const atLastStage = !!stage && stage.index === stage.total - 1;
+  const atLastStage = isLastStageOfRoute(stage, routeStages.map((s) => s.id));
+
+  const showClassEnd = !!lesson?.studentId && (atLastStage || classEnded);
 
   if (isLoading) {
     return <div className="min-h-screen flex items-center justify-center text-lg text-gray-600">Loading the lesson…</div>;
@@ -266,7 +275,23 @@ export default function TeachPage() {
             <Radio className={`h-4 w-4 ${stage ? "text-emerald-400" : "text-white/50"}`} aria-hidden="true" />
             <h2 id="live-h" className="text-sm font-semibold">{stage ? "Following the class screen" : "Waiting for the class screen"}</h2>
           </div>
-          {stage ? (
+          {showClassEnd && lesson.studentId ? (
+            <>
+              {stage && (
+                <p className="text-xs uppercase tracking-wider text-white/60">
+                  Last stage of today’s route · {guideStage?.label ?? stage.label}
+                </p>
+              )}
+              <div className="rounded-lg bg-white text-brand-navy">
+                <StudentLessonFinish
+                  lessonId={lesson.id}
+                  studentId={lesson.studentId}
+                  variant="class-end"
+                  onDone={() => setClassEnded(true)}
+                />
+              </div>
+            </>
+          ) : stage ? (
             <>
               <div className="flex items-end justify-between gap-4">
                 <div>
@@ -290,7 +315,7 @@ export default function TeachPage() {
               {routeStages[0] && <> The class starts with <strong className="text-white">{routeStages[0].label}</strong>.</>}
             </p>
           )}
-          {lesson.studentId ? (
+          {lesson.studentId && !showClassEnd ? (
             <div className="rounded-lg bg-white text-brand-navy p-1">
               <StudentLessonFinish lessonId={lesson.id} studentId={lesson.studentId} />
             </div>

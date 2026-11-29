@@ -10,14 +10,14 @@ export function HtmlDownloadButton({ lessonId, title }: HtmlDownloadButtonProps)
   return (
     <div className="fixed bottom-6 right-6 z-50">
       <a 
-        href={`/api/lessons/${lessonId}/pdf?format=html`}
+        href={`/api/lessons/${lessonId}/pdf`}
         target="_blank"
         rel="noopener noreferrer"
         className="flex items-center gap-2 px-4 py-3 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg shadow-lg transition-colors duration-200 border-2 border-white"
         style={{ animation: 'pulse 2s infinite' }}
       >
         <Download className="h-5 w-5" />
-        <span>Download for PDF</span>
+        <span>Word sheet (PDF)</span>
       </a>
       
       <style>{`

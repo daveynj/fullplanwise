@@ -377,6 +377,8 @@ export default function PublicLessonsIndexPage() {
   const activeTopic: PublicLessonTag | undefined = rawTopic && isPublicLessonTag(rawTopic) ? rawTopic : undefined;
   const requested = isLevelTopicRoute ? levelTopicParams?.level?.toUpperCase() : !isTopicRoute ? params?.level?.toUpperCase() : undefined;
   const level = requested && (LEVELS as readonly string[]).includes(requested) ? requested : undefined;
+  // Where a sign-up from this page came from, so it can be traced.
+  const signupSource = activeTopic ? "library-topic" : level ? "library-level" : "library-index";
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -881,10 +883,10 @@ export default function PublicLessonsIndexPage() {
                 {(() => {
                   const trimmedQuery = searchQuery.trim();
                   const generateHref = trimmedQuery
-                    ? `/auth?register=true&redirect=${encodeURIComponent(
+                    ? `/auth?register=true&source=${signupSource}&redirect=${encodeURIComponent(
                       `/generate?topic=${encodeURIComponent(trimmedQuery)}${level ? `&level=${encodeURIComponent(level)}` : ""}`
                     )}`
-                    : "/auth?register=true";
+                    : `/auth?register=true&source=${signupSource}`;
                   return (
                     <Link href={generateHref}>
                       <Button variant="brand">
@@ -1041,10 +1043,10 @@ export default function PublicLessonsIndexPage() {
                 Need a lesson on your student’s exact topic?
               </h2>
               <p className="text-slate-200 max-w-xl">
-                Generate a complete 8-stage CEFR A1–C2 lesson on any niche topic in 1–2 minutes — complete with flashcards, semantic maps, and a printable Vocabulary Review PDF.
+                Type your student’s first name, pick their level and a topic: a finished lesson in 1–2 minutes, with flashcards, semantic maps and a printable Vocabulary Review PDF.
               </p>
             </div>
-            <Link href="/auth?register=true" className="shrink-0">
+            <Link href={`/auth?register=true&source=${signupSource}`} className="shrink-0">
               <Button variant="brand" size="lg">
                 Start 14-Day Free Trial
               </Button>
@@ -1052,7 +1054,7 @@ export default function PublicLessonsIndexPage() {
           </div>
 
           <p className="mt-6 text-center text-sm text-slate-500">
-            Created by <span className="font-medium text-brand-navy">Dave Jackson</span> (British ESL teacher, 11 years &amp; 2,000+ students). These lessons are designed to be teacher-led — if you’re an English learner who wants to take them 1-on-1 with a teacher, you can book with Dave at{" "}
+            Created by <span className="font-medium text-brand-navy">Dave Jackson</span> (British ESL teacher, teaching English since 2015, 2,000+ students). These lessons are designed to be teacher-led — if you’re an English learner who wants to take them 1-on-1 with a teacher, you can book with Dave at{" "}
             <a
               href="https://speakwithdave.com"
               target="_blank"
