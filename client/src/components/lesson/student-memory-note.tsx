@@ -31,8 +31,8 @@ export function StudentMemoryNoteBanner({ lessonId, studentId }: { lessonId: num
           </span>
         ) : (
           <span>
-            <strong>{name}’s first lesson.</strong> After class, press “We did this” on{" "}
-            <a className="underline underline-offset-2" href={`/students/${studentId}`}>{name}’s page</a> and their next lesson will
+            <strong>{name}’s first lesson.</strong> After class, press “We did this” at the end of the lesson (or on{" "}
+            <a className="underline underline-offset-2" href={`/students/${studentId}`}>{name}’s page</a>) and their next lesson will
             build on these words instead of teaching them again.
           </span>
         )}

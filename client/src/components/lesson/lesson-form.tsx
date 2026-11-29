@@ -66,6 +66,20 @@ interface LessonFormProps {
   initialCefrLevel?: string;
 }
 
+/**
+ * One-click topics for a teacher who arrives with no topic in mind (often a
+ * returning teacher from an email). Everyday adult topics that suit B1–C1
+ * conversation classes; the teacher can edit the text after choosing.
+ */
+export const topicIdeas = [
+  "Travel plans and dream trips",
+  "A typical day at work",
+  "Food and eating out",
+  "Health and daily habits",
+  "Technology in everyday life",
+  "Holidays and celebrations",
+];
+
 const placeholders = [
   "e.g., The future of space exploration",
   "e.g., Different cultural holidays around the world",
@@ -428,6 +442,23 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
                     />
                   </FormControl>
                   <p className="text-xs text-blue-600 mt-2 italic">Be specific - a good topic helps generate better lessons</p>
+                  {!(field.value || "").trim() && (
+                    <div className="mt-3" data-testid="topic-ideas">
+                      <p className="text-sm text-blue-800 mb-2">No topic in mind? Pick one, then change it if you like:</p>
+                      <div className="flex flex-wrap gap-2">
+                        {topicIdeas.map((idea) => (
+                          <button
+                            key={idea}
+                            type="button"
+                            className="rounded-full border border-blue-300 bg-white px-3 py-1 text-sm text-blue-900 hover:bg-blue-100"
+                            onClick={() => form.setValue("topic", idea, { shouldValidate: true, shouldDirty: true })}
+                          >
+                            {idea}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   {(() => {
                     const hint = grammarTopicHint(field.value || "");
                     if (!hint) return null;

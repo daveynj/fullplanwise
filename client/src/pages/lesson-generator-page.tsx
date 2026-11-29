@@ -235,7 +235,7 @@ export default function LessonGeneratorPage() {
             <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
               <div>
                 <h1 className="text-2xl md:text-3xl font-nunito font-bold">Generate New Lesson</h1>
-                <p className="text-gray-600">Create an AI-powered lesson based on your requirements</p>
+                <p className="text-gray-600">A finished lesson for your student, ready to teach in 1–2 minutes</p>
               </div>
             </div>
 

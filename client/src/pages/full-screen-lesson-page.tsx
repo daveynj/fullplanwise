@@ -16,6 +16,7 @@ import { PUBLIC_LESSON_TAGS, publicTags } from "@shared/public-lesson-tags";
 import { tutorLinkFor } from "@shared/tutor-link";
 import { VocabFlashcardCTA, FreeLessonLicenceNote } from "@/components/public-lesson-ctas";
 import { StudentMemoryNoteBanner } from "@/components/lesson/student-memory-note";
+import { StudentLessonFinish } from "@/components/lesson/student-lesson-finish";
 import { RelatedPublicLessons } from "@/components/related-public-lessons";
 import { lessonPath } from "@shared/lesson-url";
 import { trackEvent } from "@/lib/analytics";
@@ -442,6 +443,8 @@ export default function FullScreenLessonPage() {
                 ) : undefined}
                 endOfLesson={isLibraryVisit ? (
                   <PublicLessonFinish lessonId={lesson.id} level={lesson.cefrLevel} remixHref={remixHref} questionsHref={questionsHref} topicQuestions={topicQuestions} />
+                ) : user && lesson.teacherId === user.id && lesson.studentId ? (
+                  <StudentLessonFinish lessonId={lesson.id} studentId={lesson.studentId} />
                 ) : undefined}
                 onSectionChange={isLibraryVisit ? (section) => {
                   trackEvent("public_lesson_section_viewed", {
