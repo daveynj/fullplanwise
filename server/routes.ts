@@ -347,6 +347,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         isInTrial: isInPersonalTrial || globalTrialActive,
         isPersonalTrial: isInPersonalTrial,
         isGlobalTrial: globalTrialActive,
+        freePeriodEnded: !globalTrialActive && !!getFreeTrialEndDate(),
         trialDaysRemaining,
         trialExpiresAt: user.trialExpiresAt,
         freeEndsAt: freeEndsAt ? freeEndsAt.toISOString() : null,

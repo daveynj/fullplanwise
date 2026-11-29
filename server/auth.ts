@@ -153,7 +153,7 @@ export function setupAuth(app: Express) {
 
   // Creating an account also starts its free trial. Check the country before
   // any database writes, password hashing, login or marketing-list enrollment.
-  app.post("/api/register", registrationRateLimit(), restrictRegistrationCountry, async (req, res, next) => {
+  app.post("/api/register", restrictRegistrationCountry, registrationRateLimit(), async (req, res, next) => {
     try {
       const rawEmail = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
       let username = typeof req.body.username === "string" ? req.body.username.trim() : "";

@@ -6,7 +6,7 @@ import { Header } from "@/components/layout/header";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -50,7 +50,7 @@ export default function BuyCreditsPage() {
   const submitting = useRef(false);
   const [redirecting, setRedirecting] = useState(false);
   const isSubscriber = user?.subscriptionTier === "unlimited";
-  const { isGlobalTrial, isPersonalTrial, freeEndsAt, trialDaysRemaining } = useTrialStatus();
+  const { isGlobalTrial, isPersonalTrial, freeEndsAt, trialDaysRemaining, freePeriodEnded } = useTrialStatus();
   const { data: keepSummary } = useKeepSummary(!!user && !isSubscriber);
   // Still free: subscribing now opens a Stripe trial to the end of the free
   // time, so nothing is charged before then (server/subscription-checkout.ts).
@@ -59,16 +59,7 @@ export default function BuyCreditsPage() {
   const noChargeUntil = isFree && freeEndsAt && freeEndsAt.getTime() - Date.now() > 49 * 60 * 60 * 1000 ? freeEndsAt : null;
   const freeEndsText = freeEndsAt ? formatTrialEndDate(freeEndsAt) : "";
   // Once the free period for everyone is over, checkout charges the card at once.
-  const { data: freePeriod } = useQuery<{ hasEnded?: boolean }>({
-    queryKey: ["/api/features/free-trial"],
-    queryFn: async () => {
-      const res = await fetch("/api/features/free-trial");
-      if (!res.ok) throw new Error("Could not load the free period");
-      return res.json();
-    },
-    staleTime: 5 * 60 * 1000,
-  });
-  const chargedToday = !isSubscriber && !noChargeUntil && freePeriod?.hasEnded === true;
+  const chargedToday = !isSubscriber && !noChargeUntil && freePeriodEnded === true;
 
   // Create subscription mutation
   const createSubscriptionMutation = useMutation({
