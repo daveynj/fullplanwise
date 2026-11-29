@@ -3,6 +3,7 @@ import type { Student, User } from "@shared/schema";
 import { storage, type StudentLessonReservation } from "./storage";
 import { addLessonPictures, lessonModelFor, wordsToAvoid, writeLessonText } from "./lesson-generation";
 import { studentLessonRequest } from "./student-page";
+import { recordKnownWordCheck } from "./known-word-checks";
 
 /**
  * Lessons students make on their own page (shared/student-page.ts). A lesson
@@ -31,7 +32,7 @@ async function makeStudentLesson(jobId: string, student: Student, teacher: User,
     const request = studentLessonRequest(student, topic);
     const avoidWords = await wordsToAvoid(student.id, logPrefix);
     const openRouter = await getLessonAi();
-    const { content, grammarSpotlight } = await writeLessonText(openRouter, request, avoidWords, lessonModelFor(teacher), jobId);
+    const { content, grammarSpotlight, knownWordCheck } = await writeLessonText(openRouter, request, avoidWords, lessonModelFor(teacher), jobId);
     const lesson = await storage.completeStudentLessonJob(jobId, student, {
       teacherId: student.teacherId,
       studentId: student.id,
@@ -45,6 +46,7 @@ async function makeStudentLesson(jobId: string, student: Student, teacher: User,
       tags: [],
     });
     console.log(`${logPrefix} Lesson ${lesson.id} saved for student ${student.id} — images generating in background`);
+    void recordKnownWordCheck(lesson.id, student.id, knownWordCheck);
     addLessonPictures(openRouter, content, lesson.id, jobId);
   } catch (error: any) {
     console.error(`${logPrefix} Making a student's lesson failed:`, error?.message ?? error);

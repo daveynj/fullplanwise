@@ -122,6 +122,7 @@ describe("scoreboard queries", () => {
     expect(board.classEvents.available).toBe(false);
     expect(board.teacherFeedback.available).toBe(false);
     expect(board.cancelReasons.available).toBe(false);
+    expect(board.knownWordChecks.available).toBe(false);
     expect(board.generation.failedJobsLast24h).toBeNull();
 
     const statements = execute.mock.calls.map(sqlText);
@@ -140,6 +141,7 @@ describe("scoreboard queries", () => {
       if (/FROM teacher_feedback/.test(text)) return { rows: [{ kind: "nps", choice: "yes", count: 2 }] };
       if (/FROM cancel_reasons/.test(text)) return { rows: [{ reason: "too_expensive", count: 1 }] };
       if (/FROM lesson_generation_jobs/.test(text)) return { rows: [{ failed: 2 }] };
+      if (/FROM known_word_checks/.test(text)) return { rows: [{ checks: 9, still_leaked: 1 }] };
       return { rows: [{}] };
     });
     const board = await getScoreboard();
@@ -147,5 +149,6 @@ describe("scoreboard queries", () => {
     expect(board.teacherFeedback.last7DaysByKind).toEqual([{ kind: "nps", choice: "yes", count: 2 }]);
     expect(board.cancelReasons.last7DaysByReason).toEqual([{ reason: "too_expensive", count: 1 }]);
     expect(board.generation.failedJobsLast24h).toBe(2);
+    expect(board.knownWordChecks).toEqual({ available: true, checksLast7Days: 9, stillLeakedLast7Days: 1 });
   });
 });
