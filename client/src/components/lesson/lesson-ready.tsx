@@ -8,6 +8,27 @@ import { apiRequest } from "@/lib/queryClient";
 import { trackEvent } from "@/lib/analytics";
 import { earlierWordsInReading, targetWordsOf, type MarkedText } from "@shared/lesson-words";
 import { topicIdeas } from "./topic-ideas";
+import { classLink as withClassRoute, stagesInLesson, suggestedRoute, CLASS_LENGTHS } from "@shared/teaching-guide";
+
+/**
+ * The stages for the class link: the route the teacher last chose in the
+ * presenter for this lesson, otherwise the suggested 30-minute route
+ * (most online classes are 30 minutes).
+ */
+export function classRouteFor(lessonId: number, content: unknown): string[] {
+  let parsed: unknown = content;
+  if (typeof content === "string") {
+    try { parsed = JSON.parse(content); } catch { parsed = null; }
+  }
+  const stages = stagesInLesson(parsed);
+  try {
+    const saved = JSON.parse(localStorage.getItem(`pw-class-route-${lessonId}`) || "null");
+    if (saved && CLASS_LENGTHS.includes(saved.length) && Array.isArray(saved.route) && saved.route.length) {
+      return saved.route.filter((id: string) => stages.some((s) => s.id === id));
+    }
+  } catch { /* no saved route */ }
+  return suggestedRoute(stages, 30);
+}
 
 export interface ReadyLesson {
   id: number;
@@ -114,7 +135,8 @@ export function LessonReady({ lesson, onMakeNext, canMakeNext, freeLessonsLeft, 
         // The same link the lesson page copies: it opens without an account.
         const res = await apiRequest("POST", `/api/lessons/${lesson.id}/share`);
         const { shareUrl } = (await res.json()) as { shareUrl: string };
-        url = `${window.location.origin}${shareUrl}`;
+        // Class mode: only today's route, and each stage is reported so the presenter can follow.
+        url = `${window.location.origin}${withClassRoute(shareUrl, classRouteFor(lesson.id, lesson.content))}`;
         setClassLink(url);
       }
       await navigator.clipboard.writeText(url);
@@ -169,6 +191,10 @@ export function LessonReady({ lesson, onMakeNext, canMakeNext, freeLessonsLeft, 
           {copyState === "failed" && classLink && <>Copy it yourself: <span className="select-all break-all font-semibold text-brand-navy">{classLink}</span></>}
           {copyState === "failed" && !classLink && <>We couldn’t make the link. Open the lesson and use “Copy link” there.</>}
           {(copyState === "idle" || copyState === "copying") && <>In class, {name ?? "your student"} opens the link and shares the screen, and you follow along.</>}
+        </p>
+        <p className="text-sm font-normal text-gray-600">
+          <Link href={`/teach/${lesson.id}`} className="font-semibold text-brand-navy underline underline-offset-2">Open your presenter</Link>
+          {" "}to change today’s route (30, 45 or 60 minutes) and see how to run each stage while you teach.
         </p>
 
         {forStudent && name && note && !buildsOnEarlier && canMakeNext && (

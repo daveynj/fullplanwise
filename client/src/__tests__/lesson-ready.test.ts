@@ -112,15 +112,25 @@ describe("lesson ready", () => {
     expect(screen.queryByTestId("next-week-offer")).toBeNull();
   });
 
-  it("copies the class link that opens without an account", async () => {
+  it("copies the class link that opens without an account, with today's route", async () => {
     const writeText = vi.fn(async () => {});
     Object.assign(navigator, { clipboard: { writeText } });
     api.apiRequest.mockResolvedValue({ json: async () => ({ shareUrl: "/lessons/300" }) });
     renderReady({ studentName: "Maria", earlierWords: 0, reusedInReading: [], earlierWordList: [] });
     fireEvent.click(screen.getByRole("button", { name: "Copy the class link" }));
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/lessons/300`));
+    // Class mode with the suggested 30-minute route, so the presenter can follow the student.
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    const copied = new URL((writeText.mock.calls as unknown as string[][])[0][0]);
+    expect(copied.origin + copied.pathname).toBe(`${window.location.origin}/lessons/300`);
+    expect(copied.searchParams.get("class")).toBe("1");
+    expect(copied.searchParams.get("stages")?.split(",")[0]).toBe("overview");
     expect(api.apiRequest).toHaveBeenCalledWith("POST", "/api/lessons/300/share");
     expect(await screen.findByRole("button", { name: "Link copied" })).toBeTruthy();
+  });
+
+  it("links to the presenter", () => {
+    renderReady(null, { lesson: { ...lesson, studentId: null } });
+    expect(screen.getByRole("link", { name: "Open your presenter" }).getAttribute("href")).toBe("/teach/300");
   });
 
   it("explains the memory when the lesson isn't for a student", () => {
