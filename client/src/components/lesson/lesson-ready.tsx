@@ -8,6 +8,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { trackEvent } from "@/lib/analytics";
 import { earlierWordsInReading, targetWordsOf, type MarkedText } from "@shared/lesson-words";
 import { topicIdeas } from "./topic-ideas";
+import { SendStudentPageButton } from "@/components/student/send-student-page-button";
 import { classLink as withClassRoute, stagesInLesson, suggestedRoute, CLASS_LENGTHS } from "@shared/teaching-guide";
 
 /**
@@ -202,6 +203,16 @@ export function LessonReady({ lesson, onMakeNext, canMakeNext, freeLessonsLeft, 
           <Link href={`/teach/${lesson.id}`} className="font-semibold text-brand-navy underline underline-offset-2">Open your presenter</Link>
           {" "}to change today’s route (30, 45 or 60 minutes) and see how to run each stage while you teach.
         </p>
+        {forStudent && name && lesson.studentId != null && (
+          <SendStudentPageButton
+            studentId={lesson.studentId}
+            studentName={name}
+            lessonId={lesson.id}
+            when="before_class"
+            location="lesson_ready"
+            variant="outline"
+          />
+        )}
 
         {forStudent && name && note && !buildsOnEarlier && canMakeNext && (
           <div className="border-t border-gray-200 pt-5 space-y-3" data-testid="next-week-offer">

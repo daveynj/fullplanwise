@@ -21,6 +21,7 @@ import { hasLevelTopicPage, levelTopicCounts, levelTopicPages, parseLevelTopicPa
 import { registerPublicLessonTagRoutes } from "./public-lesson-tag-routes";
 import { registerMcpRoutes } from "./mcp-server";
 import { registerClassStageRoutes } from "./class-stage";
+import { ClassEventRecorder, classLoopTablesReady, registerClassLoopRoutes } from "./class-loop";
 import { serveLessonShareImage } from "./lesson-share-image";
 import { ensureStudentPageSchema } from "./student-page-schema";
 import { registerStudentPageRoutes } from "./student-page-routes";
@@ -1929,10 +1930,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Connector for AI assistants: search and open the free lesson library.
   registerMcpRoutes(app, storage);
   // Class screen ↔ teacher presenter: which lesson stage is open right now.
+  // Closing the class loop (server/class-loop.ts): class opened / last stage
+  // reached are saved, plus "Send <Name> their page", "How did the class go?"
+  // and the teacher home's "Taught it?" list.
+  void classLoopTablesReady(pool);
+  const classEvents = new ClassEventRecorder(pool);
   registerClassStageRoutes(app, {
     getLesson: (id) => storage.getLesson(id),
     ensureAuthenticated,
     parseId: parseIdParam,
+    recordStage: (lessonId, stage) => classEvents.recordStage(lessonId, stage),
+  });
+  registerClassLoopRoutes(app, {
+    db: pool,
+    ensureAuthenticated,
+    parseId: parseIdParam,
+    getStudent: (id) => storage.getStudent(id),
+    updateStudent: (id, updates) => storage.updateStudent(id, updates),
+    getLesson: (id) => storage.getLesson(id),
+    events: classEvents,
   });
 
   // Admin lessons browser endpoint

@@ -8,6 +8,7 @@ import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Lesson, Student } from "@shared/schema";
 import { StudentHome } from "@/components/home/student-home";
+import { TaughtItRow } from "@/components/home/taught-it-row";
 import { useTrialStatus } from "@/hooks/use-trial-status";
 import { KeepBuildingCard, FounderOfferNote, useKeepSummary } from "@/components/keep-building-card";
 import { format } from 'date-fns';
@@ -152,6 +153,9 @@ export default function DashboardPage() {
             </header>
 
             <TrialStatusBanner />
+
+            {/* Lessons made for a student but not marked "We did this" yet. */}
+            {user && students.length > 0 && <TaughtItRow />}
 
             {user && <StudentHome students={students} userId={user.id} />}
 
