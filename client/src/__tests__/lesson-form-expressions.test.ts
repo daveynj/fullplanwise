@@ -1,7 +1,7 @@
 /**
- * The lesson form's idioms & phrasal verbs switch follows the level's default
- * until the teacher changes it, is never offered for A1, and adds
- * "expressions" to the request's components only when it is on.
+ * The lesson form's idioms & phrasal verbs switch (under "More options")
+ * follows the level's default until the teacher changes it, is never offered
+ * for A1, and adds "expressions" to the request's components only when it is on.
  */
 import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
 import { render, cleanup, screen, fireEvent, waitFor } from "@testing-library/react";
@@ -28,12 +28,13 @@ afterEach(cleanup);
 const expressionsSwitch = () => screen.getByRole("switch", { name: "Idioms & phrasal verbs" });
 const isOn = () => expressionsSwitch().getAttribute("aria-checked") === "true";
 const pickLevel = (level: string) => fireEvent.click(screen.getByRole("button", { name: level }));
+const openMoreOptions = () => fireEvent.click(screen.getByRole("button", { name: /More options/ }));
 
 async function submit(onSubmit: ReturnType<typeof vi.fn>) {
-  fireEvent.change(screen.getByPlaceholderText(/^e\.g\., /), { target: { value: "Working from home" } });
+  fireEvent.change(screen.getByLabelText("What will you talk about?"), { target: { value: "Working from home" } });
   // No students: skip the "Who is this lesson for?" question.
   fireEvent.click(screen.getByRole("button", { name: "Just exploring" }));
-  fireEvent.click(screen.getByRole("button", { name: /Generate Lesson/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Make the lesson" }));
   await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
   return onSubmit.mock.calls[0][0] as { cefrLevel: string; components: string[] };
 }
@@ -41,7 +42,13 @@ async function submit(onSubmit: ReturnType<typeof vi.fn>) {
 describe("lesson form idioms & phrasal verbs switch", () => {
   it("is on by default from B1, off at A2 and not offered at A1", () => {
     render(h(LessonForm, { students: [], onSubmit: vi.fn() }));
+    openMoreOptions();
 
+    // No level chosen yet.
+    expect(isOn()).toBe(false);
+    expect(screen.getByText("Choose a level first.")).toBeTruthy();
+
+    pickLevel("B1");
     expect(isOn()).toBe(true);
     expect(screen.getByText(/Adds 3 phrasal verbs and everyday expressions from the reading/)).toBeTruthy();
 
@@ -61,6 +68,8 @@ describe("lesson form idioms & phrasal verbs switch", () => {
 
   it("keeps the teacher's choice when the level changes", () => {
     render(h(LessonForm, { students: [], onSubmit: vi.fn() }));
+    openMoreOptions();
+    pickLevel("B1");
 
     fireEvent.click(expressionsSwitch());
     expect(isOn()).toBe(false);
@@ -75,6 +84,7 @@ describe("lesson form idioms & phrasal verbs switch", () => {
   it("asks for the section only when the switch is on", async () => {
     const onSubmit = vi.fn();
     render(h(LessonForm, { students: [], onSubmit }));
+    pickLevel("B1");
 
     const request = await submit(onSubmit);
 

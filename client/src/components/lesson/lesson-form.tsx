@@ -15,39 +15,37 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Wand2, Bot, Sparkles, Info, Quote } from "lucide-react";
-import { EXPRESSIONS_COMPONENT, expressionsRulesFor } from "@shared/lesson-expressions";
+import { ChevronDown } from "lucide-react";
+import { expressionsRulesFor } from "@shared/lesson-expressions";
 import { grammarTopicHint } from "@shared/topic-hints";
 import { useTrialStatus } from "@/hooks/use-trial-status";
 import { useAuth } from "@/hooks/use-auth";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { TaughtPrompt } from "@/components/lesson/taught-prompt";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { initialStudentMode, type StudentMode } from "@/components/lesson/student-mode";
+import { buildLessonRequest, includesExpressions } from "@/components/lesson/lesson-request";
 
-// Define CEFR levels
+// CEFR levels, with the name a teacher would say out loud.
 const cefrLevels = [
-  { value: "A1", label: "A1 - Beginner" },
-  { value: "A2", label: "A2 - Elementary" },
-  { value: "B1", label: "B1 - Intermediate" },
-  { value: "B2", label: "B2 - Upper Intermediate" },
-  { value: "C1", label: "C1 - Advanced" },
-  { value: "C2", label: "C2 - Proficiency" },
+  { value: "A1", label: "Beginner" },
+  { value: "A2", label: "Elementary" },
+  { value: "B1", label: "Intermediate" },
+  { value: "B2", label: "Upper intermediate" },
+  { value: "C1", label: "Advanced" },
+  { value: "C2", label: "Proficiency" },
 ];
-
-// AI providers - only Gemini now
-const aiProviders = [
-  { value: "gemini", label: "Google Gemini", icon: Sparkles }
-];
+const isLevel = (value: string | null | undefined): value is string =>
+  !!value && cefrLevels.some((level) => level.value === value);
 
 // Schema for the form
 const formSchema = z.object({
   studentId: z.string().optional(),
-  cefrLevel: z.string(),
-  topic: z.string().min(3, "Topic must be at least 3 characters"),
+  // No level is chosen for a new student: the teacher picks it, so a lesson is
+  // never made at a level nobody chose.
+  cefrLevel: z.string().min(1, "Choose a level"),
+  topic: z.string().trim().min(3, "Write a topic, or pick one"),
   targetVocabulary: z.string().optional(),
   aiProvider: AIProviderEnum.default("gemini"),
   focus: z.string().default("general"),
@@ -69,36 +67,19 @@ interface LessonFormProps {
 export { topicIdeas } from "./topic-ideas";
 import { topicIdeas } from "./topic-ideas";
 
-const placeholders = [
-  "e.g., The future of space exploration",
-  "e.g., Different cultural holidays around the world",
-  "e.g., The benefits of learning a new skill",
-  "e.g., How technology has changed our daily lives",
-  "e.g., My favorite type of food and why",
-];
-
 export function LessonForm({ students, onSubmit, initialStudentId, initialTopic, initialCefrLevel }: LessonFormProps) {
-  const startLevel = initialCefrLevel && cefrLevels.some((level) => level.value === initialCefrLevel) ? initialCefrLevel : "B1";
-  const [selectedCefrLevel, setSelectedCefrLevel] = useState<string>(startLevel);
-  const [placeholder, setPlaceholder] = useState(placeholders[0]);
+  const levelFromLink = isLevel(initialCefrLevel) ? initialCefrLevel : "";
+  // The level follows the chosen student until the teacher picks one.
+  const [levelChosenByTeacher, setLevelChosenByTeacher] = useState(!!levelFromLink);
+  const [moreOpen, setMoreOpen] = useState(false);
   const { canGenerateLessons, isInTrial, isSubscriber, freeCreditsRemaining } = useTrialStatus();
   const { user } = useAuth();
-  
-  useEffect(() => {
-    let index = 0;
-    const intervalId = setInterval(() => {
-      index = (index + 1) % placeholders.length;
-      setPlaceholder(placeholders[index]);
-    }, 3000); // Change placeholder every 3 seconds
-
-    return () => clearInterval(intervalId); // Cleanup on component unmount
-  }, []);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       studentId: initialStudentId || "none",
-      cefrLevel: startLevel,
+      cefrLevel: levelFromLink,
       topic: initialTopic ?? "",
       targetVocabulary: "",
       aiProvider: "gemini",
@@ -143,23 +124,30 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
     if (students.length > 0 && studentMode === "new" && !newStudentName.trim()) setStudentMode("existing");
   }, [students.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A chosen student's lesson starts at that student's level. A new student,
+  // or no student, starts with no level chosen.
+  const studentLevel = studentMode === "existing" && isLevel(selectedStudent?.cefrLevel) ? selectedStudent!.cefrLevel : "";
+  useEffect(() => {
+    if (levelChosenByTeacher) return;
+    if (form.getValues("cefrLevel") !== studentLevel) {
+      form.setValue("cefrLevel", studentLevel, { shouldValidate: form.formState.isSubmitted });
+    }
+  }, [studentLevel, levelChosenByTeacher, form]);
+
   // The idioms & phrasal verbs switch follows the level's default until the
   // teacher changes it; it is never offered for A1.
   const [expressionsChoice, setExpressionsChoice] = useState<boolean | null>(null);
-  const includesExpressions = (level: string) => {
-    const rules = expressionsRulesFor(level);
-    return rules !== null && (expressionsChoice ?? rules.onByDefault);
-  };
   const cefrLevel = form.watch("cefrLevel");
-  const expressionsRules = expressionsRulesFor(cefrLevel);
-  const expressionsOn = includesExpressions(cefrLevel);
+  const expressionsRules = cefrLevel ? expressionsRulesFor(cefrLevel) : null;
+  const expressionsOn = !!cefrLevel && includesExpressions(cefrLevel, expressionsChoice);
+  const category = form.watch("category");
 
   const handleSubmit = async (values: FormValues) => {
     setStudentError(null);
     if (studentMode === "new") {
       const name = newStudentName.trim();
       if (!name && !askedForName) {
-        // Ask once; pressing Generate again makes the lesson without a student.
+        // Ask once; pressing the button again makes the lesson without a student.
         setAskedForName(true);
         return;
       }
@@ -175,6 +163,8 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
           // Counted in Analytics by the server (student_added), not here.
           await queryClient.invalidateQueries({ queryKey: ["/api/students"] });
           values = { ...values, studentId: String(created.id) };
+          // The level the teacher just chose stays when the form switches to this student.
+          setLevelChosenByTeacher(true);
           form.setValue("studentId", String(created.id));
           setStudentMode("existing");
           setNewStudentName("");
@@ -192,172 +182,309 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
       values = { ...values, studentId: "none" };
     }
 
-    // Convert studentId to number if it exists and isn't 'none'
-    const parsedValues = {
-      ...values,
-      studentId: values.studentId && values.studentId !== 'none' 
-        ? parseInt(values.studentId) 
-        : undefined,
-      // Only include target vocabulary if it's not empty
-      targetVocabulary: values.targetVocabulary && values.targetVocabulary.trim() !== '' 
-        ? values.targetVocabulary.trim() 
-        : undefined,
-      // Add required fields for the API
-      components: [
-        "warm-up", "vocabulary", "reading", "comprehension", "sentences", "discussion", "quiz",
-        ...(includesExpressions(values.cefrLevel) ? [EXPRESSIONS_COMPONENT] : []),
-      ],
-      generateImages: true,
-      useStudentHistory: true
-    };
-    
+    const request = buildLessonRequest({
+      cefrLevel: values.cefrLevel,
+      topic: values.topic,
+      studentId: values.studentId && values.studentId !== "none" ? parseInt(values.studentId) : undefined,
+      category: values.category,
+      targetVocabulary: values.targetVocabulary,
+      expressionsChoice,
+    });
+
     if (lastStudentKey) {
       try {
-        if (parsedValues.studentId) window.localStorage.setItem(lastStudentKey, String(parsedValues.studentId));
+        if (request.studentId) window.localStorage.setItem(lastStudentKey, String(request.studentId));
       } catch {
         // Private windows can refuse storage; the form then starts from "No specific student".
       }
     }
-    onSubmit(parsedValues);
+    onSubmit(request);
   };
 
   const canGenerate = canGenerateLessons || user?.isAdmin;
+  const lessonFor =
+    studentMode === "new" ? newStudentName.trim() : studentMode === "existing" ? selectedStudent?.name?.trim() ?? "" : "";
+  const levelName = cefrLevels.find((level) => level.value === cefrLevel)?.label;
+  const moreSummary = [
+    CATEGORY_LABELS[category as keyof typeof CATEGORY_LABELS] ?? "General English",
+    cefrLevel && expressionsRules ? `idioms & phrasal verbs ${expressionsOn ? "on" : "off"}` : null,
+  ].filter(Boolean).join(" · ");
 
   return (
-    <Card>
-      <CardContent className="p-6">
-        <h2 className="text-xl font-nunito font-semibold mb-4">Lesson Parameters</h2>
-        
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-5">
-            {/* Who is this lesson for? */}
-            <div className="rounded-lg border-2 border-primary/30 bg-primary/5 p-4 space-y-3" data-testid="who-is-this-for">
+    <Form {...form}>
+      <form
+        onSubmit={form.handleSubmit(handleSubmit)}
+        className="rounded-xl border border-gray-200 bg-white p-5 md:p-6 space-y-4"
+        noValidate
+      >
+        {/* Who is this lesson for? */}
+        <section className="space-y-2" data-testid="who-is-this-for">
+          <div>
+            <h2 className="text-base font-semibold text-brand-navy">Who is this lesson for?</h2>
+            <p className="text-sm font-normal text-gray-600">
+              PlanWise remembers each student’s words, so their next lesson builds on this one.
+            </p>
+          </div>
+
+          {studentMode === "existing" && students.length > 0 && (
+            <FormField
+              control={form.control}
+              name="studentId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="sr-only">Student</FormLabel>
+                  <Select
+                    onValueChange={(value) => {
+                      if (value === "__new") {
+                        setStudentMode("new");
+                        field.onChange("none");
+                      } else {
+                        field.onChange(value);
+                      }
+                    }}
+                    value={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="w-full bg-white">
+                        <SelectValue placeholder="Choose a student" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {students.map((student) => (
+                        <SelectItem key={student.id} value={student.id.toString()}>
+                          {student.name} ({student.cefrLevel})
+                        </SelectItem>
+                      ))}
+                      <SelectItem value="__new">+ A new student</SelectItem>
+                      <SelectItem value="none">No specific student (just exploring)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          )}
+
+          {studentMode === "new" && (
+            <div className="space-y-2">
+              <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+                <Input
+                  aria-label="Student’s first name"
+                  placeholder="First name, e.g. Maria"
+                  value={newStudentName}
+                  onChange={(e) => {
+                    setNewStudentName(e.target.value);
+                    setAskedForName(false);
+                  }}
+                  className="bg-white"
+                  maxLength={60}
+                />
+                <Input
+                  aria-label="About the student (optional)"
+                  placeholder="Optional: job, interests, why they’re learning"
+                  value={newStudentAbout}
+                  onChange={(e) => setNewStudentAbout(e.target.value)}
+                  className="bg-white"
+                  maxLength={200}
+                />
+              </div>
+              {askedForName && !newStudentName.trim() && (
+                <p className="text-sm text-amber-800" role="status">
+                  Add their first name so PlanWise can remember their words, or press the button again to make this lesson without a student.
+                </p>
+              )}
+            </div>
+          )}
+
+          {studentMode === "none" && (
+            <p className="text-sm text-gray-700">This lesson won’t be saved to a student.</p>
+          )}
+
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            {studentMode !== "existing" && students.length > 0 && (
+              <button type="button" className="text-brand-navy underline underline-offset-2" onClick={() => setStudentMode("existing")}>
+                Choose one of my students
+              </button>
+            )}
+            {studentMode !== "new" && (
+              <button
+                type="button"
+                className="text-brand-navy underline underline-offset-2"
+                onClick={() => {
+                  setStudentMode("new");
+                  form.setValue("studentId", "none");
+                }}
+              >
+                {students.length > 0 ? "Add a new student" : "Add a student"}
+              </button>
+            )}
+            {studentMode !== "none" && (
+              <button
+                type="button"
+                className="text-gray-500 underline underline-offset-2"
+                onClick={() => {
+                  setStudentMode("none");
+                  form.setValue("studentId", "none");
+                }}
+              >
+                Just exploring
+              </button>
+            )}
+          </div>
+          {studentError && <p className="text-sm text-red-700" role="alert">{studentError}</p>}
+        </section>
+        {studentMode === "existing" && selectedStudent && <TaughtPrompt studentId={selectedStudent.id} studentName={selectedStudent.name} />}
+
+        {/* Level */}
+        <FormField
+          control={form.control}
+          name="cefrLevel"
+          render={({ field }) => (
+            <FormItem className="space-y-2">
+              <div className="flex flex-wrap items-baseline gap-x-3">
+                <FormLabel className="text-base font-semibold text-brand-navy">
+                  {lessonFor ? `${lessonFor}’s level` : "Level"}
+                </FormLabel>
+                <span className="text-sm font-normal text-gray-600" aria-live="polite">
+                  {levelName ? `${field.value} · ${levelName}` : "Choose one. You can change it for any lesson."}
+                </span>
+              </div>
+              <div className="grid grid-cols-6 gap-2" role="group" aria-label="CEFR level">
+                {cefrLevels.map((level) => {
+                  const chosen = field.value === level.value;
+                  return (
+                    <button
+                      key={level.value}
+                      type="button"
+                      aria-pressed={chosen}
+                      title={level.label}
+                      className={`h-11 rounded-md border text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy focus-visible:ring-offset-2 ${
+                        chosen
+                          ? "border-brand-navy bg-brand-navy text-white"
+                          : "border-gray-300 bg-white text-brand-navy hover:border-brand-navy"
+                      }`}
+                      onClick={() => {
+                        setLevelChosenByTeacher(true);
+                        field.onChange(level.value);
+                      }}
+                    >
+                      {level.value}
+                    </button>
+                  );
+                })}
+              </div>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        {/* Topic */}
+        <FormField
+          control={form.control}
+          name="topic"
+          render={({ field }) => (
+            <FormItem className="space-y-2">
               <div>
-                <p className="font-semibold text-gray-900">Who is this lesson for?</p>
-                <p className="text-sm text-gray-600">
-                  PlanWise remembers each student’s words, so their next lesson builds on this one instead of starting again.
+                <FormLabel className="text-base font-semibold text-brand-navy">What will you talk about?</FormLabel>
+                <p className="text-sm font-normal text-gray-600">
+                  A real-world topic. Add anything that makes it theirs: a job, a trip, an exam.
                 </p>
               </div>
-
-              {studentMode === "existing" && students.length > 0 && (
-                <FormField
-                  control={form.control}
-                  name="studentId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="sr-only">Student</FormLabel>
-                      <Select
-                        onValueChange={(value) => {
-                          if (value === "__new") {
-                            setStudentMode("new");
-                            field.onChange("none");
-                          } else {
-                            field.onChange(value);
-                          }
-                        }}
-                        value={field.value}
-                      >
-                        <FormControl>
-                          <SelectTrigger className="w-full bg-white">
-                            <SelectValue placeholder="Choose a student" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {students.map((student) => (
-                            <SelectItem key={student.id} value={student.id.toString()}>
-                              {student.name} ({student.cefrLevel})
-                            </SelectItem>
-                          ))}
-                          <SelectItem value="__new">+ A new student</SelectItem>
-                          <SelectItem value="none">No specific student (just exploring)</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+              <FormControl>
+                <Textarea
+                  placeholder="e.g. her first week in a new job"
+                  rows={2}
+                  {...field}
+                  className="min-h-[4.5rem] resize-none bg-white text-base"
                 />
-              )}
-
-              {studentMode === "new" && (
-                <div className="space-y-2">
-                  <Input
-                    aria-label="Student’s first name"
-                    placeholder="Their first name, e.g. Maria"
-                    value={newStudentName}
-                    onChange={(e) => {
-                      setNewStudentName(e.target.value);
-                      setAskedForName(false);
-                    }}
-                    className="bg-white"
-                    maxLength={60}
-                  />
-                  <Input
-                    aria-label="About the student (optional)"
-                    placeholder="Optional: anything about them, e.g. 13-year-old boy from China, loves gaming; or: first lesson, don’t know her yet"
-                    value={newStudentAbout}
-                    onChange={(e) => setNewStudentAbout(e.target.value)}
-                    className="bg-white"
-                    maxLength={200}
-                  />
-                  <p className="text-xs text-gray-500">Write as much or as little as you like: PlanWise uses it to fit every lesson to them. Their level is the CEFR level below, and you can change any of this later.</p>
-                  {askedForName && !newStudentName.trim() && (
-                    <p className="text-sm text-amber-800" role="status">
-                      Add their first name so PlanWise can remember their words, or press Generate again to make this lesson without a student.
-                    </p>
-                  )}
+              </FormControl>
+              {!(field.value || "").trim() && (
+                <div className="flex flex-wrap items-center gap-2" data-testid="topic-ideas">
+                  <span className="text-sm font-normal text-gray-600">Or start from one:</span>
+                  {topicIdeas.slice(0, 3).map((idea) => (
+                    <button
+                      key={idea}
+                      type="button"
+                      className="rounded-full border border-gray-300 bg-white px-3 py-1 text-sm text-brand-navy hover:border-brand-navy"
+                      onClick={() => form.setValue("topic", idea, { shouldValidate: true, shouldDirty: true })}
+                    >
+                      {idea}
+                    </button>
+                  ))}
                 </div>
               )}
+              {(() => {
+                const hint = grammarTopicHint(field.value || "");
+                if (!hint) return null;
+                return (
+                  <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" data-testid="grammar-topic-hint">
+                    <p>
+                      PlanWise makes <strong>conversation lessons</strong>: grammar is practised in the sentence frames, not taught as rules.
+                      To practise {hint.grammar}, try a topic where your student will naturally use it, for example:
+                    </p>
+                    <button
+                      type="button"
+                      className="mt-2 font-semibold underline decoration-amber-500 underline-offset-2 hover:text-amber-700"
+                      onClick={() => form.setValue("topic", hint.suggestion, { shouldValidate: true, shouldDirty: true })}
+                    >
+                      Use "{hint.suggestion}"
+                    </button>
+                  </div>
+                );
+              })()}
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-              {studentMode === "none" && (
-                <p className="text-sm text-gray-700">This lesson won’t be saved to a student.</p>
+        {/* The one main button on the screen */}
+        <div className="space-y-2">
+          <Button
+            type="submit"
+            className="h-12 w-full rounded-lg bg-brand-yellow text-base font-semibold text-brand-navy hover:bg-brand-yellow-light"
+            disabled={!canGenerate || form.formState.isSubmitting || creatingStudent}
+          >
+            {lessonFor ? `Make ${lessonFor}’s lesson` : "Make the lesson"}
+          </Button>
+          {canGenerate ? (
+            <p className="text-center text-sm font-normal text-gray-600">
+              Ready to teach in 1–2 minutes.
+              {!isInTrial && !isSubscriber && freeCreditsRemaining > 0 && (
+                <> {freeCreditsRemaining} free lesson{freeCreditsRemaining !== 1 ? "s" : ""} left.</>
               )}
+            </p>
+          ) : (
+            <p className="text-destructive text-sm text-center">
+              Your free trial has ended and you've used all your free lessons. Subscribe for unlimited access!
+            </p>
+          )}
+        </div>
 
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                {studentMode !== "existing" && students.length > 0 && (
-                  <button type="button" className="text-primary underline underline-offset-2" onClick={() => setStudentMode("existing")}>
-                    Choose one of my students
-                  </button>
-                )}
-                {studentMode !== "new" && (
-                  <button
-                    type="button"
-                    className="text-primary underline underline-offset-2"
-                    onClick={() => {
-                      setStudentMode("new");
-                      form.setValue("studentId", "none");
-                    }}
-                  >
-                    {students.length > 0 ? "Add a new student" : "Add a student"}
-                  </button>
-                )}
-                {studentMode !== "none" && (
-                  <button
-                    type="button"
-                    className="text-gray-500 underline underline-offset-2"
-                    onClick={() => {
-                      setStudentMode("none");
-                      form.setValue("studentId", "none");
-                    }}
-                  >
-                    Just exploring
-                  </button>
-                )}
-              </div>
-              {studentError && <p className="text-sm text-red-700" role="alert">{studentError}</p>}
-            </div>
-            {studentMode === "existing" && selectedStudent && <TaughtPrompt studentId={selectedStudent.id} studentName={selectedStudent.name} />}
-            
-            {/* Category */}
+        {/* More options: every lesson works without opening this. */}
+        <div className="border-t border-gray-200 pt-3">
+          <button
+            type="button"
+            className="flex w-full flex-wrap items-center gap-x-2 text-left text-sm text-brand-navy"
+            aria-expanded={moreOpen}
+            aria-controls="lesson-more-options"
+            onClick={() => setMoreOpen((open) => !open)}
+          >
+            <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${moreOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+            <span className="font-semibold underline underline-offset-2">More options</span>
+            <span className="font-normal text-gray-600">{moreSummary}</span>
+          </button>
+
+          <div id="lesson-more-options" hidden={!moreOpen} className="mt-4 space-y-5">
             <FormField
               control={form.control}
               name="category"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="font-semibold">Subject Area</FormLabel>
+                  <FormLabel className="font-semibold">Subject</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger className="w-full bg-white">
-                        <SelectValue placeholder="Select subject area" />
+                        <SelectValue placeholder="Select subject" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -372,140 +499,36 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
                 </FormItem>
               )}
             />
-            
-            {/* CEFR Level */}
-            <FormField
-              control={form.control}
-              name="cefrLevel"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="font-semibold">CEFR Level</FormLabel>
-                  <div className="grid grid-cols-3 gap-2">
-                    {cefrLevels.map((level) => (
-                      <Button
-                        key={level.value}
-                        type="button"
-                        variant={field.value === level.value ? "default" : "outline"}
-                        className={field.value === level.value ? "bg-primary" : "border-gray-300"}
-                        onClick={() => {
-                          field.onChange(level.value);
-                          setSelectedCefrLevel(level.value);
-                        }}
-                      >
-                        {level.value}
-                      </Button>
-                    ))}
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            
-            {/* Topic - Made larger and more prominent */}
-            <FormField
-              control={form.control}
-              name="topic"
-              render={({ field }) => (
-                <FormItem className="py-3 bg-blue-50 rounded-lg p-5 border-2 border-blue-200 shadow-md">
-                  <div className="flex items-center gap-2">
-                    <FormLabel className="font-bold text-lg text-blue-800">Enter a Conversation Topic</FormLabel>
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <button type="button" className="text-blue-500 hover:text-blue-700">
-                            <Info className="h-4 w-4" />
-                          </button>
-                        </TooltipTrigger>
-                        <TooltipContent className="max-w-xs">
-                          <p>Enter a real-world topic for a conversation lesson. You can also add notes about your student, like their job or interests, to shape the lesson.</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  </div>
-                  <p className="text-sm text-blue-600 mb-2">Enter the main topic for your lesson</p>
-                  <FormControl>
-                    <Textarea 
-                      placeholder={placeholder} 
-                      {...field} 
-                      className="min-h-32 text-lg px-4 py-3 shadow-sm border-2 border-blue-300 focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
-                    />
-                  </FormControl>
-                  <p className="text-xs text-blue-600 mt-2 italic">Be specific - a good topic helps generate better lessons</p>
-                  {!(field.value || "").trim() && (
-                    <div className="mt-3" data-testid="topic-ideas">
-                      <p className="text-sm text-blue-800 mb-2">No topic in mind? Pick one, then change it if you like:</p>
-                      <div className="flex flex-wrap gap-2">
-                        {topicIdeas.map((idea) => (
-                          <button
-                            key={idea}
-                            type="button"
-                            className="rounded-full border border-blue-300 bg-white px-3 py-1 text-sm text-blue-900 hover:bg-blue-100"
-                            onClick={() => form.setValue("topic", idea, { shouldValidate: true, shouldDirty: true })}
-                          >
-                            {idea}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  {(() => {
-                    const hint = grammarTopicHint(field.value || "");
-                    if (!hint) return null;
-                    return (
-                      <div className="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" data-testid="grammar-topic-hint">
-                        <p>
-                          PlanWise makes <strong>conversation lessons</strong>: grammar is practised in the sentence frames, not taught as rules.
-                          To practise {hint.grammar}, try a topic where your student will naturally use it, for example:
-                        </p>
-                        <button
-                          type="button"
-                          className="mt-2 font-semibold underline decoration-amber-500 underline-offset-2 hover:text-amber-700"
-                          onClick={() => form.setValue("topic", hint.suggestion, { shouldValidate: true, shouldDirty: true })}
-                        >
-                          Use "{hint.suggestion}"
-                        </button>
-                      </div>
-                    );
-                  })()}
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            
-            {/* Target Vocabulary Field */}
+
             <FormField
               control={form.control}
               name="targetVocabulary"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="font-semibold">Target Vocabulary (Optional)</FormLabel>
-                  <p className="text-sm text-gray-600 mb-2">Add specific words you want included in the lesson</p>
+                  <FormLabel className="font-semibold">Words you want in the lesson (optional)</FormLabel>
                   <FormControl>
-                    <Textarea 
-                      placeholder="e.g. sustainable, recycle, ecosystem, conservation" 
-                      {...field} 
-                      className="min-h-20 text-md px-4 py-2 border-gray-300 focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
+                    <Textarea
+                      placeholder="e.g. sustainable, recycle, ecosystem, conservation"
+                      rows={2}
+                      {...field}
+                      className="min-h-[4.5rem] resize-none bg-white text-base"
                     />
                   </FormControl>
-                  <p className="text-xs text-gray-600 mt-2 italic">Separate multiple words with commas</p>
+                  <p className="text-sm font-normal text-gray-600">Separate words with commas.</p>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            {/* Idioms & phrasal verbs switch */}
-            <div
-              className={`flex items-center justify-between gap-4 rounded-lg border-2 p-4 ${
-                expressionsOn ? "border-pink-200 bg-pink-50" : "border-gray-200 bg-white"
-              }`}
-            >
+            <div className="flex items-center justify-between gap-4 rounded-md border border-gray-200 p-4">
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <Quote className="h-5 w-5 text-pink-600" />
-                  <Label htmlFor="include-expressions" className="font-semibold">Idioms &amp; phrasal verbs</Label>
-                </div>
-                <p id="include-expressions-hint" className="text-sm text-gray-600 mt-1.5">
-                  {expressionsRules ? expressionsRules.formHint : "Not offered for A1 lessons. Beginners focus on the five words."}
+                <Label htmlFor="include-expressions" className="font-semibold">Idioms &amp; phrasal verbs</Label>
+                <p id="include-expressions-hint" className="mt-1 text-sm font-normal text-gray-600">
+                  {!cefrLevel
+                    ? "Choose a level first."
+                    : expressionsRules
+                      ? expressionsRules.formHint
+                      : "Not offered for A1 lessons. Beginners focus on the five words."}
                 </p>
               </div>
               <Switch
@@ -516,42 +539,9 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
                 aria-describedby="include-expressions-hint"
               />
             </div>
-
-            {/* AI Provider - Hidden since only Gemini */}
-            <FormField
-              control={form.control}
-              name="aiProvider"
-              render={({ field }) => (
-                <input type="hidden" {...field} value="gemini" />
-              )}
-            />
-            
-            {/* Generate button */}
-            <div className="flex justify-center mt-8">
-              <Button 
-                type="submit" 
-                className="bg-primary hover:bg-primary-light text-white font-semibold px-6 py-3 rounded-lg flex items-center transition w-full justify-center"
-                disabled={!canGenerate || form.formState.isSubmitting || creatingStudent}
-              >
-                <Wand2 className="mr-2 text-xl" /> Generate Lesson
-                {(isInTrial || isSubscriber) && (
-                  <span className="bg-white/20 ml-2 px-2 py-0.5 rounded-md text-sm">Unlimited</span>
-                )}
-                {!isInTrial && !isSubscriber && freeCreditsRemaining > 0 && (
-                  <span className="bg-white/20 ml-2 px-2 py-0.5 rounded-md text-sm">{freeCreditsRemaining} free lesson{freeCreditsRemaining !== 1 ? 's' : ''} left</span>
-                )}
-              </Button>
-            </div>
-            
-            {/* Show warning if cannot generate */}
-            {!canGenerate && (
-              <p className="text-destructive text-sm text-center mt-2">
-                Your free trial has ended and you've used all your free lessons. Subscribe for unlimited access!
-              </p>
-            )}
-          </form>
-        </Form>
-      </CardContent>
-    </Card>
+          </div>
+        </div>
+      </form>
+    </Form>
   );
 }
