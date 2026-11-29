@@ -19,6 +19,7 @@ export const studentPageUrls = (token: string) => {
     flashcards: `${base}/flashcards`,
     flashcard: (wordId: number) => `${base}/flashcards/${wordId}`,
     lesson: (lessonId: number | string) => `${base}/lessons/${encodeURIComponent(String(lessonId))}`,
+    wordSheet: (lessonId: number | string) => `${base}/lessons/${encodeURIComponent(String(lessonId))}/word-sheet`,
     next: `${base}/next`,
     ideas: `${base}/ideas`,
     idea: (ideaId: number) => `${base}/ideas/${ideaId}`,

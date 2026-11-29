@@ -30,14 +30,14 @@ export function LessonPreview({ lesson }: LessonPreviewProps) {
           variant="outline"
           className="shadow-lg animate-bounce border-2 border-white bg-white"
         >
-          <a 
-            href={`/api/lessons/${lesson.id}/pdf?format=html`}
+          <a
+            href={`/api/lessons/${lesson.id}/pdf`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2"
           >
             <Download className="h-5 w-5" />
-            <span>DOWNLOAD FOR PDF</span>
+            <span>Word sheet (PDF)</span>
           </a>
         </Button>
       </div>
@@ -232,8 +232,8 @@ export function LessonPreview({ lesson }: LessonPreviewProps) {
                 <div className="flex items-center">
                   <Download className="h-6 w-6 text-blue-600 mr-2" />
                   <div>
-                    <span className="font-medium text-blue-800 block">Create PDF for printing?</span>
-                    <span className="text-sm text-blue-600">Opens in browser, then use Ctrl+P to save as PDF</span>
+                    <span className="font-medium text-blue-800 block">Word sheet for printing</span>
+                    <span className="text-sm text-blue-600">The five words with definitions, examples and notes. Prefer a web page? Use the printable page.</span>
                   </div>
                 </div>
                 <Button
@@ -241,14 +241,22 @@ export function LessonPreview({ lesson }: LessonPreviewProps) {
                   variant="outline"
                   className="border-blue-300 text-blue-700 hover:bg-blue-100"
                 >
-                  <a 
-                    href={`/api/lessons/${lesson.id}/pdf?format=html`} 
+                  <a
+                    href={`/api/lessons/${lesson.id}/pdf`}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Download for PDF
+                    Word sheet (PDF)
                   </a>
                 </Button>
+                <a
+                  href={`/api/lessons/${lesson.id}/pdf?format=html`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ml-3 text-sm text-blue-700 underline"
+                >
+                  Printable page
+                </a>
               </div>
             </div>
           </div>

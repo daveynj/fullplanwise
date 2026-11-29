@@ -1702,7 +1702,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (req.query.format === 'html') {
         // Generate HTML document
         const pdfService = await getPdfGeneratorService();
-        const htmlContent = await pdfService.generateVocabularyReviewHTML(lessonData);
+        const htmlContent = await pdfService.generateVocabularyReviewHTML(lessonData, { printButton: true });
 
         // Set headers for HTML download
         const htmlFilename = `vocabulary-review-${lesson.title.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase()}.html`;

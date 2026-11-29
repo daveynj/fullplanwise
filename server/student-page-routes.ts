@@ -18,6 +18,7 @@ import { lessonWordsOnly } from "./student-known-words";
 import { STUDENT_JOB_ID, startStudentLesson } from "./student-lesson-making";
 import { validateGrammarSpotlightForStorage } from "../types/lessonContentTypes";
 import { downloadStoredImage, LESSON_IMAGE_PREFIX, LESSON_IMAGE_ROUTE } from "./services/image-storage";
+import { pdfGeneratorService } from "./services/pdf-generator.service";
 import { lessonHasImage, lessonWordDetails } from "./lesson-word-details";
 import {
   buildStudentNextPage,
@@ -94,6 +95,28 @@ async function assignedLessons(student: Student): Promise<AssignedLesson[]> {
 }
 
 const lessonTitles = (lessons: AssignedLesson[]) => new Map(lessons.map((lesson) => [lesson.lessonId, lesson.lesson.title]));
+
+/** At most this many word sheets per page code per minute: enough to print every lesson, too few to hammer the PDF maker. */
+const WORD_SHEETS_PER_MINUTE = 20;
+const wordSheetUse = new Map<string, { count: number; resetsAt: number }>();
+
+function wordSheetAllowed(token: string, now = Date.now()): boolean {
+  if (wordSheetUse.size > 5000) {
+    wordSheetUse.forEach((use, key) => { if (use.resetsAt <= now) wordSheetUse.delete(key); });
+  }
+  const use = wordSheetUse.get(token);
+  if (!use || use.resetsAt <= now) {
+    wordSheetUse.set(token, { count: 1, resetsAt: now + 60_000 });
+    return true;
+  }
+  use.count += 1;
+  return use.count <= WORD_SHEETS_PER_MINUTE;
+}
+
+/** Test hook: forget how many word sheets each page code has asked for. */
+export function resetWordSheetLimits(): void {
+  wordSheetUse.clear();
+}
 
 const imageAddress = (token: string, lessonId: number, key: string) =>
   `/api/student-page/${token}/lessons/${lessonId}/images/${key}`;
@@ -223,6 +246,50 @@ export function registerStudentPageRoutes(app: Express): void {
     } catch (error) {
       console.error("[Student page] Could not load a lesson:", error);
       res.status(500).json({ message: "Something went wrong. Please try again." });
+    }
+  });
+
+  // The lesson's word sheet: its five words with definitions, examples, word
+  // family, collocations and usage notes, as a PDF (or, with ?format=html, a
+  // printable page). Built from the same teacher-free lesson the page shows,
+  // vocabulary only.
+  app.get("/api/student-page/:token/lessons/:lessonId/word-sheet", async (req, res) => {
+    try {
+      const student = await pageStudent(req, res);
+      if (!student) return;
+      if (!wordSheetAllowed(String(req.params.token))) {
+        res.set("Retry-After", "60");
+        return res.status(429).json({ message: "Please wait a minute and try again." });
+      }
+      const lessonId = parseId(req.params.lessonId);
+      const assignment = lessonId === null ? undefined : await storage.checkLessonAssignment(student.id, lessonId);
+      const lesson = assignment && lessonId !== null ? await storage.getLesson(lessonId) : undefined;
+      if (!assignment || !lesson || !visibleTo(student, lesson)) {
+        return res.status(404).json({ message: "This lesson isn't on your page." });
+      }
+
+      const { content } = studentLessonContent(lesson.content, isLessonDone(assignment.status));
+      const sections = Array.isArray(content.sections) ? (content.sections as Array<{ type?: string; words?: unknown[] }>) : [];
+      const vocabulary = sections.find((section) => section.type === "vocabulary" && Array.isArray(section.words) && section.words.length > 0);
+      if (!vocabulary) return res.status(404).json({ message: "This lesson has no word sheet." });
+
+      const sheet = { title: lesson.title, level: lesson.cefrLevel, sections: [vocabulary] } as unknown as Parameters<typeof pdfGeneratorService.generateVocabularyReviewPDF>[0];
+      const fileName = `word-sheet-${lesson.title.replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase().slice(0, 60) || "lesson"}`;
+      if (req.query.format === "html") {
+        const html = await pdfGeneratorService.generateVocabularyReviewHTML(sheet, { printButton: true });
+        res.set("Content-Type", "text/html; charset=utf-8");
+        return res.send(html);
+      }
+      const pdf = await pdfGeneratorService.generateVocabularyReviewPDF(sheet);
+      res.set({
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `inline; filename="${fileName}.pdf"`,
+        "Content-Length": String(pdf.length),
+      });
+      res.send(pdf);
+    } catch (error) {
+      console.error("[Student page] Could not make a word sheet:", error);
+      res.status(500).json({ message: SOMETHING_WRONG });
     }
   });
 

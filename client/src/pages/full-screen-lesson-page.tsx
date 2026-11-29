@@ -313,14 +313,14 @@ export default function FullScreenLessonPage() {
               className="text-gray-600 bg-blue-50 border-blue-200 hover:bg-blue-100"
             >
               <a
-                href={`/api/lessons/${lessonId}/pdf?format=html`}
+                href={`/api/lessons/${lessonId}/pdf`}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => trackEvent("public_library_pdf_downloaded", { lesson_id: lesson?.id, cefr_level: lesson?.cefrLevel })}
+                onClick={() => trackEvent("public_library_pdf_downloaded", { lesson_id: lesson?.id, cefr_level: lesson?.cefrLevel, format: "pdf" })}
                 className="inline-flex items-center"
               >
                 <Download className="h-4 w-4 mr-2" />
-                <span className="hidden sm:inline">Download for PDF</span>
+                <span className="hidden sm:inline">Word sheet (PDF)</span>
                 <span className="sm:hidden">PDF</span>
               </a>
             </Button>

@@ -6,6 +6,8 @@ import { chooseNextLesson, getStudentPage, studentPageUrls } from "@/lib/student
 import {
   BrandMark,
   LevelPill,
+  MadeWithPlanWise,
+  WordSheetLink,
   StudentPageFrame,
   StudentPageLoading,
   StudentPageProblem,
@@ -163,6 +165,7 @@ export default function StudentPageHomePage() {
               >
                 Get ready for this lesson
               </Link>
+              <WordSheetLink token={token} lessonId={lesson.id} className="self-center" />
               {choosing && !isNext && (
                 <button
                   type="button"
@@ -214,10 +217,10 @@ export default function StudentPageHomePage() {
             </p>
           ) : (
             data.finished.map((lesson) => (
+              <div key={lesson.id} className="flex flex-col rounded-2xl border border-gray-200 bg-white text-brand-navy hover:border-gray-300">
               <Link
-                key={lesson.id}
                 href={`${page}/lessons/${lesson.id}`}
-                className="flex min-h-[68px] items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3 text-brand-navy hover:border-gray-300"
+                className="flex min-h-[68px] items-center gap-3 p-3"
               >
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
                   <BookOpen className="h-5 w-5" aria-hidden="true" />
@@ -228,26 +231,16 @@ export default function StudentPageHomePage() {
                 </span>
                 <ChevronRight className="h-5 w-5 shrink-0 text-gray-500" aria-hidden="true" />
               </Link>
+              <WordSheetLink token={token} lessonId={lesson.id} className="px-3 pb-1 pl-[4.25rem]" />
+              </div>
             ))
           )}
         </section>
 
         <p className="mt-2 text-center text-sm font-normal text-gray-600">
           This is your private page. Please don&apos;t share the link.
-          <br />
-          <span className="text-xs text-slate-400">
-            Powered by{" "}
-            <a
-              href="https://planwiseesl.com/?ref=student-dashboard"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-brand-navy/75 underline decoration-brand-yellow decoration-2 underline-offset-2 hover:text-brand-navy"
-            >
-              PlanWise ESL
-            </a>{" "}
-            · ready-to-teach lessons for English teachers
-          </span>
         </p>
+        <MadeWithPlanWise />
       </main>
     </StudentPageFrame>
   );

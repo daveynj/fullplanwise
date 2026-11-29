@@ -1,8 +1,8 @@
 import { useEffect, type ReactNode } from "react";
 import { Link } from "wouter";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, FileText, Loader2 } from "lucide-react";
 import { WORD_KIND_LABELS, type WordKind } from "@shared/student-page";
-import { StudentPageError } from "@/lib/student-page-api";
+import { StudentPageError, studentPageUrls } from "@/lib/student-page-api";
 
 /**
  * Shared pieces of a student's own page (/s/<code>): phone-first, in the
@@ -41,6 +41,37 @@ export function BackLink({ href, label }: { href: string; label: string }) {
       <ArrowLeft className="h-5 w-5" aria-hidden="true" />
       {label}
     </Link>
+  );
+}
+
+/** A lesson's printable word sheet (PDF), made on request from the lesson's five words. */
+export function WordSheetLink({ token, lessonId, className = "" }: { token: string; lessonId: number; className?: string }) {
+  return (
+    <a
+      href={studentPageUrls(token).wordSheet(lessonId)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand-navy underline-offset-4 hover:underline ${className}`}
+    >
+      <FileText className="h-4 w-4" aria-hidden="true" />
+      Word sheet (PDF)
+    </a>
+  );
+}
+
+/** One quiet line at the foot of the student's page. */
+export function MadeWithPlanWise({ className = "" }: { className?: string }) {
+  return (
+    <p className={`text-center text-xs text-slate-500 ${className}`}>
+      <a
+        href="https://planwiseesl.com/?utm_source=student_page"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline-offset-2 hover:underline"
+      >
+        Made with PlanWise ESL
+      </a>
+    </p>
   );
 }
 
