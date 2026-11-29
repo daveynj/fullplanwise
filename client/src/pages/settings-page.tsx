@@ -44,6 +44,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { User, Settings, Bell, Lock, Loader2, CreditCard, Calendar, Badge, Gift, Check, ExternalLink, Sparkles } from "lucide-react";
 import { useTrialStatus } from "@/hooks/use-trial-status";
+import { CancelSubscriptionButton } from "@/components/cancel-subscription";
 import { SELECTABLE_MODELS } from "@shared/aiModels";
 
 // Profile update schema
@@ -252,7 +253,7 @@ export default function SettingsPage() {
                         <p className="text-sm text-gray-500 mt-1">
                           {isSubscriber ? "Unlimited Account" : 
                            isInTrial ? "Free Trial Account" : 
-                           freeCreditsRemaining > 0 ? `${freeCreditsRemaining} Free Credits Remaining` : "Free Account"}
+                           "Free Account"}
                         </p>
                         {(isSubscriber || isInTrial) && (
                           <div className="mt-1 text-sm text-primary-600 font-medium">
@@ -411,39 +412,7 @@ export default function SettingsPage() {
                           {user?.subscriptionTier === "free" ? "Upgrade to Unlimited" : "Change Plan"}
                         </Button>
                         
-                        {user?.subscriptionTier !== "free" && !isInTrial && !user?.subscriptionCancelAtPeriodEnd && (
-                          <Button 
-                            variant="outline" 
-                            className="text-red-600 border-red-200 hover:bg-red-50"
-                            disabled={isCancelling}
-                            onClick={async () => {
-                              if (confirm("Are you sure you want to cancel your subscription? Your subscription will remain active until the end of your current billing period.")) {
-                                setIsCancelling(true);
-                                try {
-                                  const response = await apiRequest("POST", "/api/subscriptions/cancel");
-                                  const result = await response.json();
-                                  toast({
-                                    title: "Cancellation scheduled",
-                                    description: `Your subscription will end on ${result.endDate}. You keep your current access until then.`,
-                                  });
-
-                                  queryClient.invalidateQueries({ queryKey: ["/api/user"] });
-                                } catch (error) {
-                                  toast({
-                                    title: "Cancellation not confirmed",
-                                    description: "We couldn't confirm your cancellation. Your access has not changed, but your subscription may still renew. Please refresh your account or contact support to confirm.",
-                                    variant: "destructive"
-                                  });
-                                  queryClient.invalidateQueries({ queryKey: ["/api/user"] });
-                                } finally {
-                                  setIsCancelling(false);
-                                }
-                              }
-                            }}
-                          >
-                            {isCancelling ? "Cancelling…" : "Cancel Subscription"}
-                          </Button>
-                        )}
+                        {!!user?.stripeSubscriptionId && !user?.subscriptionCancelAtPeriodEnd && <CancelSubscriptionButton />}
                       </div>
                       
                       {user?.subscriptionTier !== "free" && (

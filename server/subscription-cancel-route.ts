@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import type Stripe from "stripe";
 import { storage } from "./storage";
 import { getBillingHealthAccounts } from "./stripeClient";
-import { isFreeTrialActive } from "./features";
+import { recordCancelReason } from "./cancel-reasons";
 
 const unavailable = {
   code: "CANCELLATION_UNAVAILABLE",
@@ -11,9 +11,6 @@ const unavailable = {
 
 /** Only mutate after every merchant lookup succeeds and exactly one owns the link. */
 export async function subscriptionCancelRoute(req: Request, res: Response) {
-  if (isFreeTrialActive()) {
-    return res.status(403).json({ message: "Subscriptions are disabled during the free trial period." });
-  }
   let cancellationAttempted = false;
   try {
     const userId = req.user!.id;
@@ -78,6 +75,9 @@ export async function subscriptionCancelRoute(req: Request, res: Response) {
       subscriptionCancelAtPeriodEnd: true,
       subscriptionCurrentPeriodEnd: endDate,
     });
+    // A teacher who subscribed during the free period can cancel too (the
+    // Stripe subscription may be "trialing"). The reason is optional.
+    await recordCancelReason(userId, req.body);
     return res.json({
       message: "Subscription scheduled for cancellation at the end of the current billing period",
       endDate: endDate.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),

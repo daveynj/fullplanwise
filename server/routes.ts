@@ -33,6 +33,7 @@ import { SELECTABLE_MODELS, DEFAULT_MODEL_ID, isSelectableModel } from "@shared/
 import { getUncachableStripeClient } from "./stripeClient";
 import { subscriptionCheckoutRoute, freeTimeEndsAt } from "./subscription-checkout-route";
 import { subscriptionCancelRoute } from "./subscription-cancel-route";
+import { ensureCancelReasonsTable } from "./cancel-reasons";
 import { billingHealthMonitor } from "./billing-health";
 import { registerBillingHealthRoute } from "./billing-health-route";
 import { validClientRoutes, retiredPageRedirects } from "@shared/client-routes";
@@ -193,6 +194,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   })().catch((err) => console.error("Failed to ensure lessons.is_shared column:", err));
 
+  void ensureCancelReasonsTable().catch((err) => console.error("Failed to ensure cancel_reasons table:", err));
+
   // IndexNow key verification file: https://planwiseesl.com/{INDEXNOW_KEY}.txt
   // Registered first so neither the SEO catch-all nor the SPA shell can shadow it.
   app.get("/:indexNowFile", (req, res, next) => {
@@ -306,16 +309,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/debug/env-keys", (req, res) => {
-    const keys = ['STRIPE_SECRET_KEY', 'VITE_STRIPE_PUBLIC_KEY', 'STRIPE_WEBHOOK_SECRET', 'PLANWISE_STRIPE_SECRET', 'PLANWISE_STRIPE_PUBLIC', 'NEON_DATABASE_URL', 'DATABASE_URL'];
-    const result: Record<string, boolean | string> = {};
-    for (const k of keys) {
-      result[k] = !!process.env[k];
-    }
-    result['DATABASE_URL_value'] = process.env.DATABASE_URL?.substring(0, 10) || 'not set';
-    res.json(result);
-  });
-
   app.get("/api/features/free-trial", (req, res) => {
     const isActive = isFreeTrialActive();
     const endDate = getFreeTrialEndDate();
@@ -323,6 +316,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({
       isActive,
       endDate: isActive && endDate ? endDate.toISOString() : null,
+      // The free period was set up and is now over (used by the checkout page).
+      hasEnded: !isActive && !!endDate,
     });
   });
 
@@ -356,7 +351,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         trialExpiresAt: user.trialExpiresAt,
         freeEndsAt: freeEndsAt ? freeEndsAt.toISOString() : null,
         freeCreditsRemaining: user.freeCreditsRemaining ?? 0,
-        canGenerateLessons: isSubscriber || globalTrialActive || !!isInPersonalTrial || (user.freeCreditsRemaining ?? 0) > 0
+        // Old free-lesson credits no longer allow lesson-making (Dave, 29 Nov 2026).
+        canGenerateLessons: isSubscriber || globalTrialActive || !!isInPersonalTrial
       });
     } catch (error: any) {
       console.error('Error fetching trial status:', error);
@@ -1259,16 +1255,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // refunded if generation fails.
       let creditSpent = false;
 
-      // Anyone inside an active trial window generates unlimited lessons —
-      // no credit is spent until the trial expires.
+      // Anyone inside an active trial window, and subscribers, generate
+      // unlimited lessons. Old free-lesson credits are no longer honoured for
+      // generation (Dave, 29 Nov 2026): the balance stays in the database but
+      // is not spent here.
       if (!user.isAdmin && !isSubscriber && !freeTrialActive && !isInPersonalTrial) {
-        creditSpent = await spendCreditForJob(jobId, user.id);
-        if (creditSpent) {
-          console.log(`User ${user.id} spent 1 credit`);
-        } else {
+        {
           releaseReservation();
           return res.status(402).json({
-            message: "You've used all your free lessons. Subscribe for unlimited access!",
+            message: "Your free time has ended. Subscribe to keep making lessons for your students.",
             creditsRemaining: 0,
             trialExpired: true
           });
@@ -1335,6 +1330,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const openRouter = await getOpenRouterService();
           const { content: generatedContent, grammarSpotlight: grammarVisualization } =
             await writeLessonText(openRouter, { ...validatedData, studentContext: await studentContextFor(validatedData.studentId, teacherId) }, studentVocabulary, generationModel, jobId);
+
+          // Never save an error placeholder as a lesson: failing here refunds the credit.
+          if (!generatedContent || generatedContent.error || !generatedContent.title || !Array.isArray(generatedContent.sections)) {
+            throw new Error('The lesson came back incomplete, so it was not saved');
+          }
 
           const textTimeTaken = (Date.now() - startTime) / 1000;
           console.log(`[Job ${jobId}] Lesson text ready in ${textTimeTaken.toFixed(1)}s — saving lesson now`);

@@ -4,7 +4,8 @@
 // /api/lessons/generate route:
 //   - a user inside their trial window generates WITHOUT spending a credit
 //   - a user past their trial with 0 credits gets a 402 paywall
-//   - a user past their trial with credits spends exactly one
+//   - a user past their trial with leftover free credits is also stopped
+//     (Dave, 29 Nov 2026: old free credits no longer allow lesson-making)
 // Heavy dependencies are mocked; the real route handler runs over HTTP.
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from "vitest";
 import type { Server } from "http";
@@ -187,7 +188,7 @@ describe("lesson generation 5-day unlimited trial", () => {
     expect(mockOpenRouterService.generateLesson).not.toHaveBeenCalled();
   });
 
-  it("user past trial with credits spends exactly one", async () => {
+  it("user past trial with leftover free credits no longer generates (credits are not honoured after the free period)", async () => {
     mockStorage.getUser.mockImplementation(async (id: number) => ({
       id,
       isAdmin: false,
@@ -199,12 +200,23 @@ describe("lesson generation 5-day unlimited trial", () => {
 
     const res = await postGenerate();
 
+    expect(res.status).toBe(402);
+    expect((await res.json()).trialExpired).toBe(true);
+    // The balance is left alone and the reservation is released.
+    expect(mockLessonJobs.spendCreditForJob).not.toHaveBeenCalled();
+    expect(mockLessonJobs.releaseJobReservation).toHaveBeenCalledTimes(1);
+    expect(mockOpenRouterService.generateLesson).not.toHaveBeenCalled();
+  });
+
+  it("a subscriber generates without spending a credit", async () => {
+    mockStorage.getUser.mockImplementation(async (id: number) => ({
+      id, isAdmin: false, subscriptionTier: "unlimited", trialExpiresAt: daysFromNow(-1), freeCreditsRemaining: 0,
+    }));
+
+    const res = await postGenerate();
+
     expect(res.status).toBe(200);
-    const { jobId } = await res.json();
-    // The credit is spent against the reserved job, exactly once.
-    expect(mockLessonJobs.spendCreditForJob).toHaveBeenCalledTimes(1);
-    expect(mockLessonJobs.spendCreditForJob).toHaveBeenCalledWith(jobId, teacherId);
-    expect(mockLessonJobs.releaseJobReservation).not.toHaveBeenCalled();
+    expect(mockLessonJobs.spendCreditForJob).not.toHaveBeenCalled();
   });
 });
 

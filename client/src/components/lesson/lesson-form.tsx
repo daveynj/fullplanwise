@@ -449,13 +449,10 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
           {canGenerate ? (
             <p className="text-center text-sm font-normal text-gray-600">
               Ready to teach in 1–2 minutes.
-              {!isInTrial && !isSubscriber && freeCreditsRemaining > 0 && (
-                <> {freeCreditsRemaining} free lesson{freeCreditsRemaining !== 1 ? "s" : ""} left.</>
-              )}
             </p>
           ) : (
             <p className="text-destructive text-sm text-center">
-              Your free trial has ended and you've used all your free lessons. Subscribe for unlimited access!
+              Your free time has ended. Subscribe to keep making lessons for your students.
             </p>
           )}
         </div>

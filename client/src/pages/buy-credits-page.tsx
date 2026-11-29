@@ -6,7 +6,7 @@ import { Header } from "@/components/layout/header";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -58,6 +58,17 @@ export default function BuyCreditsPage() {
   const isFree = !isSubscriber && (isGlobalTrial || isPersonalTrial);
   const noChargeUntil = isFree && freeEndsAt && freeEndsAt.getTime() - Date.now() > 49 * 60 * 60 * 1000 ? freeEndsAt : null;
   const freeEndsText = freeEndsAt ? formatTrialEndDate(freeEndsAt) : "";
+  // Once the free period for everyone is over, checkout charges the card at once.
+  const { data: freePeriod } = useQuery<{ hasEnded?: boolean }>({
+    queryKey: ["/api/features/free-trial"],
+    queryFn: async () => {
+      const res = await fetch("/api/features/free-trial");
+      if (!res.ok) throw new Error("Could not load the free period");
+      return res.json();
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+  const chargedToday = !isSubscriber && !noChargeUntil && freePeriod?.hasEnded === true;
 
   // Create subscription mutation
   const createSubscriptionMutation = useMutation({
@@ -217,6 +228,11 @@ export default function BuyCreditsPage() {
                       Secure Stripe checkout · Cancel anytime in 1 click · Keep every lesson you create
                       {noChargeUntil ? ` · Then ${priceText}` : ""}
                     </p>
+                    {chargedToday && (
+                      <p className="text-sm font-medium text-slate-700 text-center" data-testid="charged-today-note">
+                        Your card is charged today; cancel any time.
+                      </p>
+                    )}
                   </CardFooter>
                 </Card>
 

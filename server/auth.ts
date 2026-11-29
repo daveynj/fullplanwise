@@ -13,6 +13,7 @@ import { sendGaEvent, SERVER_TRACKED_HEADER } from "./ga-measurement";
 import { isEmailAddress, mailConfig, sendMail } from "./mailer";
 import { buildPasswordResetEmail, RecentLimit, RESET_LINK_MINUTES } from "./password-reset-email";
 import { publicAppUrl } from "./public-app-url";
+import { registrationRateLimit, shortHash } from "./registration-rate-limit";
 
 // Reset requests: a few an hour for one address, and a ceiling per visitor,
 // so the form can't be used to flood someone's inbox.
@@ -152,14 +153,15 @@ export function setupAuth(app: Express) {
 
   // Creating an account also starts its free trial. Check the country before
   // any database writes, password hashing, login or marketing-list enrollment.
-  app.post("/api/register", restrictRegistrationCountry, async (req, res, next) => {
+  app.post("/api/register", registrationRateLimit(), restrictRegistrationCountry, async (req, res, next) => {
     try {
       const rawEmail = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
       let username = typeof req.body.username === "string" ? req.body.username.trim() : "";
 
       console.log("Registration attempt:", { 
         username: username || "(auto)",
-        email: rawEmail,
+        // a short one-way tag, never the address itself
+        emailTag: rawEmail ? shortHash(rawEmail) : "(none)",
         // don't log password
         hasPassword: !!req.body.password
       });
@@ -260,7 +262,8 @@ export function setupAuth(app: Express) {
 
   app.post("/api/login", (req, res, next) => {
     console.log("Login attempt:", { 
-      username: req.body.username,
+      // the username field may hold an email address, so log a short tag only
+      usernameTag: typeof req.body.username === "string" ? shortHash(req.body.username) : "(none)",
       // don't log password
       hasPassword: !!req.body.password
     });

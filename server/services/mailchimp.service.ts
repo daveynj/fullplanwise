@@ -79,7 +79,7 @@ export class MailchimpService {
       // Add to list
       const response = await this.client.lists.addListMember(this.listId, memberData);
       
-      console.log(`Added ${email} to Mailchimp list`);
+      console.log('Added a member to the Mailchimp list');
       return {
         success: true,
         data: response
