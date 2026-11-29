@@ -112,6 +112,12 @@ describe("lesson ready", () => {
     expect(screen.queryByTestId("next-week-offer")).toBeNull();
   });
 
+  it("shows earlier words back in the reading even when they are not among the named ones", async () => {
+    renderReady({ studentName: "Maria", earlierWords: 101, reusedInReading: ["contract"], earlierWordList: ["passport", "visa"] });
+    const back = await screen.findByTestId("back-in-reading");
+    expect(back.textContent).toContain("contract");
+  });
+
   it("copies the class link that opens without an account, with today's route", async () => {
     const writeText = vi.fn(async () => {});
     Object.assign(navigator, { clipboard: { writeText } });
