@@ -202,7 +202,7 @@ export default function BlogPage() {
     <div className="min-h-screen bg-gray-50">
       <SEOHead
         title="ESL Teaching Blog: Ideas for Online English Teachers | PlanWise ESL"
-        description="Real ESL teacher stories, AI-powered lesson planning strategies, and proven methods to save 15+ hours weekly. Learn from Dave Jackson's journey from $6/hour to $55/hour teaching."
+        description="Ideas, topics and teaching tips for online English teachers and tutors, from Dave Jackson, the British ESL teacher who built PlanWise ESL."
         keywords={[
           "ESL teacher blog", 
           "AI lesson planning", 
@@ -394,7 +394,7 @@ export default function BlogPage() {
               Ready-to-teach ESL lessons in 1–2 minutes, made for each student
             </h2>
             <p className="text-gray-600 text-lg mb-8">
-              Join 2,500+ ESL teachers who've cut lesson planning time by 86% using our AI platform. Create CEFR-aligned, culturally-adapted lessons in minutes, not hours. Start your transformation today.
+              Choose a student, a level from A1 to C2 and any topic. PlanWise ESL makes a complete conversation lesson to screen-share or print, and remembers each student's words so the next lesson builds on this one.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/auth">
