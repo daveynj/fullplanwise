@@ -11,6 +11,7 @@ import {
   renderInline,
   type MarketingSection,
 } from '@shared/marketing-pages';
+import { siteFacts } from '@shared/site-facts';
 
 /** Inline-marked text (**bold**, [link](/path)) from shared/marketing-pages.ts; the text is ours and escaped. */
 function Inline({ text, as: Tag = 'span', className }: { text: string; as?: 'span' | 'p' | 'li' | 'h1' | 'h2' | 'h3' | 'td' | 'th'; className?: string }) {
@@ -138,7 +139,7 @@ export default function MarketingPage() {
             {page.byline && (
               <p className="text-sm text-slate-500 mb-6">
                 By <Link href="/about" className="font-semibold text-brand-navy hover:underline">{page.byline.author}</Link>
-                {page.byline.author === 'Dave Jackson' ? ', ESL teacher and founder of PlanWise ESL' : null}
+                {page.byline.author === siteFacts.founder ? `, ${siteFacts.founderRole}` : null}
                 {page.byline.note ? <> · {page.byline.note}</> : null}
               </p>
             )}

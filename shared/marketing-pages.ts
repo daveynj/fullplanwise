@@ -248,7 +248,7 @@ const about: MarketingPage = {
   eyebrow: 'About',
   h1: 'Built by an ESL teacher who loves teaching, and hated making materials',
   intro: [
-    'Hi, I’m Dave Jackson. I’m a British English teacher, I’ve taught English online since 2015, and I built PlanWise ESL as a solo working teacher who cares deeply about lesson quality. I still make every lesson for my own students with it.',
+    'Hi, I’m Dave Jackson. I’m a British English teacher, I’ve taught English since 2015, and I built PlanWise ESL as a solo working teacher who cares deeply about lesson quality. I still make every lesson for my own students with it.',
   ],
   sections: [
     {
