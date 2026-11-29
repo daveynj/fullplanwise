@@ -264,7 +264,7 @@ export default function TeachPage() {
         <section className="lg:sticky lg:top-6 self-start rounded-xl bg-brand-navy text-white p-6 space-y-5" aria-live="polite" aria-labelledby="live-h">
           <div className="flex items-center gap-2 text-sm">
             <Radio className={`h-4 w-4 ${stage ? "text-emerald-400" : "text-white/50"}`} aria-hidden="true" />
-            <h2 id="live-h" className="font-semibold">{stage ? "Following the class screen" : "Waiting for the class screen"}</h2>
+            <h2 id="live-h" className="text-sm font-semibold">{stage ? "Following the class screen" : "Waiting for the class screen"}</h2>
           </div>
           {stage ? (
             <>
