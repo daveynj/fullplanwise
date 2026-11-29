@@ -17,6 +17,18 @@ import {
 } from '@shared/public-lesson-tags';
 import { tutorLinkFor } from '@shared/tutor-link';
 import {
+  LIBRARY_INDEX_HEADING,
+  LIBRARY_INDEX_TITLE,
+  libraryIndexDescription,
+  libraryIndexIntro,
+  libraryLevelDescription,
+  libraryLevelHeading,
+  libraryLevelIntro,
+  libraryLevelTitle,
+  libraryTopicHeading,
+  libraryTopicTitle,
+} from '@shared/library-seo';
+import {
   LEVEL_TEACHING_NOTES,
   hasLevelTopicPage,
   levelTopicCount,
@@ -837,17 +849,17 @@ export function buildLessonIndexHtml(
   const heading = level && topic
     ? levelTopicTitle(level, topic)
     : topic
-      ? `Free ${topicLabel} ESL Lessons (A1–C2)`
+      ? libraryTopicHeading(topic)
       : level
-        ? `${level} (${levelName}) ESL Lessons`
-        : 'Free ESL Lessons by CEFR Level';
+        ? libraryLevelHeading(level)
+        : LIBRARY_INDEX_HEADING;
   const intro = level && topic
     ? `${lessons.length} free ${level} (${levelName.toLowerCase()}) ESL conversation lessons about ${topicLabel.toLowerCase()}, ready to teach with no login. ${LEVEL_TEACHING_NOTES[level as CefrLevel] ?? ''} ${libraryDesign}`
     : topic
       ? `${PUBLIC_LESSON_TAG_DESCRIPTIONS[topic]} ${libraryDesign}`
       : level
-        ? `Ready-to-teach ${level} ${levelName.toLowerCase()} ESL conversation lessons. ${libraryDesign}`
-        : `Browse ready-to-teach ESL conversation lessons for every CEFR level from A1 to C2. ${libraryDesign}`;
+        ? `${libraryLevelIntro(level)} ${libraryDesign}`
+        : `${libraryIndexIntro()} ${libraryDesign}`;
 
   let listing: string;
   if (level) {
@@ -944,13 +956,10 @@ async function prerenderLessonIndex(template: string, level?: string): Promise<s
   // but is kept out of search results.
   const hasLessons = lessons.length > 0;
 
-  const levelName = level ? CEFR_LEVEL_NAMES[level] : '';
-  const title = level
-    ? `${level} (${levelName}) ESL Lessons - Free Lesson Plans | PlanWise ESL`
-    : 'Free ESL Lessons by CEFR Level (A1-C2) | PlanWise ESL';
+  const title = level ? libraryLevelTitle(level) : LIBRARY_INDEX_TITLE;
   const description = level
-    ? `Browse ${lessons.length} free ${level} ${levelName.toLowerCase()} ESL lessons with vocabulary, reading texts, comprehension and discussion questions.`
-    : `Browse ${lessons.length} free ESL lessons for every CEFR level from A1 to C2, with vocabulary, reading texts and discussion questions.`;
+    ? libraryLevelDescription(level, lessons.length)
+    : libraryIndexDescription(lessons.length);
   const canonicalPath = level ? `/esl-lessons/${level.toLowerCase()}` : '/esl-lessons';
 
   const itemList = {
@@ -1081,7 +1090,7 @@ async function prerenderTopicIndex(template: string, topic: PublicLessonTag): Pr
   const lessons = allLessons.filter((l) => publicTags(l.tags).includes(topic));
   const hasLessons = lessons.length > 0;
   const label = PUBLIC_LESSON_TAGS[topic];
-  const title = `Free ${label} ESL Lessons (A1–C2) | PlanWise ESL`;
+  const title = libraryTopicTitle(topic);
   const description = PUBLIC_LESSON_TAG_DESCRIPTIONS[topic];
   const canonicalPath = `/esl-lessons/topics/${topic}`;
 
