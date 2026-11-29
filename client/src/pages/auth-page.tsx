@@ -338,6 +338,9 @@ export default function AuthPage() {
                         <Lock className="h-3 w-3 flex-shrink-0" />
                         No credit card required · Then {priceText} Unlimited, cancel anytime
                       </p>
+                      <p className="text-xs text-slate-500 text-center">
+                        By creating an account you agree to the <Link href="/terms" className="underline">Terms</Link> and <Link href="/privacy" className="underline">Privacy policy</Link>. We'll email you about your account and PlanWise ESL news; unsubscribe any time.
+                      </p>
                     </form>
                   </Form>
                 </CardContent>

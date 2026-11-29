@@ -133,6 +133,9 @@ export function StudentForm({
                   {...field} 
                 />
               </FormControl>
+              <FormDescription>
+                First names and learning notes only. Please don't add health, family or contact details.
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}

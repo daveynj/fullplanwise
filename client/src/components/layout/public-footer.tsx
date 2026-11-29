@@ -21,6 +21,8 @@ export function PublicFooter() {
             { label: '4-Lesson Memory Proof', href: '/compare/student-memory-proof' },
             { label: 'Blog', href: '/blog' },
             { label: 'Start Free Trial', href: '/auth?register=true' },
+            { label: 'Privacy', href: '/privacy' },
+            { label: 'Terms', href: '/terms' },
           ].map((l: { label: string; href: string; serverPage?: boolean }) => (
             <li key={l.href}>
               {l.serverPage

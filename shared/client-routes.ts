@@ -60,6 +60,8 @@ export const clientRoutePaths: string[] = [
   // Public information pages (shared/marketing-pages.ts)
   "/how-it-works",
   "/about",
+  "/privacy",
+  "/terms",
   "/pricing",
   "/student-experience",
   "/for/online-tutors",
