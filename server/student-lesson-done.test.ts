@@ -88,6 +88,35 @@ describe("planning and finishing a student's lesson", () => {
   });
 });
 
+describe("a lesson the student has twice", () => {
+  // The student's words are stored per lesson, so one copy being removed or
+  // undone must not take the words a done copy added.
+  it("keeps the words when \"We did this\" is undone on one copy and another copy is done", async () => {
+    vi.spyOn(storage, "getStudentLessonAssignment").mockResolvedValue(DONE as any);
+    db.select.mockImplementationOnce(() => query([{ id: 78 }], "select"));
+    await storage.markStudentLessonPlanned(77);
+    expect(db.delete).not.toHaveBeenCalled();
+    expect(calls).toContain('update.set {"status":"assigned","completedAt":null}');
+  });
+
+  it("keeps the words when a planned copy is removed and another copy is done", async () => {
+    db.select
+      .mockImplementationOnce(() => query([PLANNED], "select"))
+      .mockImplementationOnce(() => query([{ id: 78 }], "select"));
+    expect(await storage.removeStudentLessonByAssignmentId(77, 5)).toBe(true);
+    // Only the assignment goes, not the student's words.
+    expect(db.delete).toHaveBeenCalledTimes(1);
+  });
+
+  it("removes the words with the only copy of the lesson", async () => {
+    db.select
+      .mockImplementationOnce(() => query([DONE], "select"))
+      .mockImplementationOnce(() => query([], "select"));
+    expect(await storage.removeStudentLessonByAssignmentId(77, 5)).toBe(true);
+    expect(db.delete).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("words new lessons avoid", () => {
   it("includes the words of planned lessons", async () => {
     db.select.mockImplementation(() => query([{ lessonId: 42 }, { lessonId: 43 }], "select"));
