@@ -113,12 +113,12 @@ export function lessonTeaches(content: unknown): string[] {
 
 /** What every library lesson shares, for the browse pages (the details are on each lesson and /how-it-works). */
 export const libraryDesign =
-  'Each is a complete conversation lesson built in the same scientific pedagogical sequence: warm-up vocabulary recall, pre-taught key words (with pronunciation, word families and usage notes), a levelled reading, recall flashcards and synonyms/antonyms, targeted practice (quiz, sentence frames, gap-fill and sentence unscramble), and deep discussion using the target vocabulary.';
+  'Each is a complete conversation lesson built in the same pedagogical sequence: warm-up vocabulary recall, pre-taught key words (with pronunciation, word families and usage notes), a levelled reading, recall flashcards and synonyms/antonyms, targeted practice (quiz, sentence frames, gap-fill and sentence unscramble), and deep discussion using the target vocabulary.';
 
 export const lessonDesign = {
   heading: 'How this lesson is built',
   intro:
-    'This is a complete conversation lesson built on a scientific pedagogical formula, not a generic worksheet: recall prior topic vocabulary, pre-teach the new words in depth, read in context, practise active recall with flashcards and synonyms/antonyms, build accuracy with exercises, and finish with deep discussion.',
+    'This is a complete conversation lesson built on a pedagogical formula, not a generic worksheet: recall prior topic vocabulary, pre-teach the new words in depth, read in context, practise active recall with flashcards and synonyms/antonyms, build accuracy with exercises, and finish with deep discussion.',
   tracking:
     'Teachers who use PlanWise ESL also get per-student vocabulary tracking (never re-teaching known words, and reusing earlier ones where they fit naturally), a private learner dashboard with flashcards and custom lesson creation, and a downloadable study PDF.',
   linkLabel: 'The research behind each step',
@@ -225,7 +225,7 @@ export const freeLibraryFaq = [
   {
     question: 'What if my student wants a lesson on a specific job or topic not in the free library?',
     answer:
-      'You can create a student profile in PlanWise ESL (14-day unlimited free trial, no credit card) to generate a complete CEFR A1–C2 lesson on any topic in 1–2 minutes, with automatic per-student vocabulary tracking, no repeated words, and a password-free learner flashcard dashboard.',
+      'You can create a student profile in PlanWise ESL (14-day unlimited free trial, no credit card) to generate a complete CEFR A1–C2 lesson on any topic in 1–2 minutes, with per-student vocabulary tracking, no repeated words, and a password-free learner flashcard dashboard.',
   },
 ];
 
@@ -236,7 +236,7 @@ export const soloLearnerAiGuide = {
   steps: [
     'Open any free A1–C2 lesson and click "Download for PDF" at the top (it saves a clean HTML study file—or copy the lesson page link).',
     'Open a capable AI assistant such as the latest ChatGPT, Claude, or Gemini Pro (text or voice mode) and attach the downloaded file or paste the lesson link.',
-    'Paste the teacher prompt below so the AI follows the lesson’s exact CEFR level and 8-stage flow without drifting above your level.',
+    'Paste the teacher prompt below so the AI follows the lesson’s exact CEFR level and flow without drifting above your level.',
   ],
   prompt:
     "Act as a friendly, patient English conversation teacher. Teach me the attached PlanWise ESL lesson step by step at its CEFR level: (1) start with 2 warm-up questions one at a time, (2) check I understand each of the 5 target words and ask me to make my own sentence with each, (3) discuss the reading and check comprehension, (4) run the practice exercises, and (5) finish with the discussion questions, encouraging me to use today's 5 target words. Ask one question at a time, keep your turns short so I do most of the talking, and gently correct my phrasing after I reply.",

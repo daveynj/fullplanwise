@@ -204,12 +204,12 @@ export default function LandingPage() {
   }, []);
 
   const trialNote = isFreeTrialActive
-    ? `${hero.noCardNote} • Unlimited lessons until ${endDate}`
-    : `${hero.noCardNote} • ${hero.freeLessonsNote}`;
+    ? `Unlimited lessons until ${endDate} · ${hero.buttonNoteTail}`
+    : hero.buttonNote;
 
   const finalTrialNote = isFreeTrialActive
-    ? `${hero.noCardNote} • Unlimited lessons until ${endDate}`
-    : `${hero.noCardNote} • ${finalCta.freeLessonsNote}`;
+    ? `Unlimited lessons until ${endDate} · ${hero.buttonNoteTail}`
+    : `${finalCta.freeLessonsNote} · ${hero.buttonNoteTail}`;
 
   return (
     <div className="flex flex-col min-h-screen font-open-sans bg-white text-brand-navy antialiased">
@@ -318,16 +318,36 @@ export default function LandingPage() {
                   {hero.subheading}
                 </p>
 
-                <ul className="mb-8 space-y-3 mx-auto lg:mx-0 max-w-lg text-left">
-                  {hero.benefits.map((benefit, i) => (
+                <ul className="mb-5 space-y-3 mx-auto lg:mx-0 max-w-lg text-left">
+                  {hero.proofs.map((proof, i) => (
                     <li key={i} className="flex items-start gap-3">
                       <span className="mt-0.5 flex-shrink-0 w-6 h-6 rounded-full bg-brand-yellow/20 flex items-center justify-center">
                         <CheckCircle2 className="h-4 w-4 text-amber-700" />
                       </span>
-                      <span className="text-slate-700">{benefit}</span>
+                      <span className="text-slate-700">
+                        {proof.text}
+                        {proof.href && proof.linkLabel && (
+                          <>
+                            {' '}
+                            {proof.href.startsWith('#') ? (
+                              <a href={proof.href} className="font-semibold text-brand-navy underline decoration-brand-yellow decoration-2 underline-offset-2">
+                                {proof.linkLabel}
+                              </a>
+                            ) : (
+                              <Link href={proof.href} className="font-semibold text-brand-navy underline decoration-brand-yellow decoration-2 underline-offset-2">
+                                {proof.linkLabel}
+                              </Link>
+                            )}
+                          </>
+                        )}
+                      </span>
                     </li>
                   ))}
                 </ul>
+
+                <p className="mb-8 mx-auto lg:mx-0 max-w-lg text-left text-slate-600 text-sm leading-relaxed">
+                  {hero.chatgptLine}
+                </p>
 
                 {/* Interactive Hero Lesson Starter: carries topic + level straight into /generate after 3-field signup */}
                 <form
@@ -390,10 +410,10 @@ export default function LandingPage() {
 
                 <p className="flex items-center justify-center lg:justify-start text-slate-500 text-sm">
                   <LockIcon className="h-3 w-3 mr-1.5" />
-                  {trialNote} · Keep every lesson you make
+                  {trialNote}
                 </p>
                 <div className="mt-5 pt-4 border-t border-amber-200/70 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs text-slate-600">
-                  <span className="font-semibold text-brand-navy">Built by Dave Jackson · 11 yrs teaching ESL · 2,000+ students</span>
+                  <span className="font-semibold text-brand-navy">Built by Dave Jackson · Teaching English since 2015 · 2,000+ students</span>
                   <a href="#sample-lesson" className="underline decoration-brand-yellow decoration-2 underline-offset-2 font-medium text-brand-navy hover:text-brand-navy-light">
                     Scroll full B2 lesson ↓
                   </a>
@@ -605,7 +625,7 @@ export default function LandingPage() {
                 href="/compare/student-memory-proof"
                 className="inline-flex items-center gap-2 rounded-full border border-brand-yellow bg-amber-50 px-5 py-2.5 text-sm font-semibold text-brand-navy shadow-sm transition-colors hover:bg-brand-yellow"
               >
-                See Live 4-Lesson Memory Proof (36 words, 0 duplicates)
+                See Live 4-Lesson Memory Example
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

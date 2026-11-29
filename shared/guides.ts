@@ -185,9 +185,9 @@ export const planConversationLessonGuide: MarketingPage = {
       ],
     },
     {
-      heading: '6. Review, and recycle next time',
+      heading: '6. Review, and reuse words next time',
       paragraphs: [
-        'Finish with a quick gap-fill or a few questions using the new words. Next lesson, bring a few of them back in the warm-up or the reading. Recycling is what turns words the student met once into words they can use.',
+        'Finish with a quick gap-fill or a few questions using the new words. Next lesson, bring a few of them back in the warm-up or the reading. Reusing words is what turns words the student met once into words they can use.',
       ],
     },
     {
@@ -355,14 +355,14 @@ export const personaliseGuide: MarketingPage = {
   path: '/guides/personalise-esl-lessons',
   title: 'How to Personalise ESL Lessons for One-to-One Students (Without Hours of Prep)',
   description:
-    'A 5-step routine for personalising 1-on-1 ESL lessons: a student profile, topics from their job, vocabulary recycling, and a real 4-lesson example.',
+    'A 5-step routine for personalising 1-on-1 ESL lessons: a student profile, topics from their job, reusing earlier words, and a real 4-lesson example.',
   navLabel: 'Personalise ESL lessons',
   eyebrow: 'Guide for tutors',
   h1: 'How to personalise ESL lessons for one-to-one students, without spending hours',
   byline: { author: siteFacts.founder, published, note: 'Updated 27 November 2026 with a worked 4-lesson example.' },
   intro: [
     'Personalised lessons are the reason students choose a one-to-one tutor over an app, and the reason they keep booking. They are also what eats a tutor’s evenings.',
-    `This guide is the routine behind ${brand}, written by founder Dave Jackson, a British ESL teacher with 11 years of teaching and 2,000+ students. Every step works with a notebook and free materials. Where ${brand} saves time, we say so and link to a live lesson you can open with **no login**.`,
+    `This guide is the routine behind ${brand}, written by founder Dave Jackson, a British ESL teacher who has taught English since 2015, with 2,000+ students. Every step works with a notebook and free materials. Where ${brand} saves time, we say so and link to a live lesson you can open with **no login**.`,
   ],
   verdict: {
     heading: 'The short version: personalise in five steps',
@@ -419,7 +419,7 @@ export const personaliseGuide: MarketingPage = {
       },
     },
     {
-      heading: '4. Track and recycle their words',
+      heading: '4. Track their words and reuse them',
       paragraphs: [
         'This is the step that makes the biggest difference and the one most often skipped. A student needs to meet a word several times, in different places, before they can use it. If each lesson teaches new words and never returns to them, most are forgotten within a week.',
         'By hand: keep the "words learned" list from the profile. Before each lesson, check the new material against it and swap out anything already taught. Then pick three to five earlier words and bring them back: in a warm-up question, a gap-fill or a discussion question. Keep each lesson’s new set small; PlanWise ESL B2 lessons, for example, teach five words and four phrases.',
@@ -435,7 +435,7 @@ export const personaliseGuide: MarketingPage = {
         '**Lesson 2:** [When Projects Grow Too Big](/esl-lessons/b2/when-projects-grow-too-big-scope-creep-and-deadlines) stays on the same theme on purpose, but teaches a completely new set of words (*milestone*, *workload*, *trade-off*, *push back*) and brings back Lesson 1’s *scope*, *negotiate* and *compromise* in the warm-up, reading and sentence frames.',
         '**Lesson 3:** [Leading a Remote Retrospective Without Blame](/esl-lessons/b2/leading-a-remote-retrospective-without-blame) moves to team meetings and brings back *deadline*, *workload*, *push back* and *draw the line* from Lesson 2.',
         '**Lesson 4:** [Getting Ahead: Talking About Promotions in Tech](/esl-lessons/b2/getting-ahead-talking-about-promotions-in-tech) moves on to career growth and still reuses *negotiate* from Lesson 1 and *trade-off* and *push back* from Lesson 2.',
-        '**The result:** 36 different words and phrases taught across four lessons, none taught twice, and earlier words reappearing in later readings, gap-fills, quizzes and discussions. The full word-by-word breakdown is in the [4-lesson memory proof](/compare/student-memory-proof).',
+        '**The result:** 36 different words and phrases taught across four lessons, none taught twice, and earlier words reappearing in later readings, gap-fills, quizzes and discussions. The full word-by-word breakdown is in the [4-lesson memory example](/compare/student-memory-proof).',
       ],
     },
     {
@@ -476,11 +476,11 @@ export const personaliseGuide: MarketingPage = {
     },
     {
       question: 'How do I stop repeating vocabulary with the same student?',
-      answer: `Keep a list of the words each student has learned and check new materials against it, then bring a few earlier words back where they fit. ${brand} tracks the list and avoids repeats automatically, and reuses earlier words only where they fit the new lesson naturally.`,
+      answer: `Keep a list of the words each student has learned and check new materials against it, then bring a few earlier words back where they fit. ${brand} keeps the list, asks the AI to avoid repeats, and reuses earlier words only where they fit the new lesson naturally.`,
     },
     {
       question: 'Can I personalise ESL lessons for free?',
-      answer: 'Yes. Keep student profiles in a spreadsheet, start from a free lesson on a nearby topic (the PlanWise ESL library has 200+ free A1–C2 lessons with no login), and adapt it with a chatbot. Check the level and the answers before class, and keep the word list yourself, because chatbots do not remember the student.',
+      answer: 'Yes. Keep student profiles in a spreadsheet, start from a free lesson on a nearby topic (the PlanWise ESL library has 190+ free A1–C2 lessons with no login), and adapt it with a chatbot. Check the level and the answers before class, and keep the word list yourself, because chatbots do not remember the student.',
     },
   ],
   cta: {
@@ -499,7 +499,7 @@ export const freeAdultLessonsGuide: MarketingPage = {
   path: '/guides/free-esl-conversation-lessons-for-adults',
   title: 'Free ESL Conversation Lessons for Adults (No Sign-Up) | PlanWise',
   description:
-    'Free ESL conversation lessons for adults with no sign-up: 200+ lessons from A1 to C2, what each one contains, and how to teach one in 30 or 60 minutes.',
+    'Free ESL conversation lessons for adults with no sign-up: 190+ lessons from A1 to C2, what each one contains, and how to teach one in 30 or 60 minutes.',
   navLabel: 'Free adult conversation lessons',
   eyebrow: 'Guide for tutors',
   h1: 'Free ESL conversation lessons for adults (no sign-up): what’s inside and how to teach them',
@@ -509,7 +509,7 @@ export const freeAdultLessonsGuide: MarketingPage = {
   ],
   verdict: {
     heading: 'The short answer',
-    text: `**The free library is at [planwiseesl.com/esl-lessons](/esl-lessons).** It has 200+ complete conversation lessons for teenage and adult students, in six levels from A1 to C2. You do not need an account, a card or an email address: open a lesson and teach from it. Each lesson has five key words, a reading text at the level, comprehension questions, practice exercises, discussion questions and speaking patterns. They suit one-to-one and small-group lessons, online or in person.`,
+    text: `**The free library is at [planwiseesl.com/esl-lessons](/esl-lessons).** It has 190+ complete conversation lessons for teenage and adult students, in six levels from A1 to C2. You do not need an account, a card or an email address: open a lesson and teach from it. Each lesson has five key words, a reading text at the level, comprehension questions, practice exercises, discussion questions and speaking patterns. They suit one-to-one and small-group lessons, online or in person.`,
   },
   sections: [
     {
@@ -584,7 +584,7 @@ export const freeAdultLessonsGuide: MarketingPage = {
   faq: [
     {
       question: 'Where can I find free ESL conversation lessons for adults with no sign-up?',
-      answer: 'PlanWise ESL has a free library of 200+ complete conversation lessons for adults and teenagers at planwiseesl.com/esl-lessons, from A1 to C2. You can open any lesson, screen-share it and print the Vocabulary Review PDF without making an account.',
+      answer: 'PlanWise ESL has a free library of 190+ complete conversation lessons for adults and teenagers at planwiseesl.com/esl-lessons, from A1 to C2. You can open any lesson, screen-share it and print the Vocabulary Review PDF without making an account.',
     },
     {
       question: 'What is in a free PlanWise ESL conversation lesson?',
@@ -784,7 +784,7 @@ export const christmasNewYearGuide: MarketingPage = {
     {
       heading: 'More free lessons, and lessons for your own student',
       paragraphs: [
-        'The free library has 200+ lessons beyond the holiday set: see the [full library](/esl-lessons) and my [guide to free adult conversation lessons](/guides/free-esl-conversation-lessons-for-adults). These lessons are the same for every student. If you want a seasonal lesson written for one student, [see how it works](/how-it-works).',
+        'The free library has 190+ lessons beyond the holiday set: see the [full library](/esl-lessons) and my [guide to free adult conversation lessons](/guides/free-esl-conversation-lessons-for-adults). These lessons are the same for every student. If you want a seasonal lesson written for one student, [see how it works](/how-it-works).',
       ],
     },
   ],

@@ -7,6 +7,7 @@ import { PublicFooter } from '@/components/layout/public-footer';
 import NotFound from '@/pages/not-found';
 import {
   marketingPageByPath,
+  ctaHref,
   renderInline,
   type MarketingSection,
 } from '@shared/marketing-pages';
@@ -144,7 +145,7 @@ export default function MarketingPage() {
             {page.intro.map((p, i) => (
               <Inline key={i} as="p" text={p} className="max-w-3xl text-lg md:text-xl text-slate-600 leading-relaxed mb-4" />
             ))}
-            <Link href={page.cta.href}>
+            <Link href={ctaHref(page)}>
               <Button size="lg" variant="brand" className="mt-4 rounded-full px-8 shadow-lg shadow-brand-yellow/40">
                 {page.cta.label} <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
@@ -181,14 +182,14 @@ export default function MarketingPage() {
           <aside className="mt-14 rounded-3xl bg-brand-navy text-white p-8 md:p-10 text-center">
             <Inline as="h2" text={page.cta.heading} className="text-2xl md:text-3xl font-nunito font-bold mb-3" />
             <Inline as="p" text={page.cta.text} className="text-white/80 mb-6 max-w-xl mx-auto [&_a]:text-brand-yellow [&_a]:underline" />
-            <Link href={page.cta.href}>
+            <Link href={ctaHref(page)}>
               <Button size="lg" variant="brand" className="rounded-full px-10">
                 {page.cta.label} <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
             <p className="text-sm text-white/60 mt-4">No credit card required</p>
             <p className="text-xs text-white/70 mt-4 pt-4 border-t border-white/10">
-              Built by British ESL teacher Dave Jackson — still planning every class for his own 1-on-1 students. Looking for 1-on-1 English lessons?{' '}
+              Built by British ESL teacher Dave Jackson — still making every lesson for his own 1-on-1 students. Looking for 1-on-1 English lessons?{' '}
               <a
                 href="https://speakwithdave.com"
                 target="_blank"

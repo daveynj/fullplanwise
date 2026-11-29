@@ -1,5 +1,6 @@
 import {
   marketingPageByPath,
+  ctaHref,
   publicNav,
   renderInline,
   plainInline,
@@ -117,7 +118,7 @@ export function buildMarketingPageHtml(page: MarketingPage): string {
     <aside class="mp-cta">
       <h2>${renderInline(page.cta.heading)}</h2>
       <p>${renderInline(page.cta.text)}</p>
-      <p><a class="mp-btn" href="${e(page.cta.href)}">${e(page.cta.label)}</a></p>
+      <p><a class="mp-btn" href="${e(ctaHref(page))}">${e(page.cta.label)}</a></p>
       <p class="mp-refs"><small>Built by British ESL teacher Dave Jackson. Looking for 1-on-1 English lessons? <a href="${e(siteFacts.founderSite)}" rel="noopener noreferrer">SpeakWithDave.com</a></small></p>
     </aside>
   </main>

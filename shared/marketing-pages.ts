@@ -84,12 +84,12 @@ const howItWorks: MarketingPage = {
   path: '/how-it-works',
   title: `How ${brand} Works: The Research Behind Every Lesson`,
   description:
-    `Every ${brand} lesson follows a scientific sequence: warm-up recall, rich vocab, reading, flashcards, semantic maps, practice & discussion.`,
+    `Every ${brand} lesson follows a sequence: warm-up recall, rich vocab, reading, flashcards, semantic maps, practice & discussion.`,
   navLabel: 'How It Works',
   eyebrow: 'The pedagogy',
   h1: 'The research behind every PlanWise ESL lesson',
   intro: [
-    `A ${brand} lesson is not generic worksheet material or a random mix of activities. Every lesson follows the same scientific pedagogical formula, and each stage is there because second-language research shows it helps students actually retain and use new language. This page explains every stage in a lesson, the CEFR rules ${brand} enforces, and the research behind them.`,
+    `A ${brand} lesson is not generic worksheet material or a random mix of activities. Every lesson follows the same pedagogical formula, and each stage is there because second-language research shows it helps students actually retain and use new language. This page explains every stage in a lesson, how ${brand} sets the CEFR level, and the research behind them.`,
     `In short: **warm-up vocabulary recall, five deeply pre-taught words (pronunciation, levelled definition, examples, word families, usage notes and pictures), a levelled reading in context, recall flashcards and synonyms/antonyms, targeted practice (quiz, beginner-friendly tiered sentence frames, fill-in-the-blanks and sentence unscramble), deep target-vocabulary discussion, earlier words reused in later lessons where they fit naturally, a private learner dashboard and a complete downloadable study PDF.**`,
   ],
   sections: [
@@ -110,7 +110,7 @@ const howItWorks: MarketingPage = {
     {
       heading: '3. Levelled reading and comprehension in context',
       paragraphs: [
-        'The reading is five paragraphs long and uses each target word two or three times in natural context, with context clues. New words are kept to about **one in every 25 words**, so around 96% of the text is familiar. Five comprehension questions follow—one per target word—to check understanding in context rather than trivial detail recall.',
+        'The reading is five paragraphs long and uses each target word two or three times in natural context, with context clues. The AI is asked to keep new words to a small share of the text, so most of it is familiar. Five comprehension questions follow—one per target word—to check understanding in context rather than trivial detail recall. The table shows the targets the AI is given for each level. The level is the AI’s judgement, guided by CEFR descriptors, not a measured word count.',
         '**Why:** learners acquire language from comprehensible input that stretches them slightly (Krashen, 1982). Seeing every target word multiple times in meaningful prose deepens contextual understanding and provides the repeated encounters vocabulary acquisition requires (Webb, 2007).',
       ],
       table: {
@@ -164,7 +164,7 @@ const howItWorks: MarketingPage = {
         'Research shows learners usually need around ten meaningful encounters with a word across time before it sticks (Webb, 2007; Nation, 2013). One isolated worksheet cannot do that, so PlanWise ESL extends the method beyond a single class:',
       ],
       bullets: [
-        '**Natural vocabulary reuse:** new lessons strictly exclude words the student has already learned or planned, and pass their previous vocabulary to lesson generation so earlier words reappear in future readings and questions **only when they fit the new topic naturally and relevantly** (never forced awkwardly). Pressing "We did this" adds the lesson’s words to their record.',
+        '**Natural vocabulary reuse:** new lessons ask the AI to exclude words the student has already learned or planned, and pass their previous vocabulary to lesson generation so earlier words reappear in future readings and questions **only when they fit the new topic naturally and relevantly** (never forced awkwardly). Pressing "We did this" adds the lesson’s words to their record.',
         '**Private learner dashboard:** every student gets a zero-login personal page containing all their finished lessons, a preview of the next lesson, their cumulative word list, and spaced flashcards where harder words return sooner (Cepeda et al., 2006).',
         '**Students can create custom lessons on any subject:** from their dashboard, students suggest topics for the next class—and on Unlimited they can generate custom lessons themselves on any topic they care about at their own CEFR level, saved straight into their teacher’s library.',
         '**Printable Vocabulary Review study PDF:** every lesson (including free public lessons with no login) downloads as clean, print-ready HTML to save as a PDF with phonetic pronunciation, 4 examples per word, word families, common collocations, usage notes and 5-part semantic maps. See a real breakdown on our [Student Experience page](/student-experience).',
@@ -177,9 +177,9 @@ const howItWorks: MarketingPage = {
       ],
     },
     {
-      heading: 'Checked section by section before the teacher sees it',
+      heading: 'Checked by code before the teacher sees it',
       paragraphs: [
-        'Every new lesson is checked automatically before it is saved: verifying usable vocabulary cards, tiered sentence frames, comprehension, quiz, discussion questions, and a gap-fill whose every blank has a valid answer. Any section that fails is repaired or regenerated automatically. A broken exercise in the middle of a class costs a tutor trust.',
+        'Code checks every new lesson before it is saved: verifying usable vocabulary cards, tiered sentence frames, comprehension, quiz, discussion questions, and a gap-fill whose every blank has a valid answer. A broken exercise in the middle of a class costs a tutor trust.',
       ],
     },
     {
@@ -191,8 +191,8 @@ const howItWorks: MarketingPage = {
   ],
   faq: [
     {
-      question: `Is ${brand} based on scientific pedagogy?`,
-      answer: `Yes. Every ${brand} lesson follows an explicit, research-backed sequence: warm-up vocabulary recall, deep pre-teaching (pronunciation, levelled definition, examples, word families, usage notes and pictures) so 95–98% of the reading is familiar, comprehensible input in context, active recall flashcards and semantic maps (synonyms/antonyms), guided practice (quiz, tiered sentence frames, fill-in-the-blanks, sentence unscramble), deep target-vocabulary discussion, and later lessons that never re-teach those words and reuse earlier ones where they fit naturally.`,
+      question: `Is ${brand} based on research?`,
+      answer: `Yes. Every ${brand} lesson follows an explicit, research-backed sequence: warm-up vocabulary recall, deep pre-teaching (pronunciation, levelled definition, examples, word families, usage notes and pictures) so the reading holds fewer surprises, comprehensible input in context, active recall flashcards and semantic maps (synonyms/antonyms), guided practice (quiz, tiered sentence frames, fill-in-the-blanks, sentence unscramble), deep target-vocabulary discussion, and later lessons that never re-teach those words and reuse earlier ones where they fit naturally.`,
     },
     {
       question: `How is ${brand} different from generic pre-made ESL lesson libraries?`,
@@ -204,7 +204,7 @@ const howItWorks: MarketingPage = {
     },
     {
       question: `Are ${brand} lessons CEFR-aligned?`,
-      answer: 'You choose the level, from A1 to C2, and the reading length, sentence style and the words used in definitions follow fixed rules for that level (see the table on this page). Every lesson is then checked section by section before it is saved.',
+      answer: 'You choose the level, from A1 to C2, and the AI writes the reading length, sentence style and definitions to the targets in the table on this page, guided by CEFR descriptors. The level is the AI’s judgement, not a measured word count, so look over a lesson before you teach it. The lesson’s structure and answers are checked by code before it is saved.',
     },
     {
       question: 'Does it work for Preply and italki tutors, freelance teachers and language schools?',
@@ -247,7 +247,7 @@ const about: MarketingPage = {
   eyebrow: 'About',
   h1: 'Built by an ESL teacher who loves teaching, and hated making materials',
   intro: [
-    'Hi, I’m Dave Jackson. I’m a British English teacher, I’ve taught English online since 2015, and I built PlanWise ESL as a solo working teacher who cares deeply about lesson quality. I still plan every lesson for my own students with it.',
+    'Hi, I’m Dave Jackson. I’m a British English teacher, I’ve taught English online since 2015, and I built PlanWise ESL as a solo working teacher who cares deeply about lesson quality. I still make every lesson for my own students with it.',
   ],
   sections: [
     {
@@ -255,7 +255,7 @@ const about: MarketingPage = {
       paragraphs: [
         'I love teaching. What I never loved was the hours before teaching: finding a text at the right level, writing comprehension and discussion questions, building vocabulary cards with word families, synonyms, antonyms and usage notes, preparing study PDFs, and then doing it all again for the next student—because every student is different.',
         'Personalising lessons properly is what makes teaching work, and it is also what eats your evenings and weekends. Generic lesson libraries are quicker, but they give every student the same fixed catalogue, not a lesson built on what that student learned last week. Students can tell, and they stop booking.',
-        'So I built PlanWise ESL to follow the scientific pedagogical sequence I use in my own classes: at the student’s CEFR level, on any topic they care about, building on the words they already know, with flashcards, semantic maps, guided exercises, a learner dashboard and a complete study PDF ready to teach.',
+        'So I built PlanWise ESL to follow the pedagogical sequence I use in my own classes: at the student’s CEFR level, on any topic they care about, building on the words they already know, with flashcards, semantic maps, guided exercises, a learner dashboard and a complete study PDF ready to teach.',
       ],
     },
     {
@@ -376,18 +376,18 @@ const pricing: MarketingPage = {
 
 const compareChatGpt: MarketingPage = {
   path: '/compare/chatgpt',
-  title: `${brand} vs ChatGPT for ESL Lesson Planning`,
+  title: `${brand} vs ChatGPT for One-to-One Tutors`,
   description:
-    `Can't you just use ChatGPT for ESL lessons? An honest comparison with ${brand}: pedagogy, CEFR level, student memory, study PDF and price.`,
+    `Can't you just use ChatGPT for ESL lessons? An honest comparison with ${brand}: pedagogy, CEFR level, student memory and the study PDF.`,
   navLabel: 'PlanWise vs ChatGPT',
   eyebrow: 'Comparison',
-  h1: 'PlanWise ESL vs ChatGPT for ESL lesson planning',
+  h1: 'PlanWise ESL vs ChatGPT for one-to-one tutors',
   intro: [
-    'Many teachers already use ChatGPT (or Claude, or Gemini) to help with lessons, and for plenty of tasks it is excellent. So why use a dedicated ESL lesson tool built around a scientific pedagogical sequence? Here is an honest comparison.',
+    'Many teachers already use ChatGPT (or Claude, or Gemini) to help with lessons, and for plenty of tasks it is excellent. So why use a dedicated ESL lesson tool built around a pedagogical sequence? Here is an honest comparison.',
   ],
   verdict: {
-    heading: 'PlanWise ESL vs. ChatGPT: When is a dedicated ESL planner worth it?',
-    text: `**Choose ${brand}** (${priceText} Unlimited after a ${trialText}, no card) if you teach ongoing 1-on-1 or small-group students and want a complete, verified 8-stage **CEFR A1–C2 lesson** ready in ${generationTime}—plus automatic **cross-lesson vocabulary tracking** with earlier words reused where they fit ([live 4-lesson proof](/compare/student-memory-proof)), a zero-login **student flashcard dashboard**, and a one-click **Vocabulary Review PDF**. **Choose ChatGPT** if you only need quick ad-hoc tasks (translating a phrase, drafting an email, or explaining a grammar rule) and do not mind 20–60 minutes of prompting and level-checking.`,
+    heading: 'PlanWise ESL vs. ChatGPT: when is a dedicated lesson maker worth it?',
+    text: `**Choose ${brand}** (${priceText} Unlimited after a ${trialText}, no card) if you teach ongoing 1-on-1 or small-group students and want a complete, code-checked **CEFR A1–C2 lesson** ready in ${generationTime}—plus **a word list for each student** with earlier words reused where they fit ([live 4-lesson example](/compare/student-memory-proof)), a zero-login **student flashcard dashboard**, and a one-click **Vocabulary Review PDF**. **Choose ChatGPT** if you only need quick ad-hoc tasks (translating a phrase, drafting an email, or explaining a grammar rule) and are happy to write the prompts and check the result yourself.`,
   },
   sections: [
     {
@@ -397,31 +397,30 @@ const compareChatGpt: MarketingPage = {
         rows: [
           ['What you get', 'Whatever your prompt asks for, usually a block of text to copy and format', 'A complete, formatted lesson with the same pedagogical structure every time, ready to screen-share or export as a study PDF'],
           ['Lesson sequence', 'Depends on your prompt every time', 'Warm-up recall, 5 pre-taught words (pronunciation, word families, usage notes), levelled reading, comprehension, recall flashcards, semantic maps (synonyms/antonyms), quiz, tiered sentence frames, fill-in-the-blanks, sentence unscramble, and deep discussion'],
-          ['CEFR level', 'You describe the level; text often drifts above it', 'Fixed rules per level for reading length, sentence style and definitions, checked section by section before saving'],
-          ['Your students', 'Starts fresh each time unless you paste context in again', 'Remembers each student’s vocabulary: tracks words, never re-teaches them, reuses them where they fit'],
+          ['CEFR level', 'You describe the level in your prompt', 'Level set by the AI’s judgement, guided by CEFR descriptors; the structure and answer keys are checked by code before saving'],
+          ['Your students', 'Starts fresh each time unless you paste context in again', 'Remembers each student’s vocabulary: keeps a word list, avoids re-teaching those words and reuses earlier ones where they fit'],
           ['Student practice & autonomy', 'None built in', 'Private learner dashboard with past lessons and flashcards, downloadable study PDF, and students can create custom lessons on any subject (Unlimited)'],
-          ['Pictures', 'Possible if you ask, one at a time', 'Added to each vocabulary word and discussion question automatically'],
-          ['Time per lesson', 'Prompting, checking, fixing and formatting, often 20–60 minutes', `${generationTime}; pictures follow about a minute later, while you teach the warm-up`],
-          ['Price', 'Free tier, or about $20/month for paid plans', `${trialText}, then ${priceText}`],
+          ['Pictures', 'Possible if you ask, one at a time', 'Added to each vocabulary word and discussion question'],
+          ['Time per lesson', 'Prompting, checking and formatting, each time', `${generationTime}; pictures follow about a minute later, while you teach the warm-up`],
         ],
       },
     },
     {
-      heading: 'Real-world prep test: 1–2 minute verified lesson vs. prompting a chatbot from scratch',
+      heading: 'Real-world prep test: 1–2 minute lesson vs. prompting a chatbot from scratch',
       paragraphs: [
         'Compare building the exact same C1 executive risk-forecasting lesson right before a class starts:',
       ],
       workflowProof: {
         planwiseTitle: `${brand} Workflow (${generationTime})`,
         planwiseSteps: [
-          'Pick the student, choose C1, and enter the topic—opening a complete lesson ([inspect live C1 Risk & Uncertainty lesson](/esl-lessons/c1/delivering-the-numbers-talking-about-risk-and-uncertainty)) verified section by section. Custom illustrations load while you finish the warm-up.',
-          'Every word includes phonetic pronunciation, collocations, word families, 4 examples, usage notes, and 5-part semantic maps; exercises and 3-tier speaking frames are verified before you see them ([CEFR quality audit](/compare/cefr-benchmark)).',
-          'Mark the class "We did this" to prevent duplicate target words and feed your student’s zero-login flashcard hub and future lessons ([4-lesson memory proof](/compare/student-memory-proof)).',
+          'Pick the student, choose C1, and enter the topic—opening a complete lesson ([inspect live C1 Risk & Uncertainty lesson](/esl-lessons/c1/delivering-the-numbers-talking-about-risk-and-uncertainty)) checked by code. Custom illustrations load while you finish the warm-up.',
+          'Every word includes phonetic pronunciation, collocations, word families, 4 examples, usage notes, and 5-part semantic maps; exercises and 3-tier speaking frames are checked by code before you see them ([CEFR comparison](/compare/cefr-benchmark)).',
+          'Mark the class "We did this" so your student’s word list grows and to feed your student’s zero-login flashcard hub and future lessons ([4-lesson memory example](/compare/student-memory-proof)).',
         ],
-        competitorTitle: 'ChatGPT / Raw Chatbot Workflow (20–60 Minutes)',
+        competitorTitle: 'ChatGPT / Raw Chatbot Workflow',
         competitorSteps: [
-          'Prompt separately for warm-up, 5 words, ~96%-familiar reading, comprehension check, cloze, unscramble, and discussion questions.',
-          'Audit every definition and exercise yourself—raw chatbots routinely let B1/B2 text drift into C1 prose or break cloze numbering.',
+          'Prompt separately for warm-up, 5 words, levelled reading, comprehension check, cloze, unscramble, and discussion questions.',
+          'Check every definition and exercise yourself, and keep the level right in each prompt.',
           'Copy-paste into Docs/Slides to create a student handout, then lose the entire word history the moment you open a new chat next week.',
         ],
       },
@@ -438,8 +437,8 @@ const compareChatGpt: MarketingPage = {
       heading: `When ${brand} is the better choice`,
       bullets: [
         'You teach regular students on Preply, italki, privately, or at a small to medium language school and want each lesson to build on the last.',
-        'You want every lesson to follow a complete scientific pedagogical sequence—vocab depth, reading, recall flashcards, synonyms/antonyms, guided exercises and deep discussion—without prompting each part by hand.',
-        'You want reliable CEFR levelling and verified exercises without checking every line.',
+        'You want every lesson to follow a complete pedagogical sequence—vocab depth, reading, recall flashcards, synonyms/antonyms, guided exercises and deep discussion—without prompting each part by hand.',
+        'You want the level and the exercises handled for you, with the structure and answers checked by code.',
         'You want your students to practise between classes on their own learner dashboard, study from a full vocabulary PDF, and even create custom lessons on subjects they love.',
       ],
     },
@@ -447,18 +446,18 @@ const compareChatGpt: MarketingPage = {
       heading: 'Inspect the difference yourself with zero login',
       bullets: [
         '**Live A1, B1 & C1 examples:** [First Day at a New Job (A1)](/esl-lessons/a1/first-day-at-a-new-job-meeting-your-team), [Handling Difficult Guests Like a Pro (B1)](/esl-lessons/b1/handling-difficult-guests-like-a-pro), and [Delivering the Numbers: Talking About Risk and Uncertainty (C1)](/esl-lessons/c1/delivering-the-numbers-talking-about-risk-and-uncertainty).',
-        '**Side-by-side audits:** [9-point CEFR Quality Benchmark (Raw ChatGPT vs. PlanWise ESL)](/compare/cefr-benchmark) and our [4-Lesson Student Memory Proof](/compare/student-memory-proof).',
+        '**Side-by-side comparisons:** [9-point CEFR Comparison (Raw ChatGPT vs. PlanWise ESL)](/compare/cefr-benchmark) and our [4-Lesson Student Memory Example](/compare/student-memory-proof).',
       ],
     },
   ],
   faq: [
     {
       question: 'Can I use ChatGPT to make ESL lessons?',
-      answer: 'Yes, and many teachers do. It works best with detailed prompts and careful checking: the level tends to drift upwards, exercises can contain errors, and it does not keep a record of the words each student has learned or give them flashcards and a study PDF. A dedicated planner handles that pedagogy, levelling, checking and student memory for you.',
+      answer: 'Yes, and many teachers do. It works best with detailed prompts and careful checking, and a chat does not keep a record of the words each student has learned or give them flashcards and a study PDF. A dedicated lesson maker handles the lesson structure, the level, the checks and the student’s word list for you.',
     },
     {
       question: `Is ${brand} built on ChatGPT?`,
-      answer: `${brand} uses large language models behind the scenes, plus its own scientific lesson sequence, CEFR-level rules, per-student vocabulary tracking, semantic maps, picture generation, study PDF export and section-by-section quality checks. The model writes; ${brand} enforces the pedagogy and checks it was delivered.`,
+      answer: `${brand} uses large language models behind the scenes, plus its own lesson sequence, CEFR-level guidance, per-student word lists, semantic maps, picture generation, study PDF export and structure and answer checks by code. The model writes; ${brand} supplies the lesson structure and checks it by code.`,
     },
     {
       question: `Is ${brand} worth it if I already pay for ChatGPT?`,
@@ -480,6 +479,16 @@ export const guidePages: MarketingPage[] = [planConversationLessonGuide, topicsB
 export { icpPages, comparisonPages, studentExperiencePage };
 
 export const marketingPages: MarketingPage[] = [howItWorks, studentExperiencePage, about, pricing, ...icpPages, ...comparisonPages, compareChatGpt, guidesIndex(guidePages), ...guidePages];
+
+/**
+ * The sign-up link for a page's call to action. Comparison pages carry
+ * `source=compare-<slug>` so a sign-up can be traced to the page that brought it.
+ */
+export function ctaHref(page: MarketingPage): string {
+  const slug = page.path.startsWith('/compare/') ? page.path.slice('/compare/'.length).replace(/[^a-z0-9-]/gi, '') : '';
+  if (!slug || !page.cta.href.startsWith('/auth?register=true') || page.cta.href.includes('source=')) return page.cta.href;
+  return `${page.cta.href}&source=compare-${slug}`;
+}
 
 export function marketingPageByPath(pathname: string): MarketingPage | undefined {
   const clean = pathname.replace(/\/+$/, '') || '/';

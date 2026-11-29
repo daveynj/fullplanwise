@@ -132,8 +132,8 @@ describe("topic page", () => {
 
   it("has two calls to action when there is more than one level", async () => {
     const html = (await getConversationQuestionsPage("travel"))!;
-    expect(html.match(/Teaching one student\? Make a travel lesson at their level in 1&ndash;2 minutes/g)).toHaveLength(2);
-    expect(html).toContain("/auth?register=true&amp;redirect=%2Fgenerate%3Ftopic%3DTravel");
+    expect(html.match(/Teaching one student\? Make a travel lesson for them: type their first name and pick their level, in 1&ndash;2 minutes/g)).toHaveLength(2);
+    expect(html).toContain("/auth?register=true&amp;source=questions&amp;redirect=%2Fgenerate%3Ftopic%3DTravel");
     // The first one comes after the first level, before the second.
     expect(html.indexOf('class="cta"')).toBeGreaterThan(html.indexOf('id="a2"'));
     expect(html.indexOf('class="cta"')).toBeLessThan(html.indexOf('id="b1"'));

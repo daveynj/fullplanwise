@@ -524,17 +524,17 @@ export function buildLessonPageHtml(lesson: LessonForPrerender, sections: any[],
         <p class="lp-meta"><span class="lp-tag">CEFR ${e(level)}${levelName ? ` &middot; ${e(levelName)}` : ''}</span>${label ? `<span class="lp-tag">${e(label)}</span>` : ''}</p>
         <p class="lp-about"><strong>About this lesson:</strong> ${e(aboutLesson(lesson, sections))}</p>
       </header>
-      ${lesson.isPublic ? `<aside class="lp-cta lp-remix"><p>Teaching <strong>${e(lesson.title)}</strong> to one student? Start from this title, choose the student in the generator, and PlanWise ESL makes a new version at their level that avoids words they've already learned. You can also change the CEFR level or adapt it to their job.</p><p><a href="${e(publicLessonRemixHref(lesson.title, level, false))}">Make this lesson for your student</a></p></aside>` : ''}
+      ${lesson.isPublic ? `<aside class="lp-cta lp-remix"><p>Teaching <strong>${e(lesson.title)}</strong> to one student? Make a lesson like this for your own student: type their first name, pick their level and a topic. PlanWise ESL remembers the words they learn.</p><p><a href="${e(publicLessonRemixHref(lesson.title, level, false))}">Make this lesson for your student</a></p></aside>` : ''}
       ${lesson.isPublic && lesson.publicSlug && lesson.publicLevel ? `<p class="lp-print"><a href="${e(lessonQuestionsPath(lesson))}">Print just the discussion questions</a></p>` : ''}
       ${lessonDesignHtml(lesson.content)}
       ${sectionsHtml(sections, lesson.isPublic ? { imagesForLessonId: lesson.id } : {})}
       ${lesson.isPublic ? `<p class="lp-licence"><strong>${e(freeLessonLicence.heading)}:</strong> ${e(freeLessonLicence.short)} <a href="${e(freeLessonLicence.path)}">What you can do with free lessons</a>.</p>` : ''}
     </article>
     ${relatedLessonsHtml(level, related, publicTags(lesson.tags)[0])}
-    ${lesson.isPublic ? `<aside class="lp-cta lp-vocab"><h2>Help students remember these words beyond today's lesson.</h2><p>Mark lessons complete from a student's page to add their vocabulary to spaced-repetition flashcards and recycle it in future lessons (<a href="/compare/student-memory-proof">see our live 4-lesson, 0-duplicate recycling proof</a>).</p><p><a href="/auth?register=true&amp;source=vocab-cta">Try PlanWise ESL free</a></p></aside>` : ''}
+    ${lesson.isPublic ? `<aside class="lp-cta lp-vocab"><h2>Help students remember these words beyond today's lesson.</h2><p>Mark lessons complete from a student's page to add their vocabulary to spaced-repetition flashcards and reuse earlier words in future lessons where they fit naturally (<a href="/compare/student-memory-proof">see a live 4-lesson example</a>).</p><p><a href="/auth?register=true&amp;source=vocab-cta">Try PlanWise ESL free</a></p></aside>` : ''}
     <aside class="lp-cta">
       <h2>Use this lesson with your students</h2>
-      <p>PlanWise ESL creates complete, CEFR-levelled ESL lessons on any topic in minutes. <a href="/auth?register=true">Sign up free</a> to copy this lesson, edit it, or generate your own.</p>
+      <p>PlanWise ESL creates complete, CEFR-levelled ESL lessons on any topic in minutes. <a href="/auth?register=true&amp;source=library-lesson">Sign up free</a> to make a lesson like this for your own student: type their first name, pick their level and a topic.</p>
       <p>${tutorLinkSentenceHtml(lesson)}</p>
     </aside>
   </main>
@@ -942,9 +942,9 @@ export function buildLessonIndexHtml(
     ${faqHtml}
     <aside class="lp-cta">
       <h2>Need a lesson on a different topic?</h2>
-      <p>PlanWise ESL generates a complete lesson on any topic at any CEFR level in minutes. <a href="/auth?register=true">Sign up free</a>.</p>
+      <p>PlanWise ESL makes a complete lesson on any topic at any CEFR level in minutes. <a href="/auth?register=true&amp;source=${topic ? 'library-topic' : level ? 'library-level' : 'library-index'}">Sign up free</a>: type your student's first name, pick their level and a topic.</p>
     </aside>
-    <p><small>Created by ${e(founderPerson.name)} (British ESL teacher, 11 years &amp; 2,000+ students). These lessons are designed to be teacher-led. If you're an English learner who wants to take them 1-on-1 with a teacher, you can book with Dave at <a href="${e(founderPerson.url)}" rel="noopener noreferrer">SpeakWithDave.com</a>.</small></p>
+    <p><small>Created by ${e(founderPerson.name)} (British ESL teacher, teaching English since 2015, 2,000+ students). These lessons are designed to be teacher-led. If you're an English learner who wants to take them 1-on-1 with a teacher, you can book with Dave at <a href="${e(founderPerson.url)}" rel="noopener noreferrer">SpeakWithDave.com</a>.</small></p>
   </main>
 </div>`;
 }
