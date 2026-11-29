@@ -35,6 +35,7 @@ import { SELECTABLE_MODELS, DEFAULT_MODEL_ID, isSelectableModel } from "@shared/
 import { getUncachableStripeClient } from "./stripeClient";
 import { subscriptionCheckoutRoute, freeTimeEndsAt } from "./subscription-checkout-route";
 import { subscriptionCancelRoute } from "./subscription-cancel-route";
+import { accountDeleteRoute } from "./account-delete-route";
 import { ensureCancelReasonsTable } from "./cancel-reasons";
 import { billingHealthMonitor } from "./billing-health";
 import { registerBillingHealthRoute } from "./billing-health-route";
@@ -1915,6 +1916,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/subscriptions/create", ensureAuthenticated, subscriptionCheckoutRoute);
   app.post("/api/subscriptions/cancel", ensureAuthenticated, subscriptionCancelRoute);
+  app.post("/api/account/delete", ensureAuthenticated, accountDeleteRoute);
 
   // Admin: how far teachers get towards a second lesson for the same student.
   app.get("/api/admin/activation", ensureAuthenticated, async (req, res) => {

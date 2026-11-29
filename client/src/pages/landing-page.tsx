@@ -16,6 +16,7 @@ import {
   founder, pricing, verifiableProof, finalCta, faq, footer, FeatureIcon, FaqAnswerPart,
 } from '@shared/homepage-content';
 import { publicNav } from '@shared/marketing-pages';
+import { CookieSettingsLink } from '@/components/consent-bar';
 
 // The lesson renderer is large; load it separately so it isn't part of the
 // homepage's first download.
@@ -939,6 +940,9 @@ export default function LandingPage() {
                     </Link>
                   </li>
                 ))}
+                <li>
+                  <CookieSettingsLink className="text-white/60 hover:text-white transition-colors duration-200" />
+                </li>
               </ul>
             </div>
 

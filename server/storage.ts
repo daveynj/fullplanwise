@@ -28,6 +28,7 @@ import {
 } from "@shared/student-page";
 import { lessonWordDetails } from "./lesson-word-details";
 import { ABANDONED_JOB_AGE_MS } from "./lesson-jobs";
+import { deleteStudentData } from "./account-deletion";
 import { ensureLessonUrlSchema, LESSON_URL_LOCK } from "./lesson-url-schema";
 import { availableLessonSlug } from "@shared/lesson-url";
 import { lessonIndexNowPaths, notifyIndexNow } from "./indexnow";
@@ -536,14 +537,16 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
+  /**
+   * Deletes the student and everything keyed by them (words, practice history,
+   * lesson assignments, ideas, feedback, emails) in one transaction. Their
+   * lessons stay with the teacher but no longer point at the student.
+   */
   async deleteStudent(id: number): Promise<boolean> {
     try {
-      const result = await db
-        .delete(students)
-        .where(eq(students.id, id))
-        .returning({ id: students.id });
-
-      return result.length > 0;
+      const [student] = await db.select({ teacherId: students.teacherId }).from(students).where(eq(students.id, id));
+      if (!student) return false;
+      return await deleteStudentData(student.teacherId, id);
     } catch (error) {
       console.error('Error deleting student:', error);
       throw error;

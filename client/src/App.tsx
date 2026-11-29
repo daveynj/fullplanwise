@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { ProtectedRoute } from "./lib/protected-route";
 import { AuthenticatedLandingRedirect } from "./lib/authenticated-landing-redirect";
 import { AuthProvider } from "./hooks/use-auth";
+import { ConsentBar } from "@/components/consent-bar";
 
 // Pages needed on first visit stay in the main bundle
 import NotFound from "@/pages/not-found";
@@ -160,6 +161,7 @@ function App() {
           <Router />
         </Suspense>
         <Toaster />
+        <ConsentBar />
       </AuthProvider>
     </QueryClientProvider>
   );

@@ -81,7 +81,9 @@ export const privacyPage: MarketingPage = {
     {
       heading: 'Deleting your data, and getting a copy',
       paragraphs: [
-        `To delete your account and all your students’ data, or to get a copy of your data, email [${email}](mailto:${email}). Dave will delete it or send it to you within 30 days.`,
+        `You can delete your account yourself: go to Settings and choose Delete my account. This deletes your account, your students with their word lists and practice history, and your lessons straight away. It can’t be undone. If you have a subscription, it is cancelled first. We also remove you from our email list.`,
+        `To get a copy of your data, or if you would rather we delete your account for you, email [${email}](mailto:${email}). Dave will do it within 30 days.`,
+        'You can also delete a single student at any time. This deletes that student’s words, practice history, ideas and page link. Lessons you made stay in your history.',
         'Some records may be kept for longer where the law requires it, such as payment records held by Stripe.',
       ],
     },
@@ -94,7 +96,11 @@ export const privacyPage: MarketingPage = {
     },
     {
       heading: 'Cookies',
-      paragraphs: [`${brand} uses a cookie to keep you signed in, and Google Analytics to count site usage.`],
+      paragraphs: [
+        `${brand} uses a cookie to keep you signed in. This one is needed for the site to work.`,
+        'We use Google Analytics to see which pages help teachers. It is off until you choose. A small bar at the bottom of the page asks, and you can say “No thanks”. If you accept, Google sets cookies to recognise your browser and count your visits. If you decline, no analytics cookies are set, although Google may still receive a basic count of the visit that doesn’t identify you. You can change your mind at any time with “Cookie settings” in the footer.',
+        'We never use Google Analytics for advertising. Students using their own page or a class link are never asked, and no analytics cookies are set for them.',
+      ],
     },
     {
       heading: 'Changes',
@@ -165,7 +171,7 @@ export const termsPage: MarketingPage = {
     {
       heading: 'Ending your account',
       paragraphs: [
-        `You can stop using ${brand} at any time. To delete your account, email [${email}](mailto:${email}). We may suspend an account that breaks these terms.`,
+        `You can stop using ${brand} at any time. To delete your account, go to Settings and choose Delete my account, or email [${email}](mailto:${email}). We may suspend an account that breaks these terms.`,
       ],
     },
     {

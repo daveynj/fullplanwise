@@ -8,6 +8,12 @@
  * visitor and session, and GA keeps showing which channel the teacher came
  * from.
  *
+ * Consent: this only works for visitors who accepted analytics. The consent
+ * bar (client/src/lib/analytics-consent.ts) keeps Google Analytics from setting
+ * its `_ga` cookies until the visitor accepts, and removes them if they decline
+ * later. No `_ga` cookie means no visitor id, so no event is sent. Student pages
+ * and the class screen never get the cookie either.
+ *
  * Switched off until GA_API_SECRET is set (GA Admin → Data streams → the
  * planwiseesl.com stream → Measurement Protocol API secrets). It never throws
  * and never sends personal details: only GA's random visitor id and event

@@ -42,6 +42,8 @@ describe("privacy policy and terms", () => {
     for (const name of ["OpenRouter", "Replicate", "Neon", "Replit", "Stripe", "Mailchimp", "Google Analytics", "Fasthosts", "ICO", "30 days"]) {
       expect(text, name).toContain(name);
     }
+    expect(text).toContain("Delete my account");
+    expect(text).toContain("Cookie settings");
     expect(text).not.toMatch(/cambly/i);
     expect(text).not.toMatch(/lesson[- ]planner|lesson[- ]plan generator|lesson[- ]planning tool/i);
   });
