@@ -23,6 +23,7 @@ import { registerMcpRoutes } from "./mcp-server";
 import { serveLessonShareImage } from "./lesson-share-image";
 import { ensureStudentPageSchema } from "./student-page-schema";
 import { registerStudentPageRoutes } from "./student-page-routes";
+import { saveKnownWordsSafely } from "./student-known-words";
 import { LESSON_STATUS_DONE, LESSON_STATUS_PLANNED, isLessonDone } from "@shared/student-page";
 import { randomBytes } from "crypto";
 import { downloadStoredImage, LESSON_IMAGE_PREFIX, LESSON_IMAGE_ROUTE } from "./services/image-storage";
@@ -438,7 +439,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         teacherId: req.user!.id
       });
       const student = await storage.createStudent(validatedData);
-      res.status(201).json(student);
+      const knownWordsAdded = await saveKnownWordsSafely(student, req.body?.knownWords);
+      res.status(201).json({ ...student, knownWordsAdded });
       if (!(req.user as { isAdmin?: boolean } | undefined)?.isAdmin) {
         void sendGaEvent(req.headers.cookie, "student_added", { cefr_level: student.cefrLevel || "" });
       }
@@ -470,7 +472,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // their own routes, never through an edit.
       const updates = insertStudentSchema.omit({ teacherId: true }).partial().parse(req.body);
       const student = await storage.updateStudent(studentId, updates);
-      res.json(student);
+      const knownWordsAdded = await saveKnownWordsSafely(student ?? existingStudent, req.body?.knownWords);
+      res.json(student ? { ...student, knownWordsAdded } : student);
     } catch (error: any) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid student data", errors: error.errors });

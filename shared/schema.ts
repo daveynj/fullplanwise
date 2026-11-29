@@ -267,6 +267,7 @@ export const insertStudentVocabularySchema = createInsertSchema(studentVocabular
   definition: true,
   cefrLevel: true,
   kind: true,
+  source: true,
 });
 
 // Types for inserts

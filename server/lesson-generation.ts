@@ -4,6 +4,7 @@ import type { GrammarSpotlight } from "../types/lessonContentTypes";
 import { storage } from "./storage";
 import { resolveGrammarSpotlight } from "./grammarSpotlightRetry";
 import { stripBackedUpBase64 } from "./services/image-storage";
+import { wordsToAvoidFrom } from "./student-known-words";
 
 /**
  * The steps of making a lesson that a teacher's request (server/routes.ts)
@@ -13,13 +14,15 @@ import { stripBackedUpBase64 } from "./services/image-storage";
 
 /**
  * Words a new lesson for this student shouldn't teach again: the newest words
- * in their list, and the words of lessons planned but not done yet.
+ * in their list, every word the teacher said they already know
+ * (server/student-known-words.ts), and the words of lessons planned but not
+ * done yet.
  */
 export async function wordsToAvoid(studentId: number, logPrefix: string): Promise<string[]> {
   let words: string[] = [];
   try {
-    const vocabRecords = await storage.getStudentVocabulary(studentId, 50);
-    words = vocabRecords.map(v => v.word).filter(Boolean);
+    const vocabRecords = await storage.getStudentVocabulary(studentId);
+    words = wordsToAvoidFrom(vocabRecords);
     if (words.length > 0) {
       console.log(`${logPrefix} Found ${words.length} learned vocabulary words`);
     }

@@ -14,6 +14,7 @@ import {
   type StudentPageLesson,
 } from "@shared/student-page";
 import { storage } from "./storage";
+import { lessonWordsOnly } from "./student-known-words";
 import { STUDENT_JOB_ID, startStudentLesson } from "./student-lesson-making";
 import { validateGrammarSpotlightForStorage } from "../types/lessonContentTypes";
 import { downloadStoredImage, LESSON_IMAGE_PREFIX, LESSON_IMAGE_ROUTE } from "./services/image-storage";
@@ -97,6 +98,9 @@ const lessonTitles = (lessons: AssignedLesson[]) => new Map(lessons.map((lesson)
 const imageAddress = (token: string, lessonId: number, key: string) =>
   `/api/student-page/${token}/lessons/${lessonId}/images/${key}`;
 
+/** The student's words from their lessons. Words the teacher said they already knew stay off their page and flashcards. */
+const pageWords = async (studentId: number) => lessonWordsOnly(await storage.getStudentVocabulary(studentId));
+
 export function registerStudentPageRoutes(app: Express): void {
   app.get("/api/student-page/:token", async (req, res) => {
     try {
@@ -104,7 +108,7 @@ export function registerStudentPageRoutes(app: Express): void {
       if (!student) return;
       const [lessons, vocabulary, teacher, making] = await Promise.all([
         assignedLessons(student),
-        storage.getStudentVocabulary(student.id),
+        pageWords(student.id),
         storage.getUser(student.teacherId),
         storage.getStudentMakingJob(student.id),
       ]);
@@ -126,7 +130,7 @@ export function registerStudentPageRoutes(app: Express): void {
     try {
       const student = await pageStudent(req, res);
       if (!student) return;
-      const [lessons, vocabulary] = await Promise.all([assignedLessons(student), storage.getStudentVocabulary(student.id)]);
+      const [lessons, vocabulary] = await Promise.all([assignedLessons(student), pageWords(student.id)]);
       res.json(buildStudentWords(vocabulary, lessonTitles(lessons)));
     } catch (error) {
       console.error("[Student page] Could not load a student's words:", error);
@@ -138,7 +142,7 @@ export function registerStudentPageRoutes(app: Express): void {
     try {
       const student = await pageStudent(req, res);
       if (!student) return;
-      const [lessons, vocabulary] = await Promise.all([assignedLessons(student), storage.getStudentVocabulary(student.id)]);
+      const [lessons, vocabulary] = await Promise.all([assignedLessons(student), pageWords(student.id)]);
       const { rows, due } = pickFlashcards(vocabulary);
       const titles = lessonTitles(lessons);
 

@@ -38,13 +38,16 @@ export default function StudentsPage() {
       const res = await apiRequest("POST", "/api/students", studentData);
       return await res.json();
     },
-    onSuccess: () => {
+    onSuccess: (student: { knownWordsAdded?: number }) => {
       queryClient.invalidateQueries({ queryKey: ["/api/students"] });
       trackEvent("student_created");
       setIsAddStudentOpen(false);
+      const known = student?.knownWordsAdded ?? 0;
       toast({
         title: "Student added successfully!",
-        description: "The new student has been added to your list.",
+        description: known > 0
+          ? `Saved ${known} word${known === 1 ? "" : "s"} they already know. Their lessons won't teach ${known === 1 ? "it" : "them"} as new.`
+          : "The new student has been added to your list.",
       });
     },
     onError: (error: Error) => {
