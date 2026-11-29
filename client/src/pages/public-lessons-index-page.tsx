@@ -14,6 +14,18 @@ import { BlogHeader } from "@/components/layout/blog-header";
 import { PUBLIC_LIBRARY_LABELS } from "@shared/schema";
 import { freeLessonLicence } from "@shared/site-facts";
 import {
+  LIBRARY_INDEX_HEADING,
+  LIBRARY_INDEX_TITLE,
+  libraryIndexDescription,
+  libraryIndexIntro,
+  libraryLevelDescription,
+  libraryLevelHeading,
+  libraryLevelIntro,
+  libraryLevelTitle,
+  libraryTopicHeading,
+  libraryTopicTitle,
+} from "@shared/library-seo";
+import {
   ArrowRight,
   BookOpen,
   Briefcase,
@@ -329,17 +341,17 @@ export default function PublicLessonsIndexPage() {
   const heading = level && activeTopic
     ? levelTopicTitle(level, activeTopic)
     : activeTopic
-      ? `Free ${PUBLIC_LESSON_TAGS[activeTopic]} ESL Lessons (A1–C2)`
+      ? libraryTopicHeading(activeTopic)
       : level
-        ? `${level} (${levelName}) Free ESL Lessons`
-        : "Free ESL Lesson Library (A1–C2)";
+        ? libraryLevelHeading(level)
+        : LIBRARY_INDEX_HEADING;
   const intro = level && activeTopic
     ? `${lessons.length} free ${level} (${levelName.toLowerCase()}) ESL conversation lessons about ${PUBLIC_LESSON_TAGS[activeTopic].toLowerCase()}, ready to teach with no login. ${LEVEL_TEACHING_NOTES[level as CefrLevel] ?? ""} ${libraryDesign}`
     : activeTopic
       ? `${PUBLIC_LESSON_TAG_DESCRIPTIONS[activeTopic]} ${libraryDesign}`
       : level
-        ? `Ready-to-teach ${level} ${levelName.toLowerCase()} ESL conversation lessons — open any lesson free with zero login. ${libraryDesign}`
-        : `Open, teach, and share complete CEFR A1–C2 ESL conversation lessons with zero login required. ${libraryDesign}`;
+        ? `${libraryLevelIntro(level)} ${libraryDesign}`
+        : `${libraryIndexIntro()} ${libraryDesign}`;
 
   const renderCard = (lesson: LessonSummary) => {
     const label = lesson.publicCategory
@@ -396,10 +408,10 @@ export default function PublicLessonsIndexPage() {
           level && activeTopic
             ? `${levelTopicTitle(level, activeTopic)} | PlanWise ESL`
             : activeTopic
-              ? `Free ${PUBLIC_LESSON_TAGS[activeTopic]} ESL Lessons (A1–C2) | PlanWise ESL`
+              ? libraryTopicTitle(activeTopic)
               : level
-                ? `${level} (${levelName}) ESL Lessons - Free Lesson Plans | PlanWise ESL`
-                : "Free ESL Lessons by CEFR Level (A1-C2) | PlanWise ESL"
+                ? libraryLevelTitle(level)
+                : LIBRARY_INDEX_TITLE
         }
         description={
           level && activeTopic
@@ -407,8 +419,8 @@ export default function PublicLessonsIndexPage() {
             : activeTopic
               ? PUBLIC_LESSON_TAG_DESCRIPTIONS[activeTopic]
               : level
-                ? `Free ${level} (${levelName}) ESL conversation lessons with pre-taught vocabulary, a levelled reading, speaking support and discussion. Ready to teach.`
-                : "Free ESL conversation lessons for every CEFR level (A1–C2) with pre-taught vocabulary, a levelled reading, speaking support and discussion."
+                ? libraryLevelDescription(level, lessons.length)
+                : libraryIndexDescription(lessons.length)
         }
         canonicalUrl={
           level && activeTopic

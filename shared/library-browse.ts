@@ -96,7 +96,7 @@ export function themeHrefFor(counts: Map<string, number>, level: string, tag: Pu
 }
 
 export function levelTopicTitle(level: string, tag: PublicLessonTag): string {
-  return `Free ${level} ${PUBLIC_LESSON_TAGS[tag]} ESL Lessons (${CEFR_LEVEL_NAMES[level] ?? level})`;
+  return `Free ${level} ${PUBLIC_LESSON_TAGS[tag]} ESL Lesson Plans (${CEFR_LEVEL_NAMES[level] ?? level})`;
 }
 
 /**

@@ -502,7 +502,8 @@ describe("injectLessonPrerender: browse pages", () => {
     getPublicLessonSummaries.mockResolvedValue([summaries[0]]);
     const html = (await injectLessonPrerender(TEMPLATE, "/esl-lessons/b1"))!;
     expect(getPublicLessonSummaries).toHaveBeenCalled();
-    expect(html).toContain("B1 (Intermediate) ESL Lessons");
+    expect(html).toContain("<h1>Free B1 ESL Lesson Plans for Adults (Intermediate)</h1>");
+    expect(html).toContain("<title>Free B1 ESL Lesson Plans for Adults (Intermediate) | PlanWise ESL</title>");
     expect(html).toContain("Job Interviews");
     expect(html).not.toContain("Ordering Food");
     expect(html).toContain('<link rel="canonical" href="https://planwiseesl.com/esl-lessons/b1" />');
@@ -531,7 +532,7 @@ describe("injectLessonPrerender: browse pages", () => {
     expect(indexHtml).toContain('href="/esl-lessons/topics/holidays"');
 
     const topicHtml = (await injectLessonPrerender(TEMPLATE, "/esl-lessons/topics/holidays"))!;
-    expect(topicHtml).toContain("Free Holidays &amp; Celebrations ESL Lessons");
+    expect(topicHtml).toContain("Free Holidays &amp; Celebrations ESL Lesson Plans (A1–C2)");
     expect(topicHtml).toContain("Job Interviews");
     expect(topicHtml).not.toContain("Ordering Food");
     expect(topicHtml).toContain('<link rel="canonical" href="https://planwiseesl.com/esl-lessons/topics/holidays" />');
@@ -566,7 +567,7 @@ describe("injectLessonPrerender: level-by-theme pages (/esl-lessons/:level/topic
 
   it("renders an indexable page with only that level's lessons on the theme, and its own metadata", async () => {
     const html = (await injectLessonPrerender(TEMPLATE, "/esl-lessons/b1/topics/work"))!;
-    expect(html).toContain("<h1>Free B1 Work &amp; careers ESL Lessons (Intermediate)</h1>");
+    expect(html).toContain("<h1>Free B1 Work &amp; careers ESL Lesson Plans (Intermediate)</h1>");
     expect(html).toContain("Office Talk");
     expect(html).toContain("Payday");
     expect(html).not.toContain("Lost Luggage");
