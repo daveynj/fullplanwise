@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Sparkles, CheckCircle2 } from "lucide-react";
+import { Check } from "lucide-react";
 
 interface LoadingOverlayProps {
   isLoading: boolean;
@@ -20,63 +20,94 @@ export const LESSON_CONTENTS = [
   "Every section checked before you see it",
 ];
 
+// How a class with a PlanWise lesson runs, for a teacher who hasn't taught one yet.
+export const HOW_THE_CLASS_RUNS = [
+  "Send your student the class link. No account needed.",
+  "They open it and share their screen.",
+  "You coach from the conversation questions and the words.",
+];
+
+/** Most lessons are ready within this time; the bar slows near the end instead of claiming to know. */
+const USUAL_SECONDS = 100;
+
+/** How far along the bar is after `seconds`: steady to about nine tenths, then slower, never full. */
+export function waitProgress(seconds: number): number {
+  const steady = Math.min(seconds / USUAL_SECONDS, 1) * 0.9;
+  const beyond = seconds > USUAL_SECONDS ? 0.08 * (1 - Math.exp(-(seconds - USUAL_SECONDS) / 60)) : 0;
+  return Math.min(steady + beyond, 0.98);
+}
+
 export function LoadingOverlay({
   isLoading,
-  message = "Generating Your Lesson",
-  progressText = "Your lesson will open automatically when ready...",
+  message = "Making your lesson",
+  progressText = "Stay on this page. It opens as soon as it is ready.",
   studentName,
 }: LoadingOverlayProps) {
-  const [visibleCount, setVisibleCount] = useState(1);
+  const [seconds, setSeconds] = useState(0);
 
   useEffect(() => {
     if (!isLoading) {
-      setVisibleCount(1);
+      setSeconds(0);
       return;
     }
-    // Reveal the list of lesson contents one line at a time.
-    const interval = setInterval(() => {
-      setVisibleCount(prev => Math.min(prev + 1, LESSON_CONTENTS.length));
-    }, 4000);
+    const started = Date.now();
+    const interval = setInterval(() => setSeconds(Math.floor((Date.now() - started) / 1000)), 1000);
     return () => clearInterval(interval);
   }, [isLoading]);
 
   if (!isLoading) return null;
 
+  // Reveal the lesson's contents one line every few seconds.
+  const visibleCount = Math.min(1 + Math.floor(seconds / 4), LESSON_CONTENTS.length);
+  const slow = seconds > 150;
+
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-xl p-8 max-w-lg text-center">
-        <div className="mb-6">
-          <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <h3 className="text-xl font-nunito font-bold mb-2">{message}</h3>
-          <p className="text-sm text-gray-500">{progressText}</p>
-        </div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-navy/60 p-4" role="dialog" aria-modal="true" aria-labelledby="lesson-wait-title">
+      <div className="max-h-full w-full max-w-xl overflow-y-auto rounded-xl bg-white p-6 md:p-8 text-left text-brand-navy">
+        <h3 id="lesson-wait-title" className="text-xl font-bold">{message}</h3>
+        <p className="mt-1 text-sm font-normal text-gray-600">{progressText}</p>
 
-        <div className="mb-6">
-          <div className="w-full bg-gray-200 rounded-full h-2.5 mb-2 overflow-hidden">
-            <div className="bg-primary h-2.5 rounded-full w-1/3 animate-pulse"></div>
+        <div className="mt-5" aria-hidden="true">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200">
+            <div
+              className="h-2 w-full origin-left rounded-full bg-brand-navy transition-transform duration-1000 ease-linear"
+              style={{ transform: `scaleX(${waitProgress(seconds)})` }}
+            />
           </div>
-          <p className="text-xs text-gray-500">Usually ready in 1–2 minutes</p>
         </div>
+        <p className="mt-2 text-sm font-normal text-gray-600" role="status">
+          {slow ? "Taking longer than usual. It is still being made." : "Usually ready in 1–2 minutes."}
+        </p>
 
-        <div className="p-4 bg-blue-50 rounded-lg text-left">
-          <p className="text-xs font-medium text-blue-700 mb-2 flex items-center">
-            <Sparkles className="w-4 h-4 text-blue-500 mr-2 flex-shrink-0" />
-            Your lesson will include
-          </p>
-          <ul className="space-y-1.5">
-            {LESSON_CONTENTS.slice(0, visibleCount).map(item => (
-              <li key={item} className="text-sm text-blue-700 flex items-start">
-                <CheckCircle2 className="w-4 h-4 text-blue-500 mr-2 mt-0.5 flex-shrink-0" />
-                {item}
-              </li>
-            ))}
-          </ul>
+        <div className="mt-5 grid gap-5 md:grid-cols-2">
+          <div>
+            <p className="text-sm font-semibold">Your lesson will include</p>
+            <ul className="mt-2 space-y-1.5">
+              {LESSON_CONTENTS.slice(0, visibleCount).map((item) => (
+                <li key={item} className="flex items-start text-sm font-normal">
+                  <Check className="mr-2 mt-0.5 h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="text-sm font-semibold">How the class runs</p>
+            <ol className="mt-2 space-y-1.5">
+              {HOW_THE_CLASS_RUNS.map((line, i) => (
+                <li key={line} className="flex items-start text-sm font-normal">
+                  <span className="mr-2 w-4 shrink-0 font-semibold">{i + 1}</span>
+                  {line}
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
 
         {studentName && (
-          <div className="mt-4 p-4 bg-emerald-50 rounded-lg text-left text-sm text-emerald-900" data-testid="overlay-memory-note">
-            <p className="font-semibold mb-1">How {studentName}’s lessons build on each other</p>
-            <p>
+          <div className="mt-5 rounded-lg bg-teal-50 p-4 text-sm font-normal text-teal-900" data-testid="overlay-memory-note">
+            <p className="mb-1 text-sm font-semibold">How {studentName}’s lessons build on each other</p>
+            <p className="text-sm font-normal">
               Teach this lesson, then press “We did this”. Its new words join {studentName}’s word list, so the next
               lesson won’t teach them again and brings them back where they fit.
             </p>

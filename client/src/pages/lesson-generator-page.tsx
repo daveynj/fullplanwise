@@ -3,14 +3,17 @@ import { useState, useEffect, useRef } from "react";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { LessonForm } from "@/components/lesson/lesson-form";
+import { LessonReady, type ReadyLesson } from "@/components/lesson/lesson-ready";
+import { buildLessonRequest } from "@/components/lesson/lesson-request";
+import { EXPRESSIONS_SECTION_TYPE } from "@shared/lesson-expressions";
 import { LoadingOverlay } from "@/components/shared/loading-overlay";
 import { useAuth } from "@/hooks/use-auth";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { LessonGenerateParams, Student } from "@shared/schema";
-import { decodeLessonContent } from "@shared/lesson-content";
-import { useLocation } from "wouter";
+import { decodeLessonContent, tryDecodeLessonContent } from "@shared/lesson-content";
+import { Link, useLocation, useSearch } from "wouter";
 import { useTrialStatus } from "@/hooks/use-trial-status";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { KeepBuildingCard, useKeepSummary } from "@/components/keep-building-card";
@@ -22,14 +25,17 @@ export default function LessonGeneratorPage() {
   const [generatingLesson, setGeneratingLesson] = useState(false);
   const [pollingJobId, setPollingJobId] = useState<string | null>(null);
   const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const { canGenerateLessons, refetch: refetchTrialStatus } = useTrialStatus();
+  const { canGenerateLessons, isInTrial, isSubscriber, freeCreditsRemaining, refetch: refetchTrialStatus } = useTrialStatus();
   // When a teacher's free time is over, the lesson maker shows what they've
   // built and how to keep building, instead of an error.
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const { data: keepSummary } = useKeepSummary(upgradeOpen);
 
-  const urlParams = new URLSearchParams(window.location.search);
+  const urlParams = new URLSearchParams(useSearch());
   const studentIdFromUrl = urlParams.get('studentId');
+  // /generate?ready=<lesson id> is the "lesson ready" step. It is in the
+  // address so that Back from the lesson returns to it.
+  const readyLessonId = Number(urlParams.get('ready')) || undefined;
   // "Make this lesson" on a student's idea opens the form with the idea's
   // topic and the student's level; the idea is marked as made with the lesson.
   const ideaIdFromUrl = Number(urlParams.get('ideaId')) || undefined;
@@ -63,11 +69,6 @@ export default function LessonGeneratorPage() {
 
     if (lesson && lesson.id) {
       trackEvent("lesson_generated", { cefr_level: lesson.cefrLevel, for_student: !!lesson.studentId });
-      toast({
-        title: "Lesson generated successfully!",
-        description: "Opening your new lesson...",
-      });
-
       if (lesson.content) {
         queryClient.setQueryData([`/api/lessons/${lesson.id}`], {
           id: lesson.id,
@@ -87,7 +88,9 @@ export default function LessonGeneratorPage() {
         });
       }
 
-      setLocation(`/lessons/${lesson.id}`);
+      // The "lesson ready" step: open it, copy the class link, or make the
+      // student's next lesson and see what PlanWise remembered.
+      setLocation(`/generate?ready=${lesson.id}`);
 
       setTimeout(() => {
         queryClient.invalidateQueries({ queryKey: ["/api/user"] });
@@ -227,6 +230,32 @@ export default function LessonGeneratorPage() {
     generateLessonMutation.mutate(ideaIdFromUrl ? { ...params, ideaId: ideaIdFromUrl } : params);
   };
 
+  const readyQuery = useQuery<ReadyLesson>({
+    queryKey: [`/api/lessons/${readyLessonId}`],
+    enabled: !!readyLessonId,
+    retry: false,
+  });
+  const readyLesson = readyLessonId ? readyQuery.data : undefined;
+
+  // Next week's lesson for the same student: same level and subject, and
+  // idioms & phrasal verbs if this lesson has them.
+  const handleMakeNext = (topic: string) => {
+    if (!readyLesson) return;
+    const sections = (tryDecodeLessonContent(readyLesson.content) as { sections?: unknown } | null)?.sections;
+    const hasExpressions = Array.isArray(sections) && sections.some((s: any) => s?.type === EXPRESSIONS_SECTION_TYPE);
+    handleGenerateLesson(
+      buildLessonRequest({
+        cefrLevel: readyLesson.cefrLevel,
+        topic,
+        studentId: readyLesson.studentId ?? undefined,
+        category: readyLesson.category ?? undefined,
+        expressionsChoice: hasExpressions,
+      }) as LessonGenerateParams,
+    );
+  };
+
+  const overlayTitle = overlayStudent ? `Making ${overlayStudent}’s lesson` : "Making your lesson";
+
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-gray-light">
       <Sidebar />
@@ -235,16 +264,38 @@ export default function LessonGeneratorPage() {
         <Header />
 
         <main className="flex-1 overflow-y-auto p-4 md:p-6">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
-              <div>
-                <h1 className="text-2xl md:text-3xl font-nunito font-bold">Generate New Lesson</h1>
+          {readyLessonId ? (
+            <div className="max-w-5xl mx-auto">
+              <h1 className="sr-only">Lesson ready</h1>
+              {readyLesson ? (
+                <LessonReady
+                  key={readyLesson.id}
+                  lesson={readyLesson}
+                  onMakeNext={handleMakeNext}
+                  canMakeNext={canGenerateLessons || !!user?.isAdmin}
+                  freeLessonsLeft={!isInTrial && !isSubscriber && !user?.isAdmin ? freeCreditsRemaining : undefined}
+                  studentName={students.find((s) => s.id === readyLesson.studentId)?.name}
+                />
+              ) : readyQuery.isError ? (
+                <div className="rounded-xl border border-gray-200 bg-white p-6 text-brand-navy">
+                  <p className="font-semibold">We couldn’t open that lesson.</p>
+                  <p className="mt-1 text-sm font-normal text-gray-600">
+                    If it was made, it is in <Link href="/history" className="underline underline-offset-2">your lessons</Link>.
+                    Or <Link href="/generate" className="underline underline-offset-2">make a new one</Link>.
+                  </p>
+                </div>
+              ) : (
+                <p className="text-sm text-gray-600" role="status">Opening your lesson…</p>
+              )}
+            </div>
+          ) : (
+            <div className="max-w-3xl mx-auto">
+              <div className="mb-5">
+                <h1 className="text-2xl md:text-3xl font-nunito font-bold text-brand-navy">Make a lesson</h1>
                 <p className="text-gray-600">A finished lesson for your student, ready to teach in 1–2 minutes</p>
               </div>
-            </div>
-
-            <div className="max-w-3xl mx-auto">
               <LessonForm
+                key={`${studentIdFromUrl ?? ""}|${topicFromUrl ?? ""}|${levelFromUrl ?? ""}`}
                 students={students}
                 onSubmit={handleGenerateLesson}
                 initialStudentId={studentIdFromUrl || undefined}
@@ -252,7 +303,7 @@ export default function LessonGeneratorPage() {
                 initialCefrLevel={levelFromUrl}
               />
             </div>
-          </div>
+          )}
         </main>
       </div>
 
@@ -265,8 +316,8 @@ export default function LessonGeneratorPage() {
 
       <LoadingOverlay
         isLoading={generatingLesson}
-        message="Creating Your Lesson"
-        progressText="Your lesson will open automatically when ready..."
+        message={overlayTitle}
+        progressText="Stay on this page. It opens as soon as it is ready."
         studentName={overlayStudent}
       />
     </div>

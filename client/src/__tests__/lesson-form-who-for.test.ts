@@ -1,7 +1,9 @@
 /**
  * "Who is this lesson for?" in the lesson maker: teachers without students
  * type a first name, which creates the student with the lesson; an empty name
- * is asked for once and then skipped; teachers with students pick one.
+ * is asked for once and then skipped; teachers with students pick one. A new
+ * student starts with no level chosen; a chosen student's lesson starts at
+ * their level.
  */
 import { describe, it, expect, afterEach, beforeAll, beforeEach, vi } from "vitest";
 import { render, cleanup, screen, fireEvent, waitFor } from "@testing-library/react";
@@ -38,8 +40,9 @@ function renderForm(props: Record<string, unknown>) {
 }
 
 const typeTopic = () =>
-  fireEvent.change(screen.getByPlaceholderText(/^e\.g\., /), { target: { value: "Working from home" } });
-const generate = () => fireEvent.click(screen.getByRole("button", { name: /Generate Lesson/ }));
+  fireEvent.change(screen.getByLabelText("What will you talk about?"), { target: { value: "Working from home" } });
+const pickLevel = (level: string) => fireEvent.click(screen.getByRole("button", { name: level }));
+const generate = () => fireEvent.click(screen.getByRole("button", { name: /^Make .*lesson$/ }));
 
 beforeEach(() => {
   api.apiRequest.mockReset();
@@ -59,7 +62,9 @@ describe("who is this lesson for", () => {
     const onSubmit = vi.fn();
     renderForm({ students: [], onSubmit });
     typeTopic();
+    pickLevel("B1");
     fireEvent.change(screen.getByLabelText("Student’s first name"), { target: { value: "Maria" } });
+    expect(screen.getByRole("button", { name: "Make Maria’s lesson" })).toBeTruthy();
     fireEvent.change(screen.getByLabelText("About the student (optional)"), { target: { value: "nurse, loves football" } });
     generate();
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
@@ -71,6 +76,7 @@ describe("who is this lesson for", () => {
     const onSubmit = vi.fn();
     renderForm({ students: [], onSubmit });
     typeTopic();
+    pickLevel("A2");
     generate();
     await screen.findByText(/Add their first name so PlanWise can remember their words/);
     expect(onSubmit).not.toHaveBeenCalled();
@@ -78,6 +84,25 @@ describe("who is this lesson for", () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
     expect(onSubmit.mock.calls[0][0].studentId).toBeUndefined();
     expect(api.apiRequest).not.toHaveBeenCalled();
+  });
+
+  it("starts with no level chosen and asks for one before making the lesson", async () => {
+    const onSubmit = vi.fn();
+    renderForm({ students: [], onSubmit });
+    expect(screen.queryAllByRole("button", { pressed: true })).toHaveLength(0);
+    typeTopic();
+    fireEvent.change(screen.getByLabelText("Student’s first name"), { target: { value: "Maria" } });
+    generate();
+    await screen.findByText("Choose a level");
+    expect(api.apiRequest).not.toHaveBeenCalled();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("starts a chosen student's lesson at their level", () => {
+    renderForm({ students: [{ id: 5, name: "Tom", cefrLevel: "A2" }], onSubmit: vi.fn(), initialStudentId: "5" });
+    expect(screen.getByRole("button", { name: "A2" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText("Tom’s level")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Make Tom’s lesson" })).toBeTruthy();
   });
 
   it("offers the teacher's students, a new one, or just exploring", () => {
