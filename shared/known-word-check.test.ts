@@ -9,6 +9,7 @@ import {
   isSameWord,
   knownWordLeaksIn,
   lessonWordsToCheck,
+  measureKnownWords,
   normaliseWord,
   regularFormsOf,
 } from "./known-word-check";
@@ -231,6 +232,17 @@ describe("a lesson's words", () => {
     expect(lessonWordsToCheck(JSON.stringify(lesson)).vocabulary).toHaveLength(4);
     expect(lessonWordsToCheck({ title: "x" })).toEqual({ vocabulary: [], expressions: [] });
     expect(lessonWordsToCheck(null)).toEqual({ vocabulary: [], expressions: [] });
+  });
+
+  it("are measured without changing the lesson", () => {
+    const before = JSON.stringify(lesson);
+    expect(measureKnownWords(lesson, ["negotiate", "deal with", " "])).toEqual({
+      knownWords: 2,
+      leaks: 2,
+      words: ["Negotiating", "deals with"],
+    });
+    expect(JSON.stringify(lesson)).toBe(before);
+    expect(measureKnownWords(lesson, [])).toBeNull();
   });
 
   it("are checked separately for leaks", () => {

@@ -228,3 +228,24 @@ export function knownWordLeaksIn(content: unknown, knownWords: string[]): Lesson
     expressions: findKnownWordLeaks(words.expressions, knownWords),
   };
 }
+
+export interface KnownWordCheckResult {
+  /** How many known words the lesson was checked against. */
+  knownWords: number;
+  /** How many lesson words repeat a known word (target words plus idioms and phrasal verbs). */
+  leaks: number;
+  /** Those lesson words, as the lesson writes them. */
+  words: string[];
+}
+
+/**
+ * Measures a finished lesson against the student's known words. Measure only:
+ * the lesson is not changed. Null when there are no known words to check.
+ */
+export function measureKnownWords(content: unknown, knownWords: string[]): KnownWordCheckResult | null {
+  const known = knownWords.filter((word) => typeof word === "string" && word.trim().length > 0);
+  if (!known.length) return null;
+  const leaks = knownWordLeaksIn(content, known);
+  const all = [...leaks.vocabulary, ...leaks.expressions];
+  return { knownWords: known.length, leaks: all.length, words: all.map((leak) => leak.word) };
+}
