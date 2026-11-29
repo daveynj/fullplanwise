@@ -14,7 +14,6 @@
 //    at their level, never with the teacher's notes, within the waiting limits.
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from "vitest";
 import type { Server } from "http";
-import { resetWordSheetLimits } from "./student-page-routes";
 vi.mock("./lesson-url-schema", () => ({ ensureLessonUrlSchema: vi.fn(async () => {}) }));
 
 const OWNER_ID = 4100;
@@ -513,7 +512,8 @@ describe("ideas and lessons the student makes", () => {
 });
 
 describe("the word sheet on the student's page", () => {
-  beforeEach(() => resetWordSheetLimits());
+  // Loaded here, not at the top, so the module mocks above are in place first.
+  beforeEach(async () => (await import("./student-page-routes")).resetWordSheetLimits());
   const sheet = (lessonId: number | string, query = "", token = TOKEN) =>
     send("GET", `/api/student-page/${token}/lessons/${lessonId}/word-sheet${query}`);
 
