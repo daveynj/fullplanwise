@@ -538,7 +538,7 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
                   <span className="bg-white/20 ml-2 px-2 py-0.5 rounded-md text-sm">Unlimited</span>
                 )}
                 {!isInTrial && !isSubscriber && freeCreditsRemaining > 0 && (
-                  <span className="bg-white/20 ml-2 px-2 py-0.5 rounded-md text-sm">{freeCreditsRemaining} credit{freeCreditsRemaining !== 1 ? 's' : ''} left</span>
+                  <span className="bg-white/20 ml-2 px-2 py-0.5 rounded-md text-sm">{freeCreditsRemaining} free lesson{freeCreditsRemaining !== 1 ? 's' : ''} left</span>
                 )}
               </Button>
             </div>
