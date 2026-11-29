@@ -20,6 +20,15 @@ export const MAX_KNOWN_WORDS_PER_PASTE = 200;
 /** The lesson maker gets every known word, up to this many. */
 export const MAX_KNOWN_WORDS_FOR_LESSONS = 300;
 
+/**
+ * The lesson maker gets the student's words from lessons, newest first, up to
+ * this many: about a year of weekly lessons (5 words plus a few idioms each).
+ * The list is the only thing that stops a lesson teaching an old word again
+ * as new, so it should hold the student's whole history; the ceiling only
+ * keeps the request from growing without end.
+ */
+export const MAX_LESSON_WORDS_FOR_LESSONS = 400;
+
 const MAX_WORD_LENGTH = 60;
 
 /**
@@ -109,12 +118,12 @@ export async function saveKnownWordsSafely(student: { id: number; cefrLevel: str
 
 /**
  * Pure: the words a new lesson should not teach again, from the student's
- * list. The newest words from lessons (as before), plus every word the
- * teacher said the student knows, however old.
+ * list: their words from lessons (newest first), plus every word the teacher
+ * said the student knows, however old.
  */
 export function wordsToAvoidFrom(
   vocabulary: Array<Pick<StudentVocabulary, "word" | "source" | "learnedAt">>,
-  lessonWordLimit = 50,
+  lessonWordLimit = MAX_LESSON_WORDS_FOR_LESSONS,
 ): string[] {
   const newestFirst = [...vocabulary].sort((a, b) => new Date(b.learnedAt).getTime() - new Date(a.learnedAt).getTime());
   const fromLessons = newestFirst.filter((row) => !isKnownWord(row)).slice(0, lessonWordLimit);

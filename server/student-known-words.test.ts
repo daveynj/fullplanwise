@@ -94,14 +94,25 @@ describe("saving known words", () => {
 describe("words a new lesson avoids", () => {
   const at = (day: number) => new Date(Date.UTC(2026, 10, day));
 
-  it("keeps every known word, however old, next to the 50 newest lesson words", () => {
-    const lessonWords = Array.from({ length: 60 }, (_, i) => ({ word: `lesson${i}`, source: "lesson", learnedAt: at(10 + (i % 15)) }));
+  it("keeps a long-term student's whole word history, not just the newest 50", () => {
+    // 17 weekly lessons of about 8 items: the oldest must still be avoided.
+    const lessonWords = Array.from({ length: 136 }, (_, i) => ({ word: `lesson${i}`, source: "lesson", learnedAt: new Date(Date.UTC(2026, 0, 1) + i * 86_400_000) }));
+    const words = wordsToAvoidFrom(lessonWords);
+    expect(words).toHaveLength(136);
+    expect(words[0]).toBe("lesson135");
+    expect(words).toContain("lesson0");
+  });
+
+  it("stops at 400 lesson words (newest kept), and keeps every known word as well", () => {
+    const lessonWords = Array.from({ length: 450 }, (_, i) => ({ word: `lesson${i}`, source: "lesson", learnedAt: new Date(Date.UTC(2025, 0, 1) + i * 86_400_000) }));
     const known = [
       { word: "commute", source: "known", learnedAt: at(1) },
       { word: "deadline", source: "known", learnedAt: at(1) },
     ];
     const words = wordsToAvoidFrom([...known, ...lessonWords]);
-    expect(words).toHaveLength(52);
+    expect(words).toHaveLength(402);
+    expect(words).toContain("lesson449");
+    expect(words).not.toContain("lesson49");
     expect(words).toEqual(expect.arrayContaining(["commute", "deadline"]));
   });
 
