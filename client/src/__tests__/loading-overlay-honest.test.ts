@@ -14,4 +14,11 @@ describe("loading overlay", () => {
     expect(source).not.toMatch(/Other teachers/i);
     expect(source).not.toMatch(/Teaching Tip/i);
   });
+
+  it("explains how a student's lessons build on each other while their lesson is made", () => {
+    expect(source).toMatch(/studentName && \(/);
+    expect(source).toMatch(/won’t teach them again and brings them back where they fit/);
+    // never claims guaranteed recycling
+    expect(source).not.toMatch(/always (reuses|recycles)/i);
+  });
 });

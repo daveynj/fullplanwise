@@ -47,6 +47,9 @@ export default function LessonGeneratorPage() {
     };
   }, []);
 
+  // Who the lesson being made is for, so the wait can explain the student's word memory.
+  const [overlayStudent, setOverlayStudent] = useState<string | undefined>();
+
   const { data: students = [] } = useQuery<Student[]>({
     queryKey: ["/api/students"],
     retry: false,
@@ -220,6 +223,7 @@ export default function LessonGeneratorPage() {
       return;
     }
 
+    setOverlayStudent(students.find((s) => params.studentId != null && String(s.id) === String(params.studentId))?.name);
     generateLessonMutation.mutate(ideaIdFromUrl ? { ...params, ideaId: ideaIdFromUrl } : params);
   };
 
@@ -263,6 +267,7 @@ export default function LessonGeneratorPage() {
         isLoading={generatingLesson}
         message="Creating Your Lesson"
         progressText="Your lesson will open automatically when ready..."
+        studentName={overlayStudent}
       />
     </div>
   );

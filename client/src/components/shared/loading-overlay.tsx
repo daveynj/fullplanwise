@@ -5,6 +5,8 @@ interface LoadingOverlayProps {
   isLoading: boolean;
   message?: string;
   progressText?: string;
+  /** The student the lesson is for, if any: the wait explains how their lessons build on each other. */
+  studentName?: string;
 }
 
 // True, unnumbered descriptions of what every lesson contains.
@@ -21,7 +23,8 @@ export const LESSON_CONTENTS = [
 export function LoadingOverlay({
   isLoading,
   message = "Generating Your Lesson",
-  progressText = "Your lesson will open automatically when ready..."
+  progressText = "Your lesson will open automatically when ready...",
+  studentName,
 }: LoadingOverlayProps) {
   const [visibleCount, setVisibleCount] = useState(1);
 
@@ -69,6 +72,16 @@ export function LoadingOverlay({
             ))}
           </ul>
         </div>
+
+        {studentName && (
+          <div className="mt-4 p-4 bg-emerald-50 rounded-lg text-left text-sm text-emerald-900" data-testid="overlay-memory-note">
+            <p className="font-semibold mb-1">How {studentName}’s lessons build on each other</p>
+            <p>
+              Teach this lesson, then press “We did this”. Its new words join {studentName}’s word list, so the next
+              lesson won’t teach them again and brings them back where they fit.
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );
