@@ -37,6 +37,45 @@ interface LessonData {
   }>;
 }
 
+export interface WordSheetOptions {
+  /** Adds a "Print or save as PDF" button (hidden when printing) to the HTML sheet. */
+  printButton?: boolean;
+}
+
+export const WORD_SHEET_LINK = 'https://planwiseesl.com/?utm_source=word_sheet';
+
+export function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/** Copy of a value with every string escaped for HTML, so lesson text can't add markup to the sheet. */
+function escapeStrings<T>(value: T): T {
+  if (typeof value === 'string') return escapeHtml(value) as unknown as T;
+  if (Array.isArray(value)) return value.map(escapeStrings) as unknown as T;
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, escapeStrings(item)])) as T;
+  }
+  return value;
+}
+
+/** Text for jsPDF's built-in fonts, which draw Western European characters only: plain quotes and dashes, anything else dropped. */
+export function pdfText(value: unknown): string {
+  return String(value ?? '')
+    .replace(/[\u2018\u2019\u201B]/g, "'")
+    .replace(/[\u201C\u201D\u201F]/g, '"')
+    .replace(/[\u2013\u2014\u2212]/g, '-')
+    .replace(/\u2026/g, '...')
+    .replace(/[\u2022\u00B7]/g, '-')
+    .replace(/\u00A0/g, ' ')
+    .replace(/[^\x20-\x7E\u00A1-\u00FF]/g, '')
+    .trim();
+}
+
 export class PDFGeneratorService {
   
   /**
@@ -57,7 +96,7 @@ export class PDFGeneratorService {
    * Generates a comprehensive HTML document with all vocabulary information
    * This provides a complete reference with no truncation of any content
    */
-  async generateVocabularyReviewHTML(lessonData: LessonData): Promise<string> {
+  async generateVocabularyReviewHTML(lessonData: LessonData, options: WordSheetOptions = {}): Promise<string> {
     try {
       console.log('Generating comprehensive HTML vocabulary review...');
       
@@ -67,12 +106,14 @@ export class PDFGeneratorService {
       
       if (vocabularySection?.words) {
         // Normalize all vocabulary words to ensure compatibility
-        words = vocabularySection.words.map(word => this.normalizeVocabularyWord(word));
+        words = vocabularySection.words.map(word => escapeStrings(this.normalizeVocabularyWord(word)));
       }
       
       if (words.length === 0) {
         throw new Error('No vocabulary words found in this lesson');
       }
+      const safeTitle = escapeHtml(lessonData.title);
+      const safeLevel = escapeHtml(lessonData.level);
       
       // Generate HTML for each vocabulary word - with ALL details included
       const vocabularyHtml = words.map(word => {
@@ -293,7 +334,8 @@ export class PDFGeneratorService {
         <html>
         <head>
           <meta charset="UTF-8">
-          <title>${lessonData.title} - Vocabulary Review</title>
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>${safeTitle} - Vocabulary Review</title>
           <style>
             body {
               font-family: Arial, Helvetica, sans-serif;
@@ -525,6 +567,10 @@ export class PDFGeneratorService {
             }
             
             @media print {
+              .no-print {
+                display: none !important;
+              }
+
               body {
                 background-color: white;
               }
@@ -558,13 +604,14 @@ export class PDFGeneratorService {
                 <a href="https://planwiseesl.com" target="_blank" style="color: #051d40; text-decoration: none; font-weight: 500;">planwiseesl.com</a>
               </div>
             </div>
-            <div class="brand-tagline">AI-Powered ESL Lesson Generator</div>
+            <div class="brand-tagline">Ready-to-teach ESL lessons</div>
           </div>
           
           <div class="lesson-header">
-            <h1>${lessonData.title}</h1>
-            <div class="subtitle">Vocabulary Review • CEFR Level ${lessonData.level} • ${words.length} Words</div>
+            <h1>${safeTitle}</h1>
+            <div class="subtitle">Vocabulary Review • CEFR Level ${safeLevel} • ${words.length} Words</div>
           </div>
+          ${options.printButton ? '<div class="no-print" style="text-align:center;margin:0 0 16px;"><button onclick="window.print()" style="font:600 15px Arial,sans-serif;padding:10px 18px;border:0;border-radius:8px;background:#051d40;color:#fff;cursor:pointer;">Print or save as PDF</button></div>' : ''}
           
           <div class="introduction">
             <p>This vocabulary review contains comprehensive information about each word including definitions, examples, word families, collocations, and usage notes. Study these words to enhance your vocabulary and understanding.</p>
@@ -578,7 +625,7 @@ export class PDFGeneratorService {
           <div class="footer">
             <div class="footer-content">
               <div class="generation-info">
-                Generated by <a href="https://planwiseesl.com/esl-lessons" target="_blank" rel="noopener noreferrer" style="color: #051d40; font-weight: 600; text-decoration: underline;">PlanWise ESL</a> — browse free A1–C2 teacher-led ESL lessons at <a href="https://planwiseesl.com/esl-lessons" target="_blank" rel="noopener noreferrer" style="color: #051d40; font-weight: 600;">planwiseesl.com/esl-lessons</a>.
+                <a href="${WORD_SHEET_LINK}" target="_blank" rel="noopener noreferrer" style="color: #6B7280; text-decoration: none;">Made with PlanWise ESL</a>
               </div>
             </div>
           </div>
@@ -1112,7 +1159,7 @@ export class PDFGeneratorService {
           <div class="brand-logo">🎯 PlanWise ESL</div>
           <div class="brand-url">planwiseesl.com</div>
         </div>
-        <div class="brand-tagline">AI-Powered ESL Lesson Generator</div>
+        <div class="brand-tagline">Ready-to-teach ESL lessons</div>
       </div>
       
       <div class="lesson-header">
@@ -1249,405 +1296,194 @@ export class PDFGeneratorService {
     `;
   }
 
+  /**
+   * The same words as the HTML sheet, as a PDF. jsPDF's built-in fonts only
+   * draw Western European characters, so text is tidied to that range first
+   * (curly quotes and dashes become plain ones) and IPA pronunciations fall
+   * back to the syllables. Nothing is cut short: long text wraps and moves to
+   * the next page.
+   */
   async generateVocabularyReviewPDF(lessonData: LessonData): Promise<Buffer> {
     try {
-      console.log('Generating detailed vocabulary PDF with all content...');
-      
-      // Get vocabulary words from the lesson
       const vocabularySection = lessonData.sections.find(section => section.type === 'vocabulary');
-      let words: VocabularyWord[] = [];
-      
-      if (vocabularySection?.words) {
-        // Normalize all vocabulary words to ensure compatibility
-        words = vocabularySection.words.map(word => this.normalizeVocabularyWord(word));
-      }
-      
+      const words: VocabularyWord[] = (vocabularySection?.words ?? []).map(word => this.normalizeVocabularyWord(word));
       if (words.length === 0) {
         throw new Error('No vocabulary words found in this lesson');
       }
-      
+
       // Loaded on first use so jsPDF isn't loaded at server start-up.
       const { jsPDF } = await import('jspdf');
-      // Create a new jsPDF instance (A4 size in portrait orientation)
-      const doc = new jsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: 'a4'
-      });
-      
-      // Set font and colors
-      doc.setFont('helvetica', 'normal');
-      
-      // ---- TITLE SECTION ----
-      doc.setFontSize(20);
-      doc.setTextColor(30, 64, 175); // Primary blue
-      const title = lessonData.title.length > 60 ? lessonData.title.substring(0, 60) + '...' : lessonData.title;
-      doc.text(title, 105, 20, { align: 'center' });
-      
-      doc.setFontSize(12);
-      doc.setTextColor(107, 114, 128); // Gray
-      doc.text(`Vocabulary Review • CEFR Level ${lessonData.level} • ${words.length} Words`, 105, 28, { align: 'center' });
-      
-      doc.setDrawColor(59, 130, 246); // Blue
-      doc.setLineWidth(0.5);
-      doc.line(20, 32, 190, 32);
-      
-      // ---- INTRODUCTION ----
-      doc.setFontSize(10);
-      doc.setTextColor(55, 65, 81);
-      const introText = "This vocabulary review contains all information for each word including definitions, examples, related words, and usage notes. Study these words to enhance your vocabulary and understanding.";
-      const introLines = doc.splitTextToSize(introText, 170);
-      doc.text(introLines, 20, 40);
-      
-      // ---- COLOR LEGEND ----
-      doc.setFontSize(11);
-      doc.setTextColor(50, 50, 50);
-      doc.text('Word Categories:', 20, 53);
-      
-      doc.setFillColor(59, 130, 246); // Blue for nouns
-      doc.circle(25, 58, 2, 'F');
-      doc.text('Noun', 30, 60);
-      
-      doc.setFillColor(16, 185, 129); // Green for verbs
-      doc.circle(60, 58, 2, 'F');
-      doc.text('Verb', 65, 60);
-      
-      doc.setFillColor(245, 158, 11); // Amber for adjectives
-      doc.circle(95, 58, 2, 'F');
-      doc.text('Adjective', 100, 60);
-      
-      doc.setFillColor(249, 115, 22); // Orange for adverbs
-      doc.circle(140, 58, 2, 'F');
-      doc.text('Adverb', 145, 60);
-      
-      let yPosition = 70; // Starting position for vocabulary content
-      
-      // ---- VOCABULARY WORDS ----
-      words.forEach(word => {
-        // Calculate space needed for this word
-        let wordHeight = 40; // Base height
-        
-        // Add space for additional fields
-        if (word.wordFamily && word.wordFamily.words && word.wordFamily.words.length > 0) wordHeight += 10;
-        if (word.collocations && word.collocations.length > 0) wordHeight += 10;
-        if (word.usageNotes) wordHeight += 10;
-        if (word.semanticMap) {
-          const semanticMapFields = [
-            word.semanticMap.synonyms, 
-            word.semanticMap.antonyms, 
-            word.semanticMap.relatedConcepts, 
-            word.semanticMap.contexts,
-            word.semanticMap.associatedWords
-          ].filter(field => field && field.length > 0);
-          
-          if (semanticMapFields.length > 0) {
-            wordHeight += 10 + (semanticMapFields.length * 6);
-          }
-        }
-        
-        // Check if we need a new page
-        if (yPosition + wordHeight > 270) {
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+      const LEFT = 20;
+      const RIGHT = 190;
+      const WIDTH = RIGHT - LEFT;
+      const BOTTOM = 276;
+      const LABEL_X = 56;
+      const clean = pdfText;
+
+      let y = 20;
+      const ensureSpace = (needed: number) => {
+        if (y + needed > BOTTOM) {
           doc.addPage();
-          yPosition = 20;
+          y = 20;
         }
-        
-        // ---- WORD TERM & PART OF SPEECH ----
-        let posColor: number[] = [107, 114, 128]; // Default gray
-        switch(word.partOfSpeech.toLowerCase()) {
-          case 'noun': posColor = [59, 130, 246]; break; // Blue
-          case 'verb': posColor = [16, 185, 129]; break; // Green
-          case 'adjective': posColor = [245, 158, 11]; break; // Amber
-          case 'adverb': posColor = [249, 115, 22]; break; // Orange
-        }
-        
-        // Term with colored underline
-        doc.setFontSize(14);
-        doc.setTextColor(50, 50, 50);
-        doc.setFont('helvetica', 'bold');
-        doc.text(word.term, 20, yPosition);
-        
-        // Part of speech
-        doc.setFontSize(10);
-        doc.setTextColor(100, 100, 100);
-        doc.setFont('helvetica', 'italic');
-        const termWidth = doc.getTextWidth(word.term);
-        doc.text(`(${word.partOfSpeech})`, 22 + termWidth, yPosition);
-        
-        // Colored underline for the word
-        doc.setDrawColor(posColor[0], posColor[1], posColor[2]);
-        doc.setLineWidth(0.5);
-        doc.line(20, yPosition + 2, 20 + termWidth + 5, yPosition + 2);
-        
-        // ---- PRONUNCIATION ----
-        if (word.pronunciation) {
-          let pronText = '';
-          if (typeof word.pronunciation === 'string') {
-            pronText = word.pronunciation;
-          } else if (word.pronunciation.phoneticGuide) {
-            pronText = word.pronunciation.phoneticGuide;
-          } else if (word.pronunciation.syllables && Array.isArray(word.pronunciation.syllables)) {
-            pronText = word.pronunciation.syllables.join('-');
-          }
-          
-          if (pronText) {
-            doc.setFontSize(9);
-            doc.setTextColor(100, 100, 100);
-            doc.setFont('helvetica', 'italic');
-            doc.text(`/${pronText}/`, 130, yPosition);
-          }
-        }
-        
-        // ---- DEFINITION ----
-        yPosition += 8;
-        doc.setFontSize(10);
-        doc.setTextColor(50, 50, 50);
-        doc.setFont('helvetica', 'bold');
-        doc.text('Definition:', 20, yPosition);
+      };
+
+      /** A bold label with wrapped text beside it; moves to a new page first if it won't fit. */
+      const labelled = (label: string, text: string, size = 9.5) => {
+        const value = clean(text);
+        if (!value) return;
+        doc.setFontSize(size);
         doc.setFont('helvetica', 'normal');
-        
-        const definition = word.definition || "No definition available";
-        const defLines = doc.splitTextToSize(definition, 170);
-        // Use up to 4 lines for definition
-        const displayDefLines = defLines.length > 4 ? 
-                                [...defLines.slice(0, 3), defLines[3] + '...'] : 
-                                defLines;
-        
-        doc.text(displayDefLines, 20, yPosition + 5);
-        
-        // ---- EXAMPLE SENTENCE ----
-        yPosition += 5 + (displayDefLines.length * 4);
-        if (word.example) {
+        const lines: string[] = doc.splitTextToSize(value, RIGHT - LABEL_X);
+        const lineHeight = size * 0.45;
+        ensureSpace(lines.length * lineHeight + 2);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(50, 50, 50);
+        doc.text(label, LEFT, y);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(60, 60, 60);
+        doc.text(lines, LABEL_X, y);
+        y += lines.length * lineHeight + 2;
+      };
+
+      // ---- TITLE ----
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(18);
+      doc.setTextColor(30, 64, 175);
+      const titleLines: string[] = doc.splitTextToSize(clean(lessonData.title), WIDTH);
+      doc.text(titleLines, 105, y, { align: 'center' });
+      y += titleLines.length * 8;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(11);
+      doc.setTextColor(107, 114, 128);
+      doc.text(`Vocabulary Review - CEFR Level ${clean(lessonData.level)} - ${words.length} Words`, 105, y, { align: 'center' });
+      y += 4;
+      doc.setDrawColor(59, 130, 246);
+      doc.setLineWidth(0.5);
+      doc.line(LEFT, y, RIGHT, y);
+      y += 8;
+
+      // ---- WORDS ----
+      words.forEach(word => {
+        let posColor: number[] = [107, 114, 128];
+        switch (word.partOfSpeech.toLowerCase()) {
+          case 'noun': posColor = [59, 130, 246]; break;
+          case 'verb': posColor = [16, 185, 129]; break;
+          case 'adjective': posColor = [245, 158, 11]; break;
+          case 'adverb': posColor = [249, 115, 22]; break;
+        }
+
+        // Keep the word's heading, definition and first example together.
+        ensureSpace(45);
+
+        doc.setFontSize(14);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(50, 50, 50);
+        const term = clean(word.term);
+        doc.text(term, LEFT, y);
+        const termWidth = doc.getTextWidth(term);
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'italic');
+        doc.setTextColor(100, 100, 100);
+        doc.text(`(${clean(word.partOfSpeech)})`, LEFT + termWidth + 2, y);
+        doc.setDrawColor(posColor[0], posColor[1], posColor[2]);
+        doc.setLineWidth(0.6);
+        doc.line(LEFT, y + 2, LEFT + termWidth + 5, y + 2);
+
+        const pronunciation = this.pronunciationForPDF(word);
+        if (pronunciation) {
           doc.setFontSize(10);
-          doc.setTextColor(50, 50, 50);
-          doc.setFont('helvetica', 'bold');
-          doc.text('Example:', 20, yPosition);
           doc.setFont('helvetica', 'italic');
-          
-          // Draw example background
+          doc.text(pronunciation, RIGHT, y, { align: 'right' });
+        }
+        y += 8;
+
+        labelled('Definition:', word.definition || 'No definition available', 10);
+
+        // The main example, in a tinted box that grows with the sentence.
+        const example = clean(word.example);
+        if (example) {
+          doc.setFontSize(10);
+          doc.setFont('helvetica', 'italic');
+          const lines: string[] = doc.splitTextToSize(`"${example}"`, WIDTH - 12);
+          const boxHeight = lines.length * 4.5 + 4;
+          ensureSpace(boxHeight + 3);
           doc.setFillColor(245, 245, 245);
-          doc.setDrawColor(200, 200, 200);
-          doc.roundedRect(20, yPosition + 2, 170, 10, 1, 1, 'F');
-          
-          // Add blue left border
+          doc.rect(LEFT, y - 3, WIDTH, boxHeight, 'F');
           doc.setFillColor(posColor[0], posColor[1], posColor[2]);
-          doc.rect(20, yPosition + 2, 1, 10, 'F');
-          
-          // Example text
+          doc.rect(LEFT, y - 3, 1, boxHeight, 'F');
           doc.setTextColor(80, 80, 80);
-          const exampleLines = doc.splitTextToSize(`"${word.example}"`, 165);
-          const displayExLines = exampleLines.length > 2 ? 
-                              [...exampleLines.slice(0, 1), exampleLines[1] + '...'] : 
-                              exampleLines;
-          
-          doc.text(displayExLines, 25, yPosition + 7);
+          doc.text(lines, LEFT + 5, y + 1);
           doc.setFont('helvetica', 'normal');
-          
-          yPosition += 15;
-        }
-        
-        // ---- WORD FAMILY ----
-        if (word.wordFamily && word.wordFamily.words && word.wordFamily.words.length > 0) {
-          const familyText = word.wordFamily.words.join(', ');
-          const familyLines = doc.splitTextToSize(familyText, 135);
-          const familyHeight = familyLines.length * 4;
-
-          // Page-break before this block if it would overflow
-          if (yPosition + familyHeight > 270) {
-            doc.addPage();
-            yPosition = 20;
-          }
-
-          doc.setFontSize(9);
-          doc.setTextColor(50, 50, 50);
-          doc.setFont('helvetica', 'bold');
-          doc.text('Related Words:', 20, yPosition);
-          doc.setFont('helvetica', 'normal');
-
-          doc.text(familyLines, 60, yPosition);
-
-          yPosition += Math.max(6, familyHeight + 2);
+          y += boxHeight + 2;
         }
 
-        // ---- COLLOCATIONS ----
-        if (word.collocations && word.collocations.length > 0) {
-          const collocationsText = word.collocations.join(', ');
-          const collocationsLines = doc.splitTextToSize(collocationsText, 135);
-          const collocationsHeight = collocationsLines.length * 4;
+        const more = (word.additionalExamples ?? []).map(clean).filter(Boolean);
+        if (more.length > 0) labelled('More examples:', more.map(item => `"${item}"`).join('\n'));
 
-          if (yPosition + collocationsHeight > 270) {
-            doc.addPage();
-            yPosition = 20;
-          }
+        const family = (word.wordFamily?.words ?? []).map(clean).filter(Boolean);
+        if (family.length > 0) {
+          labelled('Word family:', family.join(', '));
+          labelled('', word.wordFamily?.description ?? '');
+        }
+        labelled('Common with:', (word.collocations ?? []).map(clean).filter(Boolean).join(', '));
+        labelled('Usage notes:', word.usageNotes ?? '');
 
-          doc.setFontSize(9);
-          doc.setTextColor(50, 50, 50);
-          doc.setFont('helvetica', 'bold');
-          doc.text('Common with:', 20, yPosition);
-          doc.setFont('helvetica', 'normal');
-
-          doc.text(collocationsLines, 60, yPosition);
-
-          yPosition += Math.max(6, collocationsHeight + 2);
+        const map = word.semanticMap;
+        if (map) {
+          const rows: Array<[string, string[]]> = [
+            ['Synonyms:', this.ensureSemanticArray(map.synonyms)],
+            ['Antonyms:', this.ensureSemanticArray(map.antonyms)],
+            ['Related ideas:', this.ensureSemanticArray(map.relatedConcepts)],
+            ['Contexts:', this.ensureSemanticArray(map.contexts)],
+            ['Associated words:', this.ensureSemanticArray(map.associatedWords)],
+          ];
+          rows.forEach(([label, items]) => {
+            if (items.length > 0) labelled(label, items.map(clean).filter(Boolean).join(', '), 9);
+          });
         }
 
-        // ---- USAGE NOTES ----
-        if (word.usageNotes) {
-          const usageLines = doc.splitTextToSize(word.usageNotes, 135);
-          const usageHeight = usageLines.length * 4;
-
-          if (yPosition + usageHeight > 270) {
-            doc.addPage();
-            yPosition = 20;
-          }
-
-          doc.setFontSize(9);
-          doc.setTextColor(50, 50, 50);
-          doc.setFont('helvetica', 'bold');
-          doc.text('Usage Notes:', 20, yPosition);
-          doc.setFont('helvetica', 'normal');
-
-          doc.text(usageLines, 60, yPosition);
-
-          yPosition += Math.max(6, usageHeight + 2);
-        }
-        
-        // ---- SEMANTIC MAP ----
-        if (word.semanticMap) {
-          const semanticMap = word.semanticMap;
-          let hasContent = false;
-          
-          // Check if there's any content to display
-          if ((semanticMap.synonyms && semanticMap.synonyms.length > 0) ||
-              (semanticMap.antonyms && semanticMap.antonyms.length > 0) ||
-              (semanticMap.relatedConcepts && semanticMap.relatedConcepts.length > 0) ||
-              (semanticMap.contexts && semanticMap.contexts.length > 0) ||
-              (semanticMap.associatedWords && semanticMap.associatedWords.length > 0)) {
-            
-            hasContent = true;
-            yPosition += 2;
-            
-            doc.setFontSize(10);
-            doc.setTextColor(50, 50, 50);
-            doc.setFont('helvetica', 'bold');
-            doc.text('Semantic Map:', 20, yPosition);
-            doc.setFont('helvetica', 'normal');
-            
-            yPosition += 5;
-            
-            // Synonyms
-            if (semanticMap.synonyms && semanticMap.synonyms.length > 0) {
-              const synonymText = this.ensureSemanticArray(semanticMap.synonyms).join(', ');
-              const synonymLines = doc.splitTextToSize(synonymText, 120);
-              const synonymHeight = synonymLines.length * 3.5;
-
-              if (yPosition + synonymHeight > 270) {
-                doc.addPage();
-                yPosition = 20;
-              }
-
-              doc.setFontSize(8);
-              doc.setFont('helvetica', 'bold');
-              doc.text('Synonyms:', 25, yPosition);
-              doc.setFont('helvetica', 'normal');
-
-              doc.text(synonymLines, 60, yPosition);
-
-              yPosition += Math.max(5, synonymHeight + 1.5);
-            }
-
-            // Antonyms
-            if (semanticMap.antonyms && semanticMap.antonyms.length > 0) {
-              const antonymText = this.ensureSemanticArray(semanticMap.antonyms).join(', ');
-              const antonymLines = doc.splitTextToSize(antonymText, 120);
-              const antonymHeight = antonymLines.length * 3.5;
-
-              if (yPosition + antonymHeight > 270) {
-                doc.addPage();
-                yPosition = 20;
-              }
-
-              doc.setFontSize(8);
-              doc.setFont('helvetica', 'bold');
-              doc.text('Antonyms:', 25, yPosition);
-              doc.setFont('helvetica', 'normal');
-
-              doc.text(antonymLines, 60, yPosition);
-
-              yPosition += Math.max(5, antonymHeight + 1.5);
-            }
-
-            // Related concepts
-            if (semanticMap.relatedConcepts && semanticMap.relatedConcepts.length > 0) {
-              const relatedText = this.ensureSemanticArray(semanticMap.relatedConcepts).join(', ');
-              const relatedLines = doc.splitTextToSize(relatedText, 120);
-              const relatedHeight = relatedLines.length * 3.5;
-
-              if (yPosition + relatedHeight > 270) {
-                doc.addPage();
-                yPosition = 20;
-              }
-
-              doc.setFontSize(8);
-              doc.setFont('helvetica', 'bold');
-              doc.text('Related:', 25, yPosition);
-              doc.setFont('helvetica', 'normal');
-
-              doc.text(relatedLines, 60, yPosition);
-
-              yPosition += Math.max(5, relatedHeight + 1.5);
-            }
-
-            // Add more semantic data if present
-            if (semanticMap.contexts && semanticMap.contexts.length > 0) {
-              const contextsText = this.ensureSemanticArray(semanticMap.contexts).join(', ');
-              const contextsLines = doc.splitTextToSize(contextsText, 120);
-              const contextsHeight = contextsLines.length * 3.5;
-
-              if (yPosition + contextsHeight > 270) {
-                doc.addPage();
-                yPosition = 20;
-              }
-
-              doc.setFontSize(8);
-              doc.setFont('helvetica', 'bold');
-              doc.text('Contexts:', 25, yPosition);
-              doc.setFont('helvetica', 'normal');
-
-              doc.text(contextsLines, 60, yPosition);
-
-              yPosition += Math.max(5, contextsHeight + 1.5);
-            }
-          }
-        }
-        
-        // ---- SEPARATOR LINE ----
-        yPosition += 5;
+        y += 2;
+        ensureSpace(8);
         doc.setDrawColor(220, 220, 220);
         doc.setLineWidth(0.2);
-        doc.line(20, yPosition, 190, yPosition);
-        
-        yPosition += 8; // Space after separator
+        doc.line(LEFT, y, RIGHT, y);
+        y += 8;
       });
-      
-      // Add footer with page numbers
+
+      // ---- FOOTER ON EVERY PAGE ----
       const pageCount = doc.getNumberOfPages();
-      for (let i = 1; i <= pageCount; i++) {
-        doc.setPage(i);
+      for (let page = 1; page <= pageCount; page++) {
+        doc.setPage(page);
+        doc.setFont('helvetica', 'normal');
         doc.setFontSize(8);
         doc.setTextColor(150, 150, 150);
-        doc.text(`Generated on ${new Date().toLocaleDateString()} • Page ${i} of ${pageCount}`, 105, 285, { align: 'center' });
+        doc.text(`Made with PlanWise ESL - Page ${page} of ${pageCount}`, 105, 287, { align: 'center' });
       }
-      
-      // Generate PDF
-      const pdfOutput = doc.output('arraybuffer');
-      console.log(`PDF generated successfully with jsPDF, size: ${pdfOutput.byteLength} bytes`);
-      
-      return Buffer.from(pdfOutput);
+
+      return Buffer.from(doc.output('arraybuffer'));
     } catch (error: any) {
       console.error('PDF generation error:', error);
       throw new Error(`PDF generation failed: ${error.message}`);
     }
   }
+
+  /** The pronunciation for the PDF: the phonetic guide when it is plain text, otherwise the syllables with the stressed one in capitals. */
+  private pronunciationForPDF(word: VocabularyWord): string {
+    const pronunciation: any = word.pronunciation;
+    if (!pronunciation) return '';
+    if (typeof pronunciation === 'string') return pdfText(pronunciation);
+    const guide = typeof pronunciation.phoneticGuide === 'string' ? pronunciation.phoneticGuide.trim() : '';
+    // IPA symbols can't be drawn with the PDF's built-in fonts, so those fall back to the syllables.
+    if (guide && pdfText(guide) === guide) return `/${guide}/`;
+    const syllables: unknown[] = Array.isArray(pronunciation.syllables) ? pronunciation.syllables : [];
+    const spoken = syllables
+      .map((syllable, index) => (index === pronunciation.stressIndex ? pdfText(syllable).toUpperCase() : pdfText(syllable)))
+      .filter(Boolean);
+    return spoken.join('-');
+  }
 }
 
-export const pdfGeneratorService = new PDFGeneratorService(); 
+export const pdfGeneratorService = new PDFGeneratorService();

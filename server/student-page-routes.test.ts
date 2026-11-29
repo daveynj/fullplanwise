@@ -8,6 +8,8 @@
 //  - a planned lesson shows only its reading and new words; a finished one
 //    comes whole, without anything written for the teacher;
 //  - lesson pictures load through the page code;
+//  - the word sheet (PDF or printable page) of each lesson comes through the
+//    page code, for the student's own lessons only, without teacher parts;
 //  - students suggest topics, and students of Unlimited teachers make lessons
 //    at their level, never with the teacher's notes, within the waiting limits.
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from "vitest";
@@ -506,5 +508,87 @@ describe("ideas and lessons the student makes", () => {
     currentUserId = OTHER_ID;
     expect((await send("PUT", "/api/students/5/page/lesson-making", { allowed: true })).status).toBe(404);
     expect(mockStorage.updateStudent).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the word sheet on the student's page", () => {
+  // Loaded here, not at the top, so the module mocks above are in place first.
+  beforeEach(async () => (await import("./student-page-routes")).resetWordSheetLimits());
+  const sheet = (lessonId: number | string, query = "", token = TOKEN) =>
+    send("GET", `/api/student-page/${token}/lessons/${lessonId}/word-sheet${query}`);
+
+  it("gives a finished lesson's word sheet as a PDF, kept private", async () => {
+    const res = await sheet(43);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("application/pdf");
+    expect(res.headers.get("cache-control")).toContain("no-store");
+    expect(res.headers.get("x-robots-tag")).toContain("noindex");
+    expect(res.headers.get("content-disposition")).toContain("word-sheet-working-from-home");
+    const bytes = Buffer.from(await res.arrayBuffer());
+    expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
+  });
+
+  it("also gives the coming-up lesson's words, and a printable page, never the teacher's parts", async () => {
+    const res = await sheet(42, "?format=html");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("text/html");
+    expect(res.headers.get("cache-control")).toContain("no-store");
+    const html = await res.text();
+    expect(html).toContain("strength");
+    expect(html).toContain("a good quality");
+    expect(html).toContain("Made with PlanWise ESL");
+    expect(html).toContain("https://planwiseesl.com/?utm_source=word_sheet");
+    expect(html).toContain("Ready-to-teach ESL lessons");
+    expect(html).toContain("window.print()");
+    expectNothingPrivate(html);
+    for (const hidden of ["Go slowly", "Read aloud", "Mime it", "What is a strength?", "Private teacher notes", "bank job"]) {
+      expect(html).not.toContain(hidden);
+    }
+  });
+
+  it("does not let lesson text add markup to the printable page", async () => {
+    mockStorage.getLesson.mockResolvedValueOnce({
+      ...ASSIGNMENTS[1].lesson,
+      grammarSpotlight: null,
+      content: { sections: [{ type: "vocabulary", words: [{ term: "<script>alert(1)</script>", definition: "a <b>trick</b>" }] }] },
+    } as any);
+    const html = await (await sheet(43, "?format=html")).text();
+    expect(html).not.toContain("<script>alert(1)</script>");
+    expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+  });
+
+  it("answers only to a live page code", async () => {
+    expect((await sheet(43, "", "short")).status).toBe(404);
+    mockStorage.getStudentByPageToken.mockResolvedValueOnce(undefined); // page switched off
+    const res = await sheet(43);
+    expect(res.status).toBe(404);
+    expect(res.headers.get("cache-control")).toContain("no-store");
+    expect(mockStorage.getLesson).not.toHaveBeenCalled();
+  });
+
+  it("is not available for another student's lesson, someone else's private lesson or a lesson that doesn't exist", async () => {
+    mockStorage.getStudentByPageToken.mockResolvedValueOnce({ ...STUDENT, id: 6 });
+    mockStorage.checkLessonAssignment.mockImplementationOnce(async (studentId: number, lessonId: number) =>
+      studentId === 5 ? ASSIGNMENTS.find((a) => a.lessonId === lessonId) : undefined);
+    expect((await sheet(43)).status).toBe(404);
+    expect((await sheet(99)).status).toBe(404);
+    expect((await sheet(1234)).status).toBe(404);
+    expect((await sheet("abc")).status).toBe(404);
+  });
+
+  it("says so when a lesson has no words", async () => {
+    mockStorage.getLesson.mockResolvedValueOnce({
+      ...ASSIGNMENTS[1].lesson,
+      grammarSpotlight: null,
+      content: { sections: [{ type: "reading", paragraphs: ["Hello."] }] },
+    } as any);
+    expect((await sheet(43)).status).toBe(404);
+  });
+
+  it("slows down a page code that asks for too many in a minute", async () => {
+    for (let i = 0; i < 20; i += 1) expect((await sheet(43, "?format=html")).status).toBe(200);
+    const res = await sheet(43, "?format=html");
+    expect(res.status).toBe(429);
+    expect(res.headers.get("retry-after")).toBe("60");
   });
 });
