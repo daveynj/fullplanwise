@@ -112,7 +112,11 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
   // "Who is this lesson for?" Teachers with students pick one; teachers
   // without any type a first name, which creates the student on the spot.
   // A lesson for a named student is what makes PlanWise remember their words.
-  const [studentMode, setStudentMode] = useState<StudentMode>(() => initialStudentMode(students.length, initialStudentId));
+  const [studentModeState, setStudentMode] = useState<StudentMode>(() => initialStudentMode(students.length, initialStudentId));
+  // A teacher with no students must name one: "just exploring" (even from a
+  // ?studentId=none link) is only available once they have at least one.
+  const noStudents = students.length === 0;
+  const studentMode: StudentMode = noStudents && studentModeState === "none" ? "new" : studentModeState;
   const [newStudentName, setNewStudentName] = useState("");
   const [newStudentAbout, setNewStudentAbout] = useState("");
   const [askedForName, setAskedForName] = useState(false);
@@ -146,8 +150,9 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
     setStudentError(null);
     if (studentMode === "new") {
       const name = newStudentName.trim();
-      if (!name && !askedForName) {
-        // Ask once; pressing the button again makes the lesson without a student.
+      if (!name && (noStudents || !askedForName)) {
+        // No students yet: the name is required, every time. Otherwise ask
+        // once; pressing the button again makes the lesson without a student.
         setAskedForName(true);
         return;
       }
@@ -170,7 +175,11 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
           setNewStudentName("");
           setNewStudentAbout("");
         } catch {
-          setStudentError("We couldn’t save the student. Try again, or choose “Just exploring”.");
+          setStudentError(
+            noStudents
+              ? "We couldn’t save the student. Please try again."
+              : "We couldn’t save the student. Try again, or make a lesson without a student.",
+          );
           setCreatingStudent(false);
           return;
         }
@@ -256,7 +265,6 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
                         </SelectItem>
                       ))}
                       <SelectItem value="__new">+ A new student</SelectItem>
-                      <SelectItem value="none">No specific student (just exploring)</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -293,7 +301,9 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
               </div>
               {askedForName && !newStudentName.trim() && (
                 <p className="text-sm text-amber-800" role="status">
-                  Add their first name so PlanWise can remember their words, or press the button again to make this lesson without a student.
+                  {noStudents
+                    ? "Type your student’s first name, so PlanWise can remember their words."
+                    : "Add their first name so PlanWise can remember their words, or press the button again to make this lesson without a student."}
                 </p>
               )}
             </div>
@@ -321,16 +331,16 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
                 {students.length > 0 ? "Add a new student" : "Add a student"}
               </button>
             )}
-            {studentMode !== "none" && (
+            {studentMode !== "none" && !noStudents && (
               <button
                 type="button"
-                className="text-gray-500 underline underline-offset-2"
+                className="text-xs text-gray-500 underline underline-offset-2"
                 onClick={() => {
                   setStudentMode("none");
                   form.setValue("studentId", "none");
                 }}
               >
-                Just exploring
+                Make a lesson without a student
               </button>
             )}
           </div>

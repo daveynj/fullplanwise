@@ -7,6 +7,11 @@ import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
 import { render, cleanup, screen, fireEvent, waitFor } from "@testing-library/react";
 import { createElement as h } from "react";
 
+vi.mock("@/lib/queryClient", () => ({
+  apiRequest: vi.fn(async () => ({ json: async () => ({ id: 42 }) })),
+  queryClient: { invalidateQueries: vi.fn(async () => {}) },
+}));
+
 // jsdom has no ResizeObserver, which the Radix switch uses to measure itself.
 beforeAll(() => {
   globalThis.ResizeObserver ??= class {
@@ -32,9 +37,9 @@ const openMoreOptions = () => fireEvent.click(screen.getByRole("button", { name:
 
 async function submit(onSubmit: ReturnType<typeof vi.fn>) {
   fireEvent.change(screen.getByLabelText("What will you talk about?"), { target: { value: "Working from home" } });
-  // No students: skip the "Who is this lesson for?" question.
-  fireEvent.click(screen.getByRole("button", { name: "Just exploring" }));
-  fireEvent.click(screen.getByRole("button", { name: "Make the lesson" }));
+  // No students yet: a first name is required (it creates the student).
+  fireEvent.change(screen.getByLabelText("Student’s first name"), { target: { value: "Maria" } });
+  fireEvent.click(screen.getByRole("button", { name: "Make Maria’s lesson" }));
   await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
   return onSubmit.mock.calls[0][0] as { cefrLevel: string; components: string[] };
 }

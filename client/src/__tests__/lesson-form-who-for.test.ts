@@ -1,7 +1,7 @@
 /**
  * "Who is this lesson for?" in the lesson maker: teachers without students
- * type a first name, which creates the student with the lesson; an empty name
- * is asked for once and then skipped; teachers with students pick one. A new
+ * type a first name, which creates the student with the lesson; a name is
+ * required until they have a student (then a quiet link allows no student); teachers with students pick one. A new
  * student starts with no level chosen; a chosen student's lesson starts at
  * their level.
  */
@@ -72,18 +72,41 @@ describe("who is this lesson for", () => {
     expect(onSubmit.mock.calls[0][0].studentId).toBe(42);
   });
 
-  it("asks once for a name, then makes the lesson without a student", async () => {
+  it("requires a name from a teacher with no students, however often the button is pressed", async () => {
     const onSubmit = vi.fn();
     renderForm({ students: [], onSubmit });
     typeTopic();
     pickLevel("A2");
+    expect(screen.queryByRole("button", { name: /without a student|Just exploring/ })).toBeNull();
     generate();
-    await screen.findByText(/Add their first name so PlanWise can remember their words/);
+    await screen.findByText("Type your student’s first name, so PlanWise can remember their words.");
+    generate();
+    generate();
+    await screen.findByText("Type your student’s first name, so PlanWise can remember their words.");
     expect(onSubmit).not.toHaveBeenCalled();
+    expect(api.apiRequest).not.toHaveBeenCalled();
+  });
+
+  it("does not let a no-student link skip the name for a teacher with no students", async () => {
+    const onSubmit = vi.fn();
+    renderForm({ students: [], onSubmit, initialStudentId: "none", initialTopic: "Travel", initialCefrLevel: "B1" });
+    expect(screen.getByLabelText("Student’s first name")).toBeTruthy();
+    expect((screen.getByLabelText("What will you talk about?") as HTMLInputElement).value).toBe("Travel");
+    expect(screen.getByRole("button", { name: "B1" }).getAttribute("aria-pressed")).toBe("true");
+    generate();
+    await screen.findByText(/Type your student’s first name/);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("offers a quiet link to make a lesson without a student once the teacher has one", async () => {
+    const onSubmit = vi.fn();
+    renderForm({ students: [{ id: 5, name: "Tom", cefrLevel: "A2" }], onSubmit });
+    typeTopic();
+    pickLevel("B1");
+    fireEvent.click(screen.getByRole("button", { name: "Make a lesson without a student" }));
     generate();
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
     expect(onSubmit.mock.calls[0][0].studentId).toBeUndefined();
-    expect(api.apiRequest).not.toHaveBeenCalled();
   });
 
   it("starts with no level chosen and asks for one before making the lesson", async () => {
@@ -105,7 +128,7 @@ describe("who is this lesson for", () => {
     expect(screen.getByRole("button", { name: "Make Tom’s lesson" })).toBeTruthy();
   });
 
-  it("offers the teacher's students, a new one, or just exploring", () => {
+  it("offers the teacher's students or a new one", () => {
     renderForm({ students: [{ id: 5, name: "Tom", cefrLevel: "A2" }], onSubmit: vi.fn() });
     expect(screen.getByTestId("who-is-this-for")).toBeTruthy();
     expect(screen.queryByLabelText("Student’s first name")).toBeNull();
