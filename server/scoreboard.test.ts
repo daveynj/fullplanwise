@@ -13,9 +13,15 @@ import {
 import { sanitizeSignupSource, SIGNUP_SOURCE_MAX } from "@shared/signup-source";
 
 function sqlText(call: unknown[]): string {
-  const query = call[0] as { queryChunks?: Array<{ value?: string[] } | string> };
+  const query = call[0] as { queryChunks?: Array<unknown> };
   return (query.queryChunks ?? [])
-    .map((chunk) => (typeof chunk === "string" ? chunk : (chunk.value ?? []).join("")))
+    // Parameter values (null, numbers, dates) are not SQL text; skip them.
+    .map((chunk) =>
+      typeof chunk === "string"
+        ? chunk
+        : chunk && typeof chunk === "object" && Array.isArray((chunk as { value?: unknown }).value)
+          ? ((chunk as { value: string[] }).value).join("")
+          : "")
     .join("");
 }
 
