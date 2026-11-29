@@ -10,6 +10,7 @@ import { earlierWordsInReading, targetWordsOf, type MarkedText } from "@shared/l
 import { topicIdeas } from "./topic-ideas";
 import { SendStudentPageButton } from "@/components/student/send-student-page-button";
 import { classLink as withClassRoute, stagesInLesson, suggestedRoute, CLASS_LENGTHS } from "@shared/teaching-guide";
+import { isLibraryCopy, SUBSCRIBE_PATH } from "@shared/library-teach";
 
 /**
  * The stages for the class link: the route the teacher last chose in the
@@ -38,6 +39,8 @@ export interface ReadyLesson {
   cefrLevel: string;
   studentId?: number | null;
   category?: string | null;
+  /** "From the free library" on a library lesson added to a student (shared/library-teach.ts). */
+  notes?: string | null;
   content: unknown;
 }
 
@@ -126,7 +129,10 @@ export function LessonReady({ lesson, onMakeNext, canMakeNext, freeLessonsLeft, 
   const newWords = targetWordsOf(lesson.content);
   const earlierList = note?.earlierWordList ?? [];
   const earlierCount = note?.earlierWords ?? 0;
-  const buildsOnEarlier = earlierCount > 0;
+  // A free library lesson wasn't made around the student's words, so it
+  // doesn't claim to build on them.
+  const fromLibrary = isLibraryCopy(lesson);
+  const buildsOnEarlier = earlierCount > 0 && !fromLibrary;
   // The named list stops at 40 words, so also look for the earlier words the
   // server already found in the reading.
   const backInReading = buildsOnEarlier
@@ -256,6 +262,19 @@ export function LessonReady({ lesson, onMakeNext, canMakeNext, freeLessonsLeft, 
               </Button>
             </form>
           </div>
+        )}
+
+        {fromLibrary && !canMakeNext && name && (
+          <p className="text-sm font-normal text-gray-600" data-testid="library-upgrade-line">
+            Want a lesson on {name}’s own topic?{" "}
+            <a
+              href={SUBSCRIBE_PATH}
+              onClick={() => trackEvent("free_lesson_upgrade_clicked", { location: "lesson_ready" })}
+              className="font-semibold text-brand-navy underline underline-offset-2"
+            >
+              Unlimited makes one in 1–2 minutes.
+            </a>
+          </p>
         )}
 
         <p className="text-sm font-normal">

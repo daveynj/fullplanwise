@@ -66,6 +66,7 @@ import Stripe from "stripe";
 
 import { db, pool } from "./db";
 import { registerNextClassEmailRoutes } from "./next-class-email";
+import { registerLibraryLessonTeachRoutes } from "./library-lesson-teach";
 import { studentMemoryNoteFor } from "./student-memory-note";
 import { studentContextFor } from "./student-context";
 import { sql } from "drizzle-orm";
@@ -785,6 +786,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   registerStudentPageRoutes(app);
+  // "Teach this to a student" on a free library lesson: a copy for the student,
+  // no AI, so it works for teachers whose free time has ended.
+  registerLibraryLessonTeachRoutes(app, {
+    db: pool,
+    getLesson: (id) => storage.getLesson(id),
+    getStudent: (id) => storage.getStudent(id),
+    getStudents: (teacherId) => storage.getStudents(teacherId),
+    createStudent: (data) => storage.createStudent(data),
+    createLesson: (data) => storage.createLesson(data),
+    assignLessonToStudent: (studentId, lessonId, teacherId) => storage.assignLessonToStudent(studentId, lessonId, teacherId),
+    checkLessonAssignment: (studentId, lessonId) => storage.checkLessonAssignment(studentId, lessonId),
+    deleteLesson: (id) => storage.deleteLesson(id),
+  });
   // "Next class" reminder email: click and stop links (token is the key) and an admin preview.
   registerNextClassEmailRoutes(app, { db: pool, getUser: (id) => storage.getUser(id) });
 

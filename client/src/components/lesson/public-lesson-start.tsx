@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { ArrowRight, MessageCircle, Play, Printer, Sparkles } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
 import { lessonStages, lessonDesign } from '@shared/lesson-pedagogy';
@@ -32,6 +33,8 @@ interface PublicLessonStartProps {
   onStart: () => void;
   /** The lesson's main theme on the "conversation questions" pages, e.g. /conversation-questions/travel. */
   topicQuestions?: TopicQuestionsLink | null;
+  /** "Teach this to a student" (components/lesson/teach-free-lesson.tsx), next to "Make it for my student". */
+  teach?: ReactNode;
 }
 
 export interface TopicQuestionsLink {
@@ -57,7 +60,7 @@ function TopicQuestionsAnchor({ link, params, location, light = false }: { link:
  * and the two next steps (make it for a student, print the questions).
  * Replaces three stacked banners, so the lesson itself starts higher up.
  */
-export function PublicLessonStart({ lessonId, level, content, remixHref, questionsHref, tutorLink, onStart, topicQuestions }: PublicLessonStartProps) {
+export function PublicLessonStart({ lessonId, level, content, remixHref, questionsHref, tutorLink, onStart, topicQuestions, teach }: PublicLessonStartProps) {
   const facts = publicLessonFacts(content);
   const stages = lessonStages(content);
   const params = { lesson_id: lessonId, cefr_level: level };
@@ -102,6 +105,7 @@ export function PublicLessonStart({ lessonId, level, content, remixHref, questio
         >
           <Sparkles className="h-4 w-4" aria-hidden="true" /> Make it for my student
         </a>
+        {teach}
         {questionsHref && (
           <a
             href={questionsHref}
