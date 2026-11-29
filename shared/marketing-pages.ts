@@ -15,6 +15,7 @@ import { cefrLevelsGuide, planConversationLessonGuide, topicsByLevelGuide, perso
 import { icpPages } from './icp-pages';
 import { comparisonPages } from './comparison-pages';
 import { studentExperiencePage } from './student-experience-page';
+import { legalPages } from './legal-pages';
 
 export interface MarketingTable {
   headers: string[];
@@ -479,7 +480,7 @@ export const guidePages: MarketingPage[] = [planConversationLessonGuide, topicsB
 
 export { icpPages, comparisonPages, studentExperiencePage };
 
-export const marketingPages: MarketingPage[] = [howItWorks, studentExperiencePage, about, pricing, ...icpPages, ...comparisonPages, compareChatGpt, guidesIndex(guidePages), ...guidePages];
+export const marketingPages: MarketingPage[] = [howItWorks, studentExperiencePage, about, pricing, ...icpPages, ...comparisonPages, compareChatGpt, guidesIndex(guidePages), ...guidePages, ...legalPages];
 
 export function marketingPageByPath(pathname: string): MarketingPage | undefined {
   const clean = pathname.replace(/\/+$/, '') || '/';
