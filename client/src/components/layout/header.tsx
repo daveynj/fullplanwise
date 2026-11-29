@@ -9,8 +9,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Link } from "wouter";
-import { Search, Bell, ChevronDown, LifeBuoy } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { ChevronDown, LifeBuoy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function Header() {
@@ -32,19 +31,8 @@ export function Header() {
   return (
     <header className="bg-brand-light shadow-sm z-10">
       <div className="flex items-center justify-between px-6 py-3">
-        <div className="flex items-center space-x-3">
-          <div className="relative">
-            <Input 
-              type="text" 
-              placeholder="Search..." 
-              className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-yellow focus:border-brand-yellow"
-            />
-            <Search className="absolute left-3 top-2.5 text-gray-400 h-5 w-5" />
-          </div>
-        </div>
-        
-        <div className="flex items-center space-x-4">
-          <a href="mailto:dave@planwiseesl.com?subject=PLAN WISE ESL Support/Feedback" className="flex">
+        <div className="flex items-center space-x-4 ml-auto">
+          <a href="mailto:dave@planwiseesl.com?subject=PlanWise ESL Support/Feedback" className="flex">
             <Button variant="outline" size="sm" className="flex items-center gap-1 text-sm border-brand-navy text-brand-navy">
               <LifeBuoy className="h-4 w-4" />
               <span className="hidden sm:inline">Support</span>
@@ -83,7 +71,7 @@ export function Header() {
                 </DropdownMenuItem>
               </Link>
               <DropdownMenuSeparator />
-              <a href="mailto:dave@planwiseesl.com?subject=PLAN WISE ESL Support/Feedback">
+              <a href="mailto:dave@planwiseesl.com?subject=PlanWise ESL Support/Feedback">
                 <DropdownMenuItem className="cursor-pointer">
                   <LifeBuoy className="h-4 w-4 mr-2" />
                   Support & Feedback

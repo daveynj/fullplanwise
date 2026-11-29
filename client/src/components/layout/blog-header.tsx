@@ -13,7 +13,7 @@ export function BlogHeader() {
         <Link href="/">
           <div className="flex shrink-0 items-center gap-2 cursor-pointer">
             <img src="/PlanWise_ESL_logo.png" alt="PlanWise ESL logo" className="h-16 sm:h-20 w-auto" /> 
-            <span className="text-lg sm:text-xl font-nunito font-bold text-brand-navy uppercase whitespace-nowrap lg:hidden 2xl:inline">PlanWise ESL</span>
+            <span className="text-lg sm:text-xl font-nunito font-bold text-brand-navy whitespace-nowrap lg:hidden 2xl:inline">PlanWise ESL</span>
           </div>
         </Link>
         

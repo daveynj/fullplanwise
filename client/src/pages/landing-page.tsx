@@ -229,7 +229,7 @@ export default function LandingPage() {
         <nav className="container mx-auto px-6 py-3 flex justify-between items-center">
           <Link href="/" className="flex shrink-0 items-center gap-2">
             <img src="/PlanWise_ESL_logo.png" alt="PlanWise ESL logo" className="h-14 sm:h-16 w-auto" />
-            <span className="text-lg sm:text-xl font-nunito font-bold text-brand-navy tracking-tight uppercase whitespace-nowrap lg:hidden 2xl:inline">PlanWise ESL</span>
+            <span className="text-lg sm:text-xl font-nunito font-bold text-brand-navy tracking-tight whitespace-nowrap lg:hidden 2xl:inline">PlanWise ESL</span>
           </Link>
 
           {/* Desktop Navigation */}
