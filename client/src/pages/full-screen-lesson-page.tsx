@@ -5,7 +5,6 @@ import { LessonContent } from "@/components/lesson/lesson-content";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, X, ExpandIcon, MinimizeIcon, Download, FileJson, Share2, Check } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Lesson } from "@shared/schema";
 import { queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
@@ -32,7 +31,6 @@ export default function FullScreenLessonPage() {
   const [location] = useLocation();
   const { toast } = useToast();
   const [isFullScreen, setIsFullScreen] = useState(false);
-  const [activeTab, setActiveTab] = useState("lesson");
   const [copiedShareLink, setCopiedShareLink] = useState(false);
   const { user } = useAuth();
   
@@ -73,97 +71,17 @@ export default function FullScreenLessonPage() {
   const [parsedContent, setParsedContent] = useState<any>(null);
   
   useEffect(() => {
-    if (lesson && lesson.content) {
-      try {
-        // Handle both string and object formats consistently
-        if (typeof lesson.content === 'string') {
-          try {
-            // Try to parse it as JSON
-            console.log("LESSON CONTENT (STRING):", String(lesson.content).substring(0, 500) + "...");
-            const parsed = JSON.parse(lesson.content);
-            console.log("PARSED LESSON CONTENT (FIRST 100 KEYS):", 
-              Object.keys(parsed).slice(0, 100));
-            
-            if (parsed.sections && Array.isArray(parsed.sections)) {
-              console.log("SECTIONS TYPES:", parsed.sections.map((s: any) => s.type));
-              // Log the comprehension and discussion sections
-              const comprehensionSection = parsed.sections.find((s: any) => s.type === 'comprehension');
-              const discussionSection = parsed.sections.find((s: any) => s.type === 'discussion');
-              
-              console.log("COMPREHENSION SECTION:", comprehensionSection ? 
-                 JSON.stringify(comprehensionSection).substring(0, 500) : "Not found");
-              console.log("DISCUSSION SECTION:", discussionSection ? 
-                 JSON.stringify(discussionSection).substring(0, 500) : "Not found");
-            }
-            
-            // Include grammarSpotlight data from the top-level lesson object
-            const enhancedParsedContent = {
-              ...parsed,
-              grammarSpotlight: lesson.grammarSpotlight
-            };
-            
-            console.log("Grammar spotlight data in lesson (JSON case):", lesson.grammarSpotlight ? "Found" : "Not found");
-            if (lesson.grammarSpotlight) {
-              console.log("Grammar spotlight data (JSON case):", lesson.grammarSpotlight);
-            }
-            
-            setParsedContent(enhancedParsedContent);
-          } catch (jsonError) {
-            console.error("Error parsing JSON string:", jsonError);
-            setParsedContent({ 
-              title: lesson.title,
-              sections: [{ 
-                type: 'error', 
-                content: 'Error parsing lesson content' 
-              }] 
-            });
-          }
-        } else {
-          // It's already an object (from direct API response)
-          console.log("LESSON CONTENT (OBJECT):", 
-            JSON.stringify(lesson.content).substring(0, 500) + "...");
-          console.log("CONTENT KEYS:", Object.keys(lesson.content).slice(0, 100));
-          
-          // Check for sections
-          const lessonContent = lesson.content as any;
-          if (lessonContent.sections && Array.isArray(lessonContent.sections)) {
-            console.log("SECTIONS TYPES:", lessonContent.sections.map((s: any) => s.type));
-            const comprehensionSection = lessonContent.sections.find((s: any) => s.type === 'comprehension');
-            const discussionSection = lessonContent.sections.find((s: any) => s.type === 'discussion');
-            
-            console.log("COMPREHENSION SECTION:", comprehensionSection ? 
-              JSON.stringify(comprehensionSection).substring(0, 500) : "Not found");
-            console.log("DISCUSSION SECTION:", discussionSection ? 
-              JSON.stringify(discussionSection).substring(0, 500) : "Not found");
-          }
-          
-          // Include grammarSpotlight data from the top-level lesson object
-          const enhancedLessonContent = {
-            ...lessonContent,
-            grammarSpotlight: lesson.grammarSpotlight
-          };
-          
-          console.log("Grammar spotlight data in lesson:", lesson.grammarSpotlight ? "Found" : "Not found");
-          if (lesson.grammarSpotlight) {
-            console.log("Grammar spotlight data:", lesson.grammarSpotlight);
-          }
-          
-          setParsedContent(enhancedLessonContent);
-        }
-        
-      } catch (e) {
-        console.error("Unexpected error handling content:", e);
-        setParsedContent({ 
-          title: lesson.title,
-          sections: [{ 
-            type: 'error', 
-            content: 'Error processing lesson content' 
-          }] 
-        });
-      }
+    if (!lesson || !lesson.content) return;
+    try {
+      const raw = typeof lesson.content === "string" ? JSON.parse(lesson.content) : (lesson.content as any);
+      // grammarSpotlight lives on the lesson row, not inside the content JSON.
+      setParsedContent({ ...raw, grammarSpotlight: lesson.grammarSpotlight });
+    } catch (e) {
+      console.error("Could not read lesson content:", e);
+      setParsedContent({ title: lesson.title, sections: [{ type: "error", content: "Error parsing lesson content" }] });
     }
   }, [lesson]);
-  
+
   // Toggle fullscreen
   const toggleFullScreen = () => {
     if (!document.fullscreenElement) {
@@ -276,6 +194,9 @@ export default function FullScreenLessonPage() {
   }
 
   const metadata = lessonPublicMetadata(lesson);
+  const isOwner = !!user && lesson.teacherId === user.id;
+  // A student opening a private lesson link has nowhere to "exit" to (it would lead to the login page).
+  const showExit = !!user || lesson.isPublic;
   const showPublicLessonPromos = lesson.isPublic && (!user || user.isAdmin);
   const remixHref = publicLessonRemixHref(lesson.title, lesson.cefrLevel, !!user);
   // Each public lesson links to the matching page on Dave's tutoring site (shared/tutor-link.ts).
@@ -319,6 +240,7 @@ export default function FullScreenLessonPage() {
       <header className="bg-white border-b border-gray-200 print:hidden">
         <div className="flex justify-between items-center px-5 py-3">
           <div className="flex items-center">
+            {showExit && (
             <Button
               variant="ghost"
               className="flex items-center text-gray-600 hover:text-primary mr-4 p-2"
@@ -340,6 +262,7 @@ export default function FullScreenLessonPage() {
               <ArrowLeft className="h-5 w-5 mr-2" />
               <span className="font-medium">Exit</span>
             </Button>
+            )}
             <h1 className="text-xl font-nunito font-bold text-gray-800 truncate max-w-md">
               {lesson.title}
             </h1>
@@ -347,7 +270,7 @@ export default function FullScreenLessonPage() {
           
           <div className="flex items-center gap-3">
             {/* Download JSON button - Admin only */}
-            {user?.isAdmin && (
+            {user?.isAdmin && !isFullScreen && (
               <Button
                 variant="outline"
                 size="sm"
@@ -405,24 +328,8 @@ export default function FullScreenLessonPage() {
       
       {/* Main content */}
       <main className="flex-1 overflow-y-auto bg-white">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col h-full">
-          <TabsList className="w-full justify-start px-4 py-1 bg-gray-50 border-b border-gray-200 rounded-none print:hidden">
-            <TabsTrigger
-              value="lesson"
-              className="px-4 py-2 data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none font-medium"
-            >
-              Lesson
-            </TabsTrigger>
-            <TabsTrigger
-              value="notes"
-              className="px-4 py-2 data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none font-medium"
-            >
-              Teacher Notes
-            </TabsTrigger>
-          </TabsList>
-          
-          <TabsContent value="lesson" className="flex-1 overflow-y-auto p-3 sm:p-6 m-0">
-            {user && lesson.teacherId === user.id && lesson.studentId && (
+        <div className="flex-1 overflow-y-auto p-3 sm:p-6">
+            {isOwner && lesson.studentId && !isFullScreen && (
               <StudentMemoryNoteBanner lessonId={lesson.id} studentId={lesson.studentId} />
             )}
             {parsedContent && (
@@ -443,7 +350,7 @@ export default function FullScreenLessonPage() {
                 ) : undefined}
                 endOfLesson={isLibraryVisit ? (
                   <PublicLessonFinish lessonId={lesson.id} level={lesson.cefrLevel} remixHref={remixHref} questionsHref={questionsHref} topicQuestions={topicQuestions} />
-                ) : user && lesson.teacherId === user.id && lesson.studentId ? (
+                ) : isOwner && lesson.studentId && !isFullScreen ? (
                   <StudentLessonFinish lessonId={lesson.id} studentId={lesson.studentId} />
                 ) : undefined}
                 onSectionChange={isLibraryVisit ? (section) => {
@@ -562,41 +469,7 @@ export default function FullScreenLessonPage() {
                 </div>
               </div>
             )}
-          </TabsContent>
-          
-          <TabsContent value="notes" className="flex-1 overflow-y-auto p-3 sm:p-6 m-0">
-            <div className="max-w-4xl mx-auto">
-              <h2 className="text-xl font-nunito font-semibold mb-4">Teacher Notes</h2>
-              
-              <div className="bg-gray-50 rounded-lg p-4 mb-4">
-                <h3 className="font-semibold mb-2">Lesson Objectives</h3>
-                <ul className="list-disc list-inside space-y-1">
-                  <li>Develop vocabulary related to {lesson.topic}</li>
-                  <li>Practice reading comprehension with {lesson.cefrLevel}-level text</li>
-                  <li>Encourage critical thinking about {lesson.topic}</li>
-                  <li>Practice expressing opinions using provided sentence frames</li>
-                </ul>
-              </div>
-              
-              <div className="bg-gray-50 rounded-lg p-4 mb-4">
-                <h3 className="font-semibold mb-2">Student Background</h3>
-                <p>
-                  {(parsedContent as any)?.teacherNotes || 
-                   `This lesson is designed for ${lesson.cefrLevel} level students. Focus on helping them use the new vocabulary actively in discussion.`}
-                </p>
-              </div>
-              
-              <div className="bg-gray-50 rounded-lg p-4">
-                <h3 className="font-semibold mb-2">Additional Resources</h3>
-                <ul className="list-disc list-inside space-y-1">
-                  <li>Short video clips (2-3 minutes) if time permits</li>
-                  <li>Infographic on {lesson.topic}</li>
-                  <li>Follow-up homework suggestion: Write a short paragraph about {lesson.topic}</li>
-                </ul>
-              </div>
-            </div>
-          </TabsContent>
-        </Tabs>
+        </div>
       </main>
     </div>
     </>
