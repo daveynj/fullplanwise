@@ -508,7 +508,7 @@ export const newEslTeachersPage: MarketingPage = {
   faq: [
     {
       question: 'Can a brand-new TEFL teacher use PlanWise ESL without paying first?',
-      answer: `Yes. Over 200 complete A1–C2 conversation lessons at /esl-lessons—plus full-screen teaching mode, the built-in 30/60-minute pacing guide, and printable Vocabulary Review PDFs—are 100% free with zero signup required. When you want custom lessons and student profiles, every new account gets a ${trialText} with no credit card.`,
+      answer: `Yes. Over 190 complete A1–C2 conversation lessons at /esl-lessons—plus full-screen teaching mode, the built-in 30/60-minute pacing guide, and printable Vocabulary Review PDFs—are 100% free with zero signup required. When you want custom lessons and student profiles, every new account gets a ${trialText} with no credit card.`,
     },
     {
       question: 'What stops a beginner lesson from being too difficult?',
