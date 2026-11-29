@@ -48,7 +48,7 @@ export const onlineTutorsPage: MarketingPage = {
         '**Warm-up & deep vocabulary grounding:** Open with warm-up questions that activate prior vocabulary, then pre-teach five target words with pronunciation guides, levelled definitions, example sentences, **word families, usage notes** and pictures.',
         '**Levelled reading, recall flashcards & semantic maps:** Read a CEFR-calibrated text (~96% familiar words) with comprehension checks, then flip in-lesson **flashcards** (student recalls the meaning and builds an original sentence) and explore **synonyms, antonyms and related concepts**.',
         '**Guided practice & deep discussion:** Lock in accuracy with a quiz, **tiered sentence frames** (especially helpful for beginners and nervous speakers), fill-in-the-blanks and sentence unscramble, finishing with deep discussion questions using the target vocabulary.',
-        '**One-click follow-up:** Mark the lesson "We did this" to save its words to the student’s record. Future lessons recycle those words into new readings and questions, while the student revises on their private **learner dashboard** or with the **downloadable study PDF**.',
+        '**One-click follow-up:** Mark the lesson "We did this" to save its words to the student’s record. Later lessons never re-teach those words and reuse earlier ones where they fit naturally, while the student revises on their private **learner dashboard** or with the **downloadable study PDF**.',
       ],
     },
     {
@@ -57,18 +57,18 @@ export const onlineTutorsPage: MarketingPage = {
         headers: ['What matters in 1-on-1 classes', 'Platform slides / static libraries', 'General chatbot (ChatGPT)', brand],
         rows: [
           ['Custom niche student topics', 'Limited to pre-made catalogue', 'Yes, with manual prompting', `Any topic in ${generationTime}—or student creates their own (Unlimited)`],
-          ['CEFR A1–C2 calibration', 'Varies by library', 'Frequently drifts above level', 'Fixed CEFR rules per level, checked section by section'],
+          ['CEFR A1–C2 calibration', 'Varies by library', 'Level depends on the prompt; no built-in level check', 'Fixed CEFR rules per level, checked section by section'],
           ['Pedagogical structure', 'Often worksheet- or article-only', 'Raw text to copy and format', 'Full 8-stage sequence: vocab depth, reading, flashcards, semantic maps, exercises & deep discussion'],
-          ['Per-student vocabulary memory', 'None', 'Resets every chat', 'Tracks learned words and recycles them into future readings & questions'],
+          ['Per-student vocabulary memory', 'No per-student word list', 'Starts fresh unless you paste context in', 'Tracks learned words, never re-teaches them, reuses them where they fit'],
           ['Between-class student review', 'Usually none or paid add-on', 'None', 'Private learner dashboard (lessons + flashcards) + downloadable study PDF'],
           ['Screen-sharing readiness', 'Mixed', 'Requires reformatting', 'Built-in full-screen teaching view'],
         ],
       },
     },
     {
-      heading: 'Honest tutor math: when does a subscription pay off?',
+      heading: 'What a subscription changes for your students and your prep time',
       paragraphs: [
-        `On Preply or italki, every unpaid hour you spend planning lowers your real hourly rate. ${brand} costs **${priceText}** for unlimited lessons (after a **${trialText}**, no credit card required). If you teach 20 lessons a month, that is about $1 per complete, personalised lesson—and if it saves you even 20 minutes of prep per class, you get nearly seven hours a month back while giving students a noticeably better experience that drives renewals and 5-star reviews.`,
+        `On Preply or italki, students stay when they can see progress: each lesson built on the words they already learned, a word list that grows, and their own page with flashcards. It also saves prep time, because every unpaid hour spent planning lowers your real hourly rate. ${brand} is **${priceText}** for unlimited lessons (after a **${trialText}**, no credit card required).`,
         'Want a practical routine for turning new students into long-term regulars? Read our guide on [how to personalise ESL lessons for one-to-one students](/guides/personalise-esl-lessons).',
       ],
     },
@@ -115,13 +115,13 @@ export const freelanceTeachersPage: MarketingPage = {
   path: '/for/freelance-esl-teachers',
   title: `Ready-to-Teach ESL Lessons for Freelance & Private Teachers | ${brand}`,
   description:
-    `Turn niche student goals into structured CEFR A1–C2 courses: scientific pedagogy, per-student vocab recycling, learner dashboards & study PDFs.`,
+    `Turn niche student goals into structured CEFR A1–C2 courses: scientific pedagogy, per-student vocab tracking, learner dashboards & study PDFs.`,
   navLabel: 'For Freelance Teachers',
   eyebrow: 'For freelance & independent ESL teachers',
   h1: 'Build personalised one-to-one ESL courses without spending your weekend planning',
   intro: [
-    'When private students pay directly for an independent English teacher—especially working professionals in finance, tech, healthcare, law or management—they expect lessons built around their real goals, not recycled generic worksheets or raw ChatGPT text pasted into a document.',
-    `${brand} gives solo freelance teachers the preparation power of a full curriculum team: a **scientific pedagogical sequence** on any topic in **${generationTime}**, automatic **longitudinal vocabulary tracking and recycling** across weeks, a private **learner dashboard** where students practise flashcards and even create custom lessons on any subject, and a complete **downloadable study PDF** after every class.`,
+    'When private students pay directly for an independent English teacher—especially working professionals in finance, tech, healthcare, law or management—they expect lessons built around their real goals, not generic worksheets or raw ChatGPT text pasted into a document.',
+    `${brand} gives solo freelance teachers the preparation power of a full curriculum team: a **scientific pedagogical sequence** on any topic in **${generationTime}**, automatic **longitudinal vocabulary tracking** across weeks (earlier words are reused where they fit naturally), a private **learner dashboard** where students practise flashcards and even create custom lessons on any subject, and a complete **downloadable study PDF** after every class.`,
   ],
   sections: [
     {
@@ -131,7 +131,7 @@ export const freelanceTeachersPage: MarketingPage = {
       ],
       bullets: [
         '**Lesson 1 — The Rise of Luxury Chinese Fashion Brands:** Introduces five level-appropriate target words with pronunciation, word families, usage notes, reading in context, recall flashcards, semantic maps (synonyms/antonyms), guided exercises and deep discussion. Teacher clicks "We did this" to log the words.',
-        '**Lesson 2 — Swipe, Stream, Sell: Live Commerce vs Traditional Retail:** Automatically avoids re-teaching Lesson 1’s words while weaving earlier vocabulary back into the new reading and questions for spaced recall.',
+        '**Lesson 2 — Swipe, Stream, Sell: Live Commerce vs Traditional Retail:** Never re-teaches Lesson 1’s words, and reuses earlier vocabulary in the new reading and questions where it fits naturally.',
         '**Lesson 3 — The "Guochao" Phenomenon Beyond Fashion:** Builds on the student’s growing lexicon; the student previews the reading and practises cumulative flashcards on their private learner dashboard beforehand.',
         '**Lesson 4 — Chinese Workplace Culture: "Quiet Quitting" vs Extreme Ambition:** The student requests or creates their own custom lesson from their dashboard (Unlimited), and receives a downloadable study PDF with all vocabulary, examples, synonyms/antonyms and usage notes.',
       ],
@@ -156,7 +156,7 @@ export const freelanceTeachersPage: MarketingPage = {
         headers: ['Client experience', 'DIY / ChatGPT docs', 'Pre-made PDF library', brand],
         rows: [
           ['Tailored to client’s job & niche', 'High effort (30–60 min/lesson)', 'Limited to library topics', `Any subject in ${generationTime}`],
-          ['Multi-week vocabulary continuity', 'Manual spreadsheets', 'None', 'Automatic tracking + spaced recycling into future readings & questions'],
+          ['Multi-week vocabulary continuity', 'Manual spreadsheets', 'No per-student word list', 'Tracks learned words, never re-teaches them, reuses them where they fit'],
           ['Between-class learner portal', 'None', 'Rare or static decks only', 'Private learner dashboard (no login): past lessons, word list, flashcards & topic ideas'],
           ['Student-created custom lessons', 'None', 'None', 'Included on Unlimited (teacher can toggle per student)'],
           ['Take-home study guide', 'Manual formatting', 'Static worksheet only', 'Downloadable study PDF with vocab, examples, word families, synonyms/antonyms & usage notes'],
@@ -176,7 +176,7 @@ export const freelanceTeachersPage: MarketingPage = {
       answer: `Instead of pasting raw chatbot output, ${brand} enforces strict CEFR A1–C2 rules, pre-teaches five illustrated words with word families and usage notes, keeps ~96% of the reading familiar, validates every exercise section by section before saving, and pairs live teaching with recall flashcards, semantic maps and deep discussion.`,
     },
     {
-      question: 'How does PlanWise ESL track and recycle each student’s vocabulary across weeks?',
+      question: 'How does PlanWise ESL track and reuse each student’s vocabulary across weeks?',
       answer: 'When you generate a lesson for a student, PlanWise excludes words they have already learned or have planned, and reuses previously taught words naturally in new readings and questions to aid long-term recall. Pressing "We did this" after class adds the new words to their record and flashcards.',
     },
     {
@@ -211,7 +211,7 @@ export const languageSchoolsPage: MarketingPage = {
   h1: 'Consistent, research-based ESL lessons for small to medium language schools',
   intro: [
     'Running a small or medium language school means balancing two hard goals: keeping lesson quality and CEFR alignment consistent across every teacher, while delivering tailored, engaging classes for general adult learners and corporate clients—without burying your budget in enterprise software contracts or spending hours writing bespoke materials in-house.',
-    `${brand} gives every teacher in your school the same **scientific pedagogical sequence** on any topic (CEFR A1–C2) in **${generationTime}**, complete with **printable study PDFs**, per-student **vocabulary tracking and recycling**, and private **learner dashboards** with flashcards and student-created custom lessons.`,
+    `${brand} gives every teacher in your school the same **scientific pedagogical sequence** on any topic (CEFR A1–C2) in **${generationTime}**, complete with **printable study PDFs**, per-student **vocabulary tracking**, and private **learner dashboards** with flashcards and student-created custom lessons.`,
   ],
   sections: [
     {
@@ -231,7 +231,7 @@ export const languageSchoolsPage: MarketingPage = {
     {
       heading: 'Tailored to corporate contracts, ESP cohorts and adult conversation classes',
       paragraphs: [
-        'Pre-made curriculum libraries lock schools into generic topics that rarely match a corporate client’s real industry. With PlanWise ESL, teachers can generate bespoke CEFR-levelled lessons across **12 subject areas** (including business, finance, healthcare, medical, legal, technology, academic and tourism English), add custom target vocabulary lists, and build multi-week progression where earlier vocabulary is automatically recycled into future readings and questions.',
+        'Pre-made curriculum libraries lock schools into generic topics that rarely match a corporate client’s real industry. With PlanWise ESL, teachers can generate bespoke CEFR-levelled lessons across **12 subject areas** (including business, finance, healthcare, medical, legal, technology, academic and tourism English), add custom target vocabulary lists, and build multi-week progression where earlier vocabulary is never re-taught and is reused only where it fits naturally.',
       ],
     },
     {
@@ -239,10 +239,10 @@ export const languageSchoolsPage: MarketingPage = {
       table: {
         headers: ['What schools need', 'Rigid curriculum platforms', 'Static worksheet libraries', brand],
         rows: [
-          ['Printable handouts & offline study', 'Often browser-only (no printing)', 'Static worksheets only', 'Full downloadable study PDF (vocab, examples, word families, synonyms/antonyms, usage notes & activities)'],
+          ['Printable handouts & offline study', 'Varies by platform', 'Static worksheets only', 'Full downloadable study PDF (vocab, examples, word families, synonyms/antonyms, usage notes & activities)'],
           ['Custom industry & corporate topics', 'Fixed curriculum only', 'Limited to catalogue', `Any topic or custom word list in ${generationTime}`],
           ['Consistent CEFR A1–C2 pedagogy', 'High, but inflexible', 'Varies by worksheet', 'Fixed CEFR rules + same 8-stage research sequence every time'],
-          ['Student self-study portal', 'Often expensive add-on or per-seat cap', 'Rare or static decks', 'Private learner dashboard per student (lessons, flashcards, topic ideas & custom lessons)'],
+          ['Student self-study portal', 'Varies by platform', 'Rare or static decks', 'Private learner dashboard per student (lessons, flashcards, topic ideas & custom lessons)'],
           ['Small-school affordability', 'Per-student tiers or enterprise add-ons', 'Per-teacher seats without tracking', `Starts at ${priceText}/teacher on Unlimited; simple team plans via dave@planwiseesl.com`],
         ],
       },
@@ -298,7 +298,7 @@ export const preplyTutorsPage: MarketingPage = {
       heading: 'Why Preply tutors outgrow platform slides and static PDF libraries',
       bullets: [
         '**Unpaid trial prep hurts your real hourly rate:** Spending 30–45 minutes preparing a bespoke trial lesson for a new Preply student before they subscribe cuts deeply into your income.',
-        '**Students recognise recycled library PDFs:** Regular adult learners on Preply have often seen the same generic static worksheets from previous tutors—and static catalogues rarely cover a student’s specific job interview, industry, or hobby.',
+        '**A fixed catalogue rarely fits one student:** Static libraries rarely cover a student’s specific job interview, industry, or hobby.',
         '**Weekly subscriptions need real continuity:** When a student books 2–3 lessons a week with you, they notice immediately whether you remember what they learned last Tuesday or treat every class like day one.',
         '**Homework friction kills review:** Sending extra logins or messy raw documents means busy adult students never revise between classes.',
       ],
@@ -321,8 +321,8 @@ export const preplyTutorsPage: MarketingPage = {
         headers: ['What matters on Preply', 'Preply library / static PDFs', 'General chatbot (ChatGPT)', brand],
         rows: [
           ['Custom trial lesson on student’s niche topic', 'Limited to fixed catalogue', '20–45 min prompting & fixing', `Ready in ${generationTime}`],
-          ['CEFR A1–C2 calibration', 'Varies by worksheet', 'Often drifts above target level', 'Fixed CEFR rules per level, checked automatically'],
-          ['Per-student vocabulary tracking across weeks', 'None', 'Resets every chat', 'Keeps each student’s word list, avoids words they already know and reuses familiar ones where they fit'],
+          ['CEFR A1–C2 calibration', 'Varies by worksheet', 'Level depends on the prompt; no built-in level check', 'Fixed CEFR rules per level, checked automatically'],
+          ['Per-student vocabulary tracking across weeks', 'No per-student word list', 'Starts fresh unless you paste context in', 'Keeps each student’s word list, avoids words they already know and reuses familiar ones where they fit'],
           ['Student review between weekly classes', 'Static PDF or none', 'None unless formatted manually', 'Zero-login private learner dashboard + color-coded printable Vocabulary Review PDF'],
           ['Student-requested custom lessons', 'None', 'None', 'Students suggest topics or create custom lessons on Unlimited'],
           ['Cost for full-time tutors', 'Per-library subscriptions', 'Time spent editing raw text', `Flat ${priceText} Unlimited lessons & students (${trialText}, no card)`],
@@ -410,7 +410,7 @@ export const italkiTutorsPage: MarketingPage = {
         headers: ['What keeps italki students rebooking', 'Static ESL PDF libraries', 'DIY / ChatGPT prep', brand],
         rows: [
           ['Tailored to any niche student interest', 'Catalogue topics only', '20–60 min prompting & editing', `Any topic in ${generationTime}`],
-          ['Vocabulary memory across a 10-lesson package', 'None', 'Manual notes / spreadsheets', 'Keeps the student’s word list automatically, avoids words they already know and reuses familiar ones where they fit'],
+          ['Vocabulary memory across a 10-lesson package', 'No per-student word list', 'Manual notes / spreadsheets', 'Keeps the student’s word list automatically, avoids words they already know and reuses familiar ones where they fit'],
           ['Between-class student self-study', 'None or paid add-on', 'None', 'Zero-login student dashboard (past lessons, flashcards, topic ideas & custom lessons on Unlimited)'],
           ['Take-home review sheet', 'Static worksheet PDF', 'Manual formatting', 'Color-coded printable Vocabulary Review PDF ready in one click'],
           ['Pricing for active tutors', 'Per-library subscription', 'Unpaid evening prep hours', `Flat ${priceText} Unlimited lessons & students (${trialText}, no card)`],
@@ -489,7 +489,7 @@ export const newEslTeachersPage: MarketingPage = {
         headers: ['First-year challenge', 'Prompting ChatGPT or generic sites', `${brand}`],
         rows: [
           ['Lesson structure & timing', 'Must prompt every stage yourself and invent transitions', 'Complete 8-stage SLA lesson sequence + [30/60-min pacing guide](/esl-lessons#how-to-teach-free-lessons) every time'],
-          ['CEFR accuracy for beginners', 'Often writes definitions harder than the target word', 'A1 definitions capped to the 500 most common words (<8 words), checked automatically'],
+          ['CEFR accuracy for beginners', 'Definitions can be harder than the target word unless you ask', 'A1 definitions capped to the 500 most common words (<8 words), checked automatically'],
           ['Student freezing in conversation', 'Open questions alone can stall shy learners', '3-tier sentence frames with model answers support speaking step by step'],
           ['Free material to practise right now', 'Must write prompts before seeing any lesson', '[200+ complete A1–C2 lessons free with zero login](/esl-lessons) + printable PDFs'],
           ['Tracking regular students', 'No student profiles or word history', 'Free student profiles remember taught words & sync with a zero-login student flashcard dashboard'],
@@ -549,7 +549,7 @@ export const experiencedEslTeachersPage: MarketingPage = {
       heading: 'Why veteran tutors outgrow static libraries and manual prompting',
       bullets: [
         '**Stop hunting through 500 unsorted Drive PDFs:** Generate the exact lesson your C1 product manager or B2 hospitality director needs today in 1–2 minutes—or bring in your own 5 target words for the class.',
-        '**True cross-lesson memory (not one-off worksheets):** When you click *"We did this"*, PlanWise records taught vocabulary on that student’s profile, strictly excludes learned words from being re-taught as new, and passes earlier words back so they resurface naturally in future readings and quizzes.',
+        '**True cross-lesson memory (not one-off worksheets):** When you click *"We did this"*, PlanWise records taught vocabulary on that student’s profile, strictly excludes learned words from being re-taught as new, and passes earlier words back so they can resurface in future readings and quizzes where they fit naturally.',
         '**Depth worthy of advanced learners (B2, C1, C2):** Words include phonetic pronunciation, 4 nuanced examples, word families, collocations, register/usage notes, 5-part semantic maps, and reading-sourced idioms with right-vs.-wrong comparisons.',
         '**Automated quality gate before you open the tab:** Every lesson checks that the cloze, comprehension, quiz, flashcards, semantic maps and 3-tier speaking frames are valid before saving—no mid-class broken gap-fills.',
         '**Stronger student retention & perceived value:** Giving every regular student their own zero-login dashboard (past lessons, next-lesson preview, spaced flashcards, topic ideas & custom lesson creation on Unlimited) plus colour-coded Vocabulary Review PDFs makes private packages feel like a tailored executive course.',
@@ -560,7 +560,7 @@ export const experiencedEslTeachersPage: MarketingPage = {
       bullets: [
         '**Tailored C1 Business & Industry track:** *The Rise of Luxury Chinese Fashion Brands*; *Swipe, Stream, Sell: Live Commerce vs Traditional Retail*; *The Evolution of Chinese Workplace Culture: "Quiet Quitting" vs. Extreme Ambition*.',
         '**Inspect live public C1–C2 examples right now (zero login):** [Delivering the Numbers: Talking About Risk and Uncertainty (C1)](/esl-lessons/c1/delivering-the-numbers-talking-about-risk-and-uncertainty), [The Price of Doing Right: Ethics in the Boardroom (C1)](/esl-lessons/c1/the-price-of-doing-right-ethics-in-the-modern-boardroom), [Founders, Failures and Pivots (C1)](/esl-lessons/c1/founders-failures-and-pivots-the-new-face-of-entrepreneurship), and [Subtle Irony, Idiom and Nuance in Modern Media (C2)](/esl-lessons/c2/subtle-irony-idiom-and-nuance-in-modern-media).',
-        '**Verify the pedagogy & recycling data yourself:** [One Student, Four Lessons: 36 taught items, 0 duplicates](/compare/student-memory-proof), [CEFR Benchmark: PlanWise vs. raw AI](/compare/cefr-benchmark), and [Student Experience & Vocabulary Review PDF excerpt](/student-experience).',
+        '**Verify the pedagogy & vocabulary-memory data yourself:** [One Student, Four Lessons: 36 taught items, 0 duplicates](/compare/student-memory-proof), [CEFR Benchmark: PlanWise vs. raw AI](/compare/cefr-benchmark), and [Student Experience & Vocabulary Review PDF excerpt](/student-experience).',
       ],
     },
   ],
@@ -574,7 +574,7 @@ export const experiencedEslTeachersPage: MarketingPage = {
       answer: 'Yes. At C1–C2, readings run 180–250 words of natural magazine-grade prose with implied meaning and nuance, usage notes distinguish close synonyms (for example assimilate vs. integrate), and idioms are extracted straight from the reading with explicit right-vs.-wrong comparisons. Judge our live C1 and C2 lessons at /esl-lessons with zero login.',
     },
     {
-      question: 'How does per-student vocabulary recycling work over months of 1-on-1 classes?',
+      question: 'How does per-student vocabulary reuse work over months of 1-on-1 classes?',
       answer: 'Marking a lesson "We did this" stores its words on that student’s profile. Future lessons strictly skip already-taught target words so you never repeat words accidentally, while passing earlier vocabulary to lesson generation so past words reappear in readings and questions only when they fit naturally.',
     },
   ],

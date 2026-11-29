@@ -84,13 +84,13 @@ const howItWorks: MarketingPage = {
   path: '/how-it-works',
   title: `How ${brand} Works: The Research Behind Every Lesson`,
   description:
-    `Every ${brand} lesson follows a scientific sequence: warm-up recall, rich vocab, reading, flashcards, semantic maps, practice, discussion & recycling.`,
+    `Every ${brand} lesson follows a scientific sequence: warm-up recall, rich vocab, reading, flashcards, semantic maps, practice & discussion.`,
   navLabel: 'How It Works',
   eyebrow: 'The pedagogy',
   h1: 'The research behind every PlanWise ESL lesson',
   intro: [
     `A ${brand} lesson is not generic worksheet material or a random mix of activities. Every lesson follows the same scientific pedagogical formula, and each stage is there because second-language research shows it helps students actually retain and use new language. This page explains every stage in a lesson, the CEFR rules ${brand} enforces, and the research behind them.`,
-    `In short: **warm-up vocabulary recall, five deeply pre-taught words (pronunciation, levelled definition, examples, word families, usage notes and pictures), a levelled reading in context, recall flashcards and synonyms/antonyms, targeted practice (quiz, beginner-friendly tiered sentence frames, fill-in-the-blanks and sentence unscramble), deep target-vocabulary discussion, spaced recycling across future lessons, a private learner dashboard and a complete downloadable study PDF.**`,
+    `In short: **warm-up vocabulary recall, five deeply pre-taught words (pronunciation, levelled definition, examples, word families, usage notes and pictures), a levelled reading in context, recall flashcards and synonyms/antonyms, targeted practice (quiz, beginner-friendly tiered sentence frames, fill-in-the-blanks and sentence unscramble), deep target-vocabulary discussion, earlier words reused in later lessons where they fit naturally, a private learner dashboard and a complete downloadable study PDF.**`,
   ],
   sections: [
     {
@@ -159,12 +159,12 @@ const howItWorks: MarketingPage = {
       ],
     },
     {
-      heading: '8. Across lessons: spaced recycling, learner dashboard, custom student lessons & study PDF',
+      heading: '8. Across lessons: word tracking, learner dashboard, custom student lessons & study PDF',
       paragraphs: [
         'Research shows learners usually need around ten meaningful encounters with a word across time before it sticks (Webb, 2007; Nation, 2013). One isolated worksheet cannot do that, so PlanWise ESL extends the method beyond a single class:',
       ],
       bullets: [
-        '**Natural spaced vocabulary recycling:** new lessons strictly exclude words the student has already learned or planned, and pass their previous vocabulary to lesson generation so earlier words reappear in future readings and questions **only when they fit the new topic naturally and relevantly** (never forced awkwardly). Pressing "We did this" adds the lesson’s words to their record.',
+        '**Natural vocabulary reuse:** new lessons strictly exclude words the student has already learned or planned, and pass their previous vocabulary to lesson generation so earlier words reappear in future readings and questions **only when they fit the new topic naturally and relevantly** (never forced awkwardly). Pressing "We did this" adds the lesson’s words to their record.',
         '**Private learner dashboard:** every student gets a zero-login personal page containing all their finished lessons, a preview of the next lesson, their cumulative word list, and spaced flashcards where harder words return sooner (Cepeda et al., 2006).',
         '**Students can create custom lessons on any subject:** from their dashboard, students suggest topics for the next class—and on Unlimited they can generate custom lessons themselves on any topic they care about at their own CEFR level, saved straight into their teacher’s library.',
         '**Printable Vocabulary Review study PDF:** every lesson (including free public lessons with no login) downloads as clean, print-ready HTML to save as a PDF with phonetic pronunciation, 4 examples per word, word families, common collocations, usage notes and 5-part semantic maps. See a real breakdown on our [Student Experience page](/student-experience).',
@@ -173,7 +173,7 @@ const howItWorks: MarketingPage = {
     {
       heading: 'A balanced lesson: the four strands',
       paragraphs: [
-        'Paul Nation argues that a well-balanced language course gives roughly equal weight to four strands: meaning-focused input, meaning-focused output, language-focused learning and fluency development (Nation, 2007). Every PlanWise ESL lesson covers the first three directly—the reading (input), sentence frames and deep discussion (output), and vocabulary cards, semantic maps, gap-fill, sentence unscramble and idioms (language-focused learning)—while cross-lesson vocabulary recycling, the learner dashboard flashcards and the study PDF drive fluency and retention.',
+        'Paul Nation argues that a well-balanced language course gives roughly equal weight to four strands: meaning-focused input, meaning-focused output, language-focused learning and fluency development (Nation, 2007). Every PlanWise ESL lesson covers the first three directly—the reading (input), sentence frames and deep discussion (output), and vocabulary cards, semantic maps, gap-fill, sentence unscramble and idioms (language-focused learning)—while cross-lesson word tracking, the learner dashboard flashcards and the study PDF drive fluency and retention.',
       ],
     },
     {
@@ -192,15 +192,15 @@ const howItWorks: MarketingPage = {
   faq: [
     {
       question: `Is ${brand} based on scientific pedagogy?`,
-      answer: `Yes. Every ${brand} lesson follows an explicit, research-backed sequence: warm-up vocabulary recall, deep pre-teaching (pronunciation, levelled definition, examples, word families, usage notes and pictures) so 95–98% of the reading is familiar, comprehensible input in context, active recall flashcards and semantic maps (synonyms/antonyms), guided practice (quiz, tiered sentence frames, fill-in-the-blanks, sentence unscramble), deep target-vocabulary discussion, and spaced vocabulary recycling across future lessons.`,
+      answer: `Yes. Every ${brand} lesson follows an explicit, research-backed sequence: warm-up vocabulary recall, deep pre-teaching (pronunciation, levelled definition, examples, word families, usage notes and pictures) so 95–98% of the reading is familiar, comprehensible input in context, active recall flashcards and semantic maps (synonyms/antonyms), guided practice (quiz, tiered sentence frames, fill-in-the-blanks, sentence unscramble), deep target-vocabulary discussion, and later lessons that never re-teach those words and reuse earlier ones where they fit naturally.`,
     },
     {
       question: `How is ${brand} different from generic pre-made ESL lesson libraries?`,
-      answer: `Pre-made ESL libraries offer fixed catalogues of generic lessons that do not adapt to your student’s exact topic or track what they have already learned. ${brand} builds a custom, CEFR-levelled lesson on any subject in ${generationTime} using the full pedagogical sequence above, recycles each student’s previous vocabulary into future readings and questions, lets students create custom lessons on any subject, and includes a learner dashboard and complete vocabulary study PDF.`,
+      answer: `Pre-made ESL libraries offer fixed catalogues of generic lessons that do not adapt to your student’s exact topic or track what they have already learned. ${brand} builds a custom, CEFR-levelled lesson on any subject in ${generationTime} using the full pedagogical sequence above, never re-teaches a word the student already knows, reuses earlier words where they fit naturally, lets students create custom lessons on any subject, and includes a learner dashboard and complete vocabulary study PDF.`,
     },
     {
       question: `How many new words does a ${brand} lesson teach?`,
-      answer: 'Five target words per lesson. Each appears in the warm-up, pre-teaching cards (with word families and usage notes), two or three times in the reading, recall flashcards, semantic maps (synonyms and antonyms), comprehension, gap-fill, sentence unscramble, quiz and deep discussion—then gets recycled into future lessons for that student.',
+      answer: 'Five target words per lesson. Each appears in the warm-up, pre-teaching cards (with word families and usage notes), two or three times in the reading, recall flashcards, semantic maps (synonyms and antonyms), comprehension, gap-fill, sentence unscramble, quiz and deep discussion; it then joins that student’s word list, so later lessons never teach it again as a new word.',
     },
     {
       question: `Are ${brand} lessons CEFR-aligned?`,
@@ -254,7 +254,7 @@ const about: MarketingPage = {
       heading: 'Why I built it',
       paragraphs: [
         'I love teaching. What I never loved was the hours before teaching: finding a text at the right level, writing comprehension and discussion questions, building vocabulary cards with word families, synonyms, antonyms and usage notes, preparing study PDFs, and then doing it all again for the next student—because every student is different.',
-        'Personalising lessons properly is what makes teaching work, and it is also what eats your evenings and weekends. High-budget generic lesson libraries are quicker, but they give every student the same fixed catalogue and never remember what your student learned last week. Students can tell, and they stop booking.',
+        'Personalising lessons properly is what makes teaching work, and it is also what eats your evenings and weekends. Generic lesson libraries are quicker, but they give every student the same fixed catalogue, not a lesson built on what that student learned last week. Students can tell, and they stop booking.',
         'So I built PlanWise ESL to follow the scientific pedagogical sequence I use in my own classes: at the student’s CEFR level, on any topic they care about, building on the words they already know, with flashcards, semantic maps, guided exercises, a learner dashboard and a complete study PDF ready to teach.',
       ],
     },
@@ -277,7 +277,7 @@ const about: MarketingPage = {
         '**Deep vocabulary grounding before reading.** Pronunciation, levelled definitions, examples, word families and usage notes make the reading enjoyable instead of a dictionary exercise.',
         '**Active recall and lexical connections.** Flashcards where students recall meanings and make sentences, plus synonyms and antonyms, turn passive recognition into active vocabulary.',
         '**Right-sized scaffolding and deep speaking.** Tiered sentence frames help beginners find their voice, while closing discussion questions push every student to talk deeply using the target vocabulary.',
-        '**Memory across lessons.** Students need repeated encounters over time, so future lessons recycle earlier vocabulary, backed by a learner dashboard and a downloadable study PDF.',
+        '**Memory across lessons.** Students need repeated encounters over time, so later lessons never re-teach a known word and reuse earlier ones where they fit naturally, backed by a learner dashboard and a downloadable study PDF.',
       ],
       paragraphs: [
         'Each of these is backed by second-language research. You can read [how a PlanWise lesson is built and the research behind it](/how-it-works).',
@@ -326,7 +326,7 @@ const pricing: MarketingPage = {
           ['Lesson generation on any topic (CEFR A1–C2)', `Unlimited during the ${trialText}`, 'Unlimited'],
           ['Full pedagogical sequence (vocab, word families, flashcards, semantic maps, exercises, discussion, idioms)', 'During the trial', 'Yes'],
           ['Downloadable study PDF (vocab, examples, synonyms/antonyms, usage notes)', 'Yes', 'Yes'],
-          ['Per-student vocabulary tracking & spaced recycling', 'During the trial', 'Yes'],
+          ['Per-student vocabulary tracking', 'During the trial', 'Yes'],
           ['Private learner dashboards with past lessons & flashcards', 'Yes', 'Yes'],
           ['Students suggest topics for the next class', 'Yes', 'Yes'],
           ['Students can create custom lessons on any subject', 'No', 'Yes'],
@@ -337,9 +337,9 @@ const pricing: MarketingPage = {
       },
     },
     {
-      heading: 'What one lesson costs you',
+      heading: 'What each student gets',
       paragraphs: [
-        `If you teach 20 one-to-one lessons a month on Preply, italki or privately, Unlimited works out at about $1 per lesson for a complete, personalised lesson made in ${generationTime}. If a lesson took you even 30 minutes to prepare by hand, that is ten hours a month back.`,
+        `Each lesson is made for one student and builds on their earlier lessons, so their word list grows and their own page and flashcards stay up to date. Prep time comes second: a complete lesson is ready in ${generationTime}, instead of an evening of preparing it by hand.`,
       ],
     },
   ],
@@ -387,7 +387,7 @@ const compareChatGpt: MarketingPage = {
   ],
   verdict: {
     heading: 'PlanWise ESL vs. ChatGPT: When is a dedicated ESL planner worth it?',
-    text: `**Choose ${brand}** (${priceText} Unlimited after a ${trialText}, no card) if you teach ongoing 1-on-1 or small-group students and want a complete, verified 8-stage **CEFR A1–C2 lesson** ready in ${generationTime}—plus automatic **cross-lesson vocabulary recycling** ([live 4-lesson proof](/compare/student-memory-proof)), a zero-login **student flashcard dashboard**, and a one-click **Vocabulary Review PDF**. **Choose ChatGPT** if you only need quick ad-hoc tasks (translating a phrase, drafting an email, or explaining a grammar rule) and do not mind 20–60 minutes of prompting and level-checking.`,
+    text: `**Choose ${brand}** (${priceText} Unlimited after a ${trialText}, no card) if you teach ongoing 1-on-1 or small-group students and want a complete, verified 8-stage **CEFR A1–C2 lesson** ready in ${generationTime}—plus automatic **cross-lesson vocabulary tracking** with earlier words reused where they fit ([live 4-lesson proof](/compare/student-memory-proof)), a zero-login **student flashcard dashboard**, and a one-click **Vocabulary Review PDF**. **Choose ChatGPT** if you only need quick ad-hoc tasks (translating a phrase, drafting an email, or explaining a grammar rule) and do not mind 20–60 minutes of prompting and level-checking.`,
   },
   sections: [
     {
@@ -398,7 +398,7 @@ const compareChatGpt: MarketingPage = {
           ['What you get', 'Whatever your prompt asks for, usually a block of text to copy and format', 'A complete, formatted lesson with the same pedagogical structure every time, ready to screen-share or export as a study PDF'],
           ['Lesson sequence', 'Depends on your prompt every time', 'Warm-up recall, 5 pre-taught words (pronunciation, word families, usage notes), levelled reading, comprehension, recall flashcards, semantic maps (synonyms/antonyms), quiz, tiered sentence frames, fill-in-the-blanks, sentence unscramble, and deep discussion'],
           ['CEFR level', 'You describe the level; text often drifts above it', 'Fixed rules per level for reading length, sentence style and definitions, checked section by section before saving'],
-          ['Your students', 'Starts fresh each time unless you paste context in again', 'Remembers each student’s vocabulary: avoids repeats and recycles previous words into future readings and questions'],
+          ['Your students', 'Starts fresh each time unless you paste context in again', 'Remembers each student’s vocabulary: tracks words, never re-teaches them, reuses them where they fit'],
           ['Student practice & autonomy', 'None built in', 'Private learner dashboard with past lessons and flashcards, downloadable study PDF, and students can create custom lessons on any subject (Unlimited)'],
           ['Pictures', 'Possible if you ask, one at a time', 'Added to each vocabulary word and discussion question automatically'],
           ['Time per lesson', 'Prompting, checking, fixing and formatting, often 20–60 minutes', `${generationTime}; pictures follow about a minute later, while you teach the warm-up`],
@@ -458,7 +458,7 @@ const compareChatGpt: MarketingPage = {
     },
     {
       question: `Is ${brand} built on ChatGPT?`,
-      answer: `${brand} uses large language models behind the scenes, plus its own scientific lesson sequence, CEFR-level rules, per-student vocabulary tracking and recycling, semantic maps, picture generation, study PDF export and section-by-section quality checks. The model writes; ${brand} enforces the pedagogy and checks it was delivered.`,
+      answer: `${brand} uses large language models behind the scenes, plus its own scientific lesson sequence, CEFR-level rules, per-student vocabulary tracking, semantic maps, picture generation, study PDF export and section-by-section quality checks. The model writes; ${brand} enforces the pedagogy and checks it was delivered.`,
     },
     {
       question: `Is ${brand} worth it if I already pay for ChatGPT?`,
