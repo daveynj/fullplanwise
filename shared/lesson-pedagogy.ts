@@ -243,7 +243,7 @@ export const soloLearnerAiGuide = {
   modelTip:
     'Model tip: This works best with a strong modern model (such as the latest ChatGPT, Claude, or Gemini Pro—ideally in voice mode for speaking practice). Smaller or older free models sometimes talk too much or drift above your CEFR level; if that happens, simply reply: "Shorter answers please, one question at a time, and keep the English at my CEFR level."',
   liveTeacherPrefix:
-    'AI is great for solo practice between classes—and if you’d ever like to work through these lessons live 1-on-1 with a British teacher (real-time pronunciation coaching, natural conversation, and a tailored plan around your goals), you can book a lesson with me at ',
+    'AI is great for solo practice between classes—and if you’d ever like to work through these lessons live 1-on-1 with a British teacher (natural conversation, corrections and feedback, and a tailored plan around your goals), you can book a lesson with me at ',
   liveTeacherLinkLabel: 'SpeakWithDave.com',
   liveTeacherHref: 'https://speakwithdave.com',
 };
