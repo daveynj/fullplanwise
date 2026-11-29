@@ -409,7 +409,7 @@ export default function FullScreenLessonPage() {
                       {tutorLink.belowTaughtLevels ? "Learning English with a teacher?" : "Want to take this lesson 1-on-1 with Dave?"}
                     </h2>
                     <p className="text-sm text-white/80 mt-1 mb-4">
-                      Created by Dave Jackson (British ESL teacher, 11 years &amp; 2,000+ students). These lessons are designed to be taught live with a teacher.
+                      Created by Dave Jackson (British ESL teacher, teaching English since 2015, 2,000+ students). These lessons are designed to be taught live with a teacher.
                     </p>
                     <a
                       href={tutorLink.href}
@@ -428,13 +428,13 @@ export default function FullScreenLessonPage() {
                       Create lessons like this on any topic
                     </h2>
                     <p className="text-sm text-white/80 mt-1 mb-4">
-                      Generate a complete CEFR A1–C2 lesson in 1–2 minutes with learner dashboard, flashcards, and printable Vocabulary Review PDF.
+                      Make a lesson like this for your own student: type their first name, pick their level and a topic. PlanWise ESL remembers the words they learn.
                     </p>
                     <a
-                      href="/auth?register=true"
+                      href="/auth?register=true&source=library-lesson"
                       className="inline-flex items-center justify-center rounded-full bg-brand-yellow text-brand-navy font-bold px-5 py-2.5 text-sm hover:bg-amber-300 transition-colors shadow-lg"
                     >
-                      Make Your First Lesson Free →
+                      Make my first student’s lesson free →
                     </a>
                   </div>
                 </div>

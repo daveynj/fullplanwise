@@ -117,7 +117,7 @@ export function PublicLessonStart({ lessonId, level, content, remixHref, questio
       </div>
 
       <p className="mt-3 hidden text-sm text-slate-600 sm:block">
-        &ldquo;Make it for my student&rdquo; writes a new version at your student&apos;s level, about their interests, that skips words they already know.
+        Make a lesson like this for your own student: type their first name, pick their level and a topic. PlanWise ESL remembers the words they learn.
       </p>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-slate-600">

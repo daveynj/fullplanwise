@@ -191,11 +191,11 @@ ${opts.body}
 /** "Make a <topic> lesson" link: the topic label, no level, through sign-up. */
 function generateHref(tag: PublicLessonTag): string {
   const generatePath = `/generate?topic=${encodeURIComponent(PUBLIC_LESSON_TAGS[tag])}`;
-  return `/auth?register=true&redirect=${encodeURIComponent(generatePath)}`;
+  return `/auth?register=true&source=questions&redirect=${encodeURIComponent(generatePath)}`;
 }
 
 function ctaHtml(tag: PublicLessonTag): string {
-  return `<aside class="cta"><p>Teaching one student? Make a ${e(topicWord(tag))} lesson at their level in 1&ndash;2 minutes</p><a class="button" href="${e(generateHref(tag))}">Make a lesson</a></aside>`;
+  return `<aside class="cta"><p>Teaching one student? Make a ${e(topicWord(tag))} lesson for them: type their first name and pick their level, in 1&ndash;2 minutes</p><a class="button" href="${e(generateHref(tag))}">Make a lesson</a></aside>`;
 }
 
 function lessonBlockHtml({ lesson, questions }: LessonQuestions): string {
@@ -335,7 +335,7 @@ ${tags
   })
   .join('\n')}
 </ul>
-<aside class="cta"><p>Teaching one student? Make a lesson on any topic at their level in 1&ndash;2 minutes</p><a class="button" href="/auth?register=true&amp;redirect=${e(encodeURIComponent('/generate'))}">Make a lesson</a></aside>
+<aside class="cta"><p>Teaching one student? Type their first name, pick their level and a topic: a finished lesson in 1&ndash;2 minutes</p><a class="button" href="/auth?register=true&amp;source=questions&amp;redirect=${e(encodeURIComponent('/generate'))}">Make a lesson</a></aside>
 <p><a href="/esl-lessons">Browse all free lessons</a> &middot; <a href="/how-it-works">How PlanWise ESL works</a></p>`;
 
   return pageHtml({

@@ -35,8 +35,8 @@ const unlimitedPlan = {
   period: siteFacts.pricePeriod,
   features: [
     "Unlimited CEFR A1–C2 lessons on any topic (ready in 1–2 minutes)",
-    "Complete 8-stage pedagogical sequence with AI illustrations",
-    "Per-student vocabulary tracking & natural cross-lesson recycling",
+    "Complete pedagogical sequence with AI illustrations",
+    "Per-student vocabulary tracking & reusing earlier words where they fit",
     "Students can create custom lessons on any subject (Unlimited exclusive)",
     "Zero-login private learner dashboards with spaced flashcards",
     "Printable Vocabulary Review study PDFs (collocations, word families, synonyms/antonyms & usage notes)",
