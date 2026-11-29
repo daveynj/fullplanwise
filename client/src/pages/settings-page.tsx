@@ -55,7 +55,7 @@ const profileUpdateSchema = z.object({
 // Password update schema
 const passwordUpdateSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required"),
-  newPassword: z.string().min(6, "New password must be at least 6 characters"),
+  newPassword: z.string().min(8, "New password must be at least 8 characters"),
   confirmPassword: z.string().min(6, "Please confirm your new password"),
 }).refine(data => data.newPassword === data.confirmPassword, {
   message: "Passwords don't match",
@@ -494,7 +494,7 @@ export default function SettingsPage() {
                                 <Input type="password" {...field} />
                               </FormControl>
                               <FormDescription>
-                                Use at least 6 characters, including a mix of letters and numbers.
+                                Use at least 8 characters, including a mix of letters and numbers.
                               </FormDescription>
                               <FormMessage />
                             </FormItem>

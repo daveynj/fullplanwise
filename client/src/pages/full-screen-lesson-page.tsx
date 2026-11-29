@@ -421,7 +421,7 @@ export default function FullScreenLessonPage() {
             </TabsTrigger>
           </TabsList>
           
-          <TabsContent value="lesson" className="flex-1 overflow-y-auto p-6 m-0">
+          <TabsContent value="lesson" className="flex-1 overflow-y-auto p-3 sm:p-6 m-0">
             {user && lesson.teacherId === user.id && lesson.studentId && (
               <StudentMemoryNoteBanner lessonId={lesson.id} studentId={lesson.studentId} />
             )}
@@ -564,7 +564,7 @@ export default function FullScreenLessonPage() {
             )}
           </TabsContent>
           
-          <TabsContent value="notes" className="flex-1 overflow-y-auto p-6 m-0">
+          <TabsContent value="notes" className="flex-1 overflow-y-auto p-3 sm:p-6 m-0">
             <div className="max-w-4xl mx-auto">
               <h2 className="text-xl font-nunito font-semibold mb-4">Teacher Notes</h2>
               

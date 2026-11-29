@@ -11,9 +11,9 @@ export function BlogHeader() {
     <header className="bg-brand-light shadow-sm sticky top-0 z-50">
       <nav className="container mx-auto px-6 py-3 flex justify-between items-center">
         <Link href="/">
-          <div className="flex items-center gap-2 cursor-pointer">
+          <div className="flex shrink-0 items-center gap-2 cursor-pointer">
             <img src="/PlanWise_ESL_logo.png" alt="PlanWise ESL logo" className="h-16 sm:h-20 w-auto" /> 
-            <span className="text-lg sm:text-xl font-nunito font-bold text-brand-navy uppercase whitespace-nowrap">PlanWise ESL</span>
+            <span className="text-lg sm:text-xl font-nunito font-bold text-brand-navy uppercase whitespace-nowrap lg:hidden 2xl:inline">PlanWise ESL</span>
           </div>
         </Link>
         

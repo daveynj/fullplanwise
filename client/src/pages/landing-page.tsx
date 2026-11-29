@@ -227,9 +227,9 @@ export default function LandingPage() {
       {/* Header/Navigation */}
       <header className="bg-white/90 backdrop-blur border-b border-slate-100 sticky top-0 z-50">
         <nav className="container mx-auto px-6 py-3 flex justify-between items-center">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/" className="flex shrink-0 items-center gap-2">
             <img src="/PlanWise_ESL_logo.png" alt="PlanWise ESL logo" className="h-14 sm:h-16 w-auto" />
-            <span className="text-lg sm:text-xl font-nunito font-bold text-brand-navy tracking-tight uppercase whitespace-nowrap">PlanWise ESL</span>
+            <span className="text-lg sm:text-xl font-nunito font-bold text-brand-navy tracking-tight uppercase whitespace-nowrap lg:hidden 2xl:inline">PlanWise ESL</span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -306,8 +306,8 @@ export default function LandingPage() {
           <div aria-hidden="true" className="pointer-events-none absolute top-1/2 -left-32 w-80 h-80 rounded-full bg-amber-200/20 blur-3xl" />
 
           <div className="container mx-auto max-w-6xl relative">
-            <div className="grid lg:grid-cols-2 items-center gap-12">
-              <div className="text-center lg:text-left">
+            <div className="grid grid-cols-1 lg:grid-cols-2 items-center gap-12">
+              <div className="min-w-0 text-center lg:text-left">
                 <span className="inline-block bg-white border border-amber-200 text-amber-800 text-sm font-semibold px-4 py-1.5 rounded-full mb-6 shadow-sm">
                   {hero.badge}
                 </span>
