@@ -1270,7 +1270,7 @@ export const compareEngooPage: MarketingPage = {
   faq: [
     {
       question: 'Does PlanWise ESL have a completely free zero-login lesson library like Engoo?',
-      answer: 'Yes. Over 200 complete CEFR A1–C2 conversation lessons at /esl-lessons open with zero login required, include full-screen teaching mode plus a 30/60-minute teacher guide, and export a printable Vocabulary Review study sheet in one click.',
+      answer: 'Yes. Over 190 complete CEFR A1–C2 conversation lessons at /esl-lessons open with zero login required, include full-screen teaching mode plus a 30/60-minute teacher guide, and export a printable Vocabulary Review study sheet in one click.',
     },
     {
       question: 'How is a PlanWise ESL lesson structured differently from an Engoo Daily News article?',
@@ -1583,7 +1583,7 @@ export const comparePrintDiscussPage: MarketingPage = {
     },
     {
       question: 'Do I have to pay or register to open PlanWise ESL’s lessons like PrintDiscuss?',
-      answer: 'No. Over 200 complete CEFR A1–C2 lessons across 17 themes at /esl-lessons open with zero login or registration, and include a one-click printable Vocabulary Review download.',
+      answer: 'No. Over 190 complete CEFR A1–C2 lessons across 17 themes at /esl-lessons open with zero login or registration, and include a one-click printable Vocabulary Review download.',
     },
     {
       question: 'Can adult English learners also use the free lessons by themselves?',
