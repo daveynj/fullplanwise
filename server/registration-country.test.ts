@@ -109,7 +109,8 @@ describe("new registration and automatic trial country restriction", () => {
 
   it("guards the real registration route before its account-creation handler", () => {
     const auth = readFileSync("server/auth.ts", "utf8");
-    expect(auth).toContain('app.post("/api/register", restrictRegistrationCountry, async');
+    // The country guard comes before the handler; the sign-up rate limit may follow it.
+    expect(auth).toMatch(/app\.post\("\/api\/register", restrictRegistrationCountry,(?: registrationRateLimit\(\),)? async/);
     expect(auth).not.toContain('app.post("/api/login", restrictRegistrationCountry');
   });
 });

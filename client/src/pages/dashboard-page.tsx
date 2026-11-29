@@ -83,16 +83,7 @@ const TrialStatusBanner = () => {
     );
   }
 
-  // Free credits left after the trial.
-  if (freeCreditsRemaining > 0) {
-    return (
-      <PlanNote
-        lead={`${freeCreditsRemaining} free lesson${freeCreditsRemaining !== 1 ? 's' : ''} left.`}
-        detail="Unlimited makes as many as you need."
-        action="Get Unlimited"
-      />
-    );
-  }
+  // Old free-lesson credits no longer allow lesson-making once the free time is over.
 
   // Free time over: show what they've built instead of a red "ended" banner.
   if (!canGenerateLessons && !isLoading) {

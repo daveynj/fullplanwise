@@ -65,3 +65,24 @@ export function resolveDatabaseConfig(
     `PLANWISE_DATABASE_SOURCE must be "legacy" or "managed"; received "${source}".`,
   );
 }
+
+export const TEST_DATABASE_BLOCKED_MESSAGE =
+  "Tests must not use the live database. Set TEST_DATABASE_URL to a separate test database (for example a free Neon branch), or mock ./db in this test.";
+
+/**
+ * Under vitest the live database is off limits. TEST_DATABASE_URL, when set,
+ * replaces the normal connection; without it, "blocked" means any use of the
+ * database throws a clear error.
+ */
+export function databaseModeForEnv(
+  env: Record<string, string | undefined> = process.env,
+): { mode: "normal" } | { mode: "test"; connectionString: string } | { mode: "blocked" } {
+  if (!env.VITEST) return { mode: "normal" };
+  if (env.TEST_DATABASE_URL) {
+    return {
+      mode: "test",
+      connectionString: requirePostgresUrl(env.TEST_DATABASE_URL, "TEST_DATABASE_URL"),
+    };
+  }
+  return { mode: "blocked" };
+}

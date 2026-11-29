@@ -10,6 +10,8 @@ interface TrialStatus {
     /** When the teacher's free time ends (own trial or the free period, whichever is later). */
     freeEndsAt: string | null;
     freeCreditsRemaining: number;
+    /** The free period for everyone was set up and is now over. */
+    freePeriodEnded?: boolean;
     canGenerateLessons: boolean;
 }
 
@@ -55,6 +57,7 @@ export function useTrialStatus() {
 
         // Credits
         freeCreditsRemaining: data?.freeCreditsRemaining ?? 0,
+        freePeriodEnded: data?.freePeriodEnded ?? false,
 
         // Can generate
         canGenerateLessons: data?.canGenerateLessons ?? false,

@@ -325,6 +325,7 @@ describe("OpenRouter section request", () => {
       top_p: 0.9,
       max_tokens: 16384,
       reasoning: { effort: "low" },
+      provider: { order: ["z-ai"], allow_fallbacks: true },
     });
     expect(config).toMatchObject({ timeout: 60000, headers: { Authorization: "Bearer test-key" } });
   });

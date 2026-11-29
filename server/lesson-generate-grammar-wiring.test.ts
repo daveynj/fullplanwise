@@ -121,6 +121,7 @@ const malformedSpotlight = { grammarType: 12345, examples: "not-an-array" };
 function makeLessonContent(grammarSpotlight: unknown) {
   return {
     title: "Test Lesson",
+    sections: [{ type: "vocabulary", title: "Vocabulary" }],
     warmUp: { questions: ["How are you?"] },
     vocabulary: [{ word: "journey", definition: "a trip" }],
     grammarSpotlight,

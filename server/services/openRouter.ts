@@ -1,4 +1,5 @@
-import axios, { AxiosResponse } from 'axios';
+import { AxiosResponse } from 'axios';
+import { postChat, postChatWithRetry, logGenerationOk, logGenerationFail } from './openrouter-request';
 import { LessonGenerateParams } from '@shared/schema';
 import * as fs from 'fs';
 import { replicateService } from './replicate.service';
@@ -34,6 +35,9 @@ function needsReasoningEffort(model: string): boolean {
   return model.startsWith('z-ai/glm-5');
 }
 
+/** The model reply parsed but has no title or sections. */
+export class LessonStructureError extends Error {}
+
 /**
  * Service for interacting with AI models via OpenRouter
  */
@@ -58,6 +62,9 @@ export class OpenRouterService {
     model: string = DEFAULT_MODEL,
     options: { logPrefix?: string } = {},
   ): Promise<any> {
+    const startedAt = Date.now();
+    let attempts = 0;
+    let servedBy: string | undefined;
     try {
       if (!this.apiKey) {
         throw new Error('OpenRouter API key is not configured');
@@ -93,7 +100,7 @@ export class OpenRouterService {
       console.log('Request payload:', JSON.stringify(requestData, null, 2).substring(0, 300));
 
       try {
-        const response: AxiosResponse = await axios.post(
+        const { response, attempts: usedAttempts } = await postChatWithRetry(
           `${this.baseURL}/chat/completions`,
           requestData,
           {
@@ -103,9 +110,10 @@ export class OpenRouterService {
               'HTTP-Referer': 'https://planwiseesl.com',
               'X-Title': 'PlanwiseESL'
             },
-            timeout: 60000
           }
         );
+        attempts = usedAttempts;
+        servedBy = typeof response.data?.provider === 'string' ? response.data.provider : undefined;
 
         console.log('Received response from OpenRouter');
         console.log('Response status:', response.status);
@@ -153,7 +161,9 @@ export class OpenRouterService {
               console.log('Lesson content has valid structure, checking each section...');
               const checkedContent = await this.checkAndRepairLesson(jsonContent, params, studentVocabulary, model, options.logPrefix);
               await this.addExpressions(checkedContent, params, studentVocabulary, model, options.logPrefix);
-              return await this.formatLessonContent(checkedContent);
+              const formatted = await this.formatLessonContent(checkedContent);
+              logGenerationOk(model, servedBy, Date.now() - startedAt, attempts);
+              return formatted;
             } else {
               console.warn('Parsed JSON is missing required structure', JSON.stringify({
                 hasTitle: !!jsonContent.title,
@@ -162,21 +172,11 @@ export class OpenRouterService {
                 sectionsLength: jsonContent.sections ? jsonContent.sections.length : 0
               }));
               
-              return {
-                title: `Lesson on ${params.topic}`,
-                content: "The generated lesson is missing required structure",
-                error: 'Invalid lesson structure',
-                provider: 'openrouter',
-                sections: [
-                  {
-                    type: "error",
-                    title: "Content Error",
-                    content: "The lesson structure is incomplete. This may be because the topic contains sensitive content or is too complex. Please try with a different topic or simplify your current topic."
-                  }
-                ]
-              };
+              // Never save a placeholder "Content Error" lesson: fail the job so the refund runs.
+              throw new LessonStructureError('Invalid lesson structure: the model reply is missing a title or sections');
             }
           } catch (jsonError) {
+            if (jsonError instanceof LessonStructureError) throw jsonError;
             console.error('Error parsing OpenRouter response as JSON:', jsonError);
             
             const errorMessage = jsonError instanceof Error ? jsonError.message : 'Unknown JSON error';
@@ -236,7 +236,9 @@ export class OpenRouterService {
                 console.log('Fixed content has valid structure, checking each section...');
                 const checkedContent = await this.checkAndRepairLesson(jsonContent, params, studentVocabulary, model, options.logPrefix);
                 await this.addExpressions(checkedContent, params, studentVocabulary, model, options.logPrefix);
-                return await this.formatLessonContent(checkedContent);
+                const formatted = await this.formatLessonContent(checkedContent);
+                logGenerationOk(model, servedBy, Date.now() - startedAt, attempts);
+                return formatted;
               } else {
                 throw new Error('Fixed JSON still missing required structure');
               }
@@ -271,32 +273,12 @@ export class OpenRouterService {
         
         console.error('Error during OpenRouter API request:', error.message);
         
-        const isPolicyError = error.message && (
-          error.message.includes('content policy') || 
-          error.message.includes('SAFETY') || 
-          error.message.includes('blocked') ||
-          error.message.includes('not appropriate')
-        );
-        
-        if (isPolicyError) {
-          return {
-            title: `Lesson on ${params.topic}`,
-            error: error.message,
-            provider: 'openrouter',
-            sections: [
-              {
-                type: "error",
-                title: "Content Policy Restriction",
-                content: "The topic may contain sensitive content that cannot be processed. Please try a different topic."
-              }
-            ]
-          };
-        } else {
-          throw error;
-        }
+        // Policy and other errors alike fail the job; no placeholder lesson is returned.
+        throw error;
       }
     } catch (error: any) {
       console.error('Error in OpenRouterService.generateLesson:', error.message);
+      logGenerationFail(model, servedBy, Date.now() - startedAt, attempts || error.attempts || 0, error);
       throw error;
     }
   }
@@ -364,7 +346,7 @@ export class OpenRouterService {
       throw new Error('OpenRouter API key is not configured');
     }
 
-    const result: AxiosResponse = await axios.post(
+    const result: AxiosResponse = await postChat(
       `${this.baseURL}/chat/completions`,
       {
         model,
@@ -409,7 +391,7 @@ export class OpenRouterService {
       throw new Error('OpenRouter API key is not configured');
     }
 
-    const result: AxiosResponse = await axios.post(
+    const result: AxiosResponse = await postChat(
       `${this.baseURL}/chat/completions`,
       {
         model,
@@ -450,7 +432,7 @@ export class OpenRouterService {
 
     const prompt = buildGrammarSpotlightPrompt(topic, cefrLevel);
 
-    const result: AxiosResponse = await axios.post(
+    const result: AxiosResponse = await postChat(
       `${this.baseURL}/chat/completions`,
       {
         model,
@@ -500,7 +482,7 @@ Fix grammar issues like incorrect verb forms, subject-verb agreement, articles, 
 
 Return ONLY a JSON array of corrected paragraphs.`;
 
-      const result: AxiosResponse = await axios.post(
+      const result: AxiosResponse = await postChat(
         `${this.baseURL}/chat/completions`,
         {
           model,
@@ -558,7 +540,7 @@ Ensure each example follows the exact pattern structure, makes logical sense, an
 
 Return ONLY a JSON array of corrected examples.`;
 
-      const result: AxiosResponse = await axios.post(
+      const result: AxiosResponse = await postChat(
         `${this.baseURL}/chat/completions`,
         {
           model,
@@ -773,7 +755,7 @@ export const testOpenRouterConnection = async (): Promise<boolean> => {
       reasoning: { effort: 'low' }
     };
 
-    const response = await axios.post(
+    const response = await postChat(
       'https://openrouter.ai/api/v1/chat/completions',
       testRequest,
       {

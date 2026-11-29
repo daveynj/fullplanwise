@@ -50,7 +50,7 @@ export default function BuyCreditsPage() {
   const submitting = useRef(false);
   const [redirecting, setRedirecting] = useState(false);
   const isSubscriber = user?.subscriptionTier === "unlimited";
-  const { isGlobalTrial, isPersonalTrial, freeEndsAt, trialDaysRemaining } = useTrialStatus();
+  const { isGlobalTrial, isPersonalTrial, freeEndsAt, trialDaysRemaining, freePeriodEnded } = useTrialStatus();
   const { data: keepSummary } = useKeepSummary(!!user && !isSubscriber);
   // Still free: subscribing now opens a Stripe trial to the end of the free
   // time, so nothing is charged before then (server/subscription-checkout.ts).
@@ -58,6 +58,8 @@ export default function BuyCreditsPage() {
   const isFree = !isSubscriber && (isGlobalTrial || isPersonalTrial);
   const noChargeUntil = isFree && freeEndsAt && freeEndsAt.getTime() - Date.now() > 49 * 60 * 60 * 1000 ? freeEndsAt : null;
   const freeEndsText = freeEndsAt ? formatTrialEndDate(freeEndsAt) : "";
+  // Once the free period for everyone is over, checkout charges the card at once.
+  const chargedToday = !isSubscriber && !noChargeUntil && freePeriodEnded === true;
 
   // Create subscription mutation
   const createSubscriptionMutation = useMutation({
@@ -217,6 +219,11 @@ export default function BuyCreditsPage() {
                       Secure Stripe checkout · Cancel anytime in 1 click · Keep every lesson you create
                       {noChargeUntil ? ` · Then ${priceText}` : ""}
                     </p>
+                    {chargedToday && (
+                      <p className="text-sm font-medium text-slate-700 text-center" data-testid="charged-today-note">
+                        Your card is charged today; cancel any time.
+                      </p>
+                    )}
                   </CardFooter>
                 </Card>
 

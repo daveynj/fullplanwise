@@ -273,7 +273,7 @@ export default function LessonGeneratorPage() {
                   lesson={readyLesson}
                   onMakeNext={handleMakeNext}
                   canMakeNext={canGenerateLessons || !!user?.isAdmin}
-                  freeLessonsLeft={!isInTrial && !isSubscriber && !user?.isAdmin ? freeCreditsRemaining : undefined}
+                  freeLessonsLeft={undefined}
                   studentName={students.find((s) => s.id === readyLesson.studentId)?.name}
                 />
               ) : readyQuery.isError ? (

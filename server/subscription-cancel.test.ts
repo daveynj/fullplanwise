@@ -10,6 +10,7 @@ vi.mock("./lesson-url-schema", () => ({ ensureLessonUrlSchema: vi.fn(async () =>
 import type { AddressInfo } from "net";
 
 const TEST_USER_ID = 1;
+const mockRecordReason = vi.hoisted(() => vi.fn(async () => {}));
 
 // --- Mocks -----------------------------------------------------------------
 
@@ -69,6 +70,12 @@ vi.mock("./auth", () => ({
   },
   hashPassword: vi.fn(),
   comparePasswords: vi.fn(),
+}));
+
+vi.mock("./cancel-reasons", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./cancel-reasons")>()),
+  recordCancelReason: mockRecordReason,
+  ensureCancelReasonsTable: vi.fn(async () => {}),
 }));
 
 vi.mock("./features", () => ({
@@ -409,5 +416,48 @@ describe("POST /api/subscriptions/cancel", () => {
     expect(body.endTimestamp).toBe(topLevelPeriodEnd);
     const [, update] = mockStorage.updateUser.mock.calls[0];
     expect(update.subscriptionCurrentPeriodEnd.getTime()).toBe(topLevelPeriodEnd * 1000);
+  });
+});
+
+describe("cancelling during the free period and giving a reason", () => {
+  const trialing = {
+    id: "sub_test_123", customer: "cus_owner", status: "trialing",
+    items: { data: [{ current_period_end: 1795000000 }] },
+  };
+
+  beforeEach(() => mockRecordReason.mockClear());
+
+  it("lets a teacher with a trialing Stripe subscription cancel, and stores the reason", async () => {
+    mockStripe.subscriptions.retrieve.mockResolvedValue(trialing);
+    const res = await fetch(`${baseUrl}/api/subscriptions/cancel`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reason: "not_teaching_enough", text: "Summer break" }),
+    });
+    expect(res.status).toBe(200);
+    expect(mockStripe.subscriptions.update).toHaveBeenCalledExactlyOnceWith("sub_test_123", { cancel_at_period_end: true });
+    expect(mockRecordReason).toHaveBeenCalledWith(TEST_USER_ID, { reason: "not_teaching_enough", text: "Summer break" });
+  });
+
+  it("still cancels when no reason is sent", async () => {
+    mockStripe.subscriptions.retrieve.mockResolvedValue(trialing);
+    expect((await cancel()).status).toBe(200);
+  });
+
+  it("does not store a reason when the cancellation fails", async () => {
+    mockStripe.subscriptions.retrieve.mockResolvedValue({ ...trialing, status: "canceled" });
+    expect((await cancel()).status).toBe(409);
+    expect(mockRecordReason).not.toHaveBeenCalled();
+  });
+});
+
+describe("parseCancelReason", () => {
+  it("accepts a listed reason with optional text, and ignores anything else", async () => {
+    const { parseCancelReason } = await import("./cancel-reasons");
+    expect(parseCancelReason({ reason: "other", text: "  hi  " })).toEqual({ reason: "other", text: "hi" });
+    expect(parseCancelReason({ reason: "too_expensive" })).toEqual({ reason: "too_expensive", text: null });
+    expect(parseCancelReason({ reason: "made up" })).toBeNull();
+    expect(parseCancelReason(undefined)).toBeNull();
+    expect(parseCancelReason({ reason: "other", text: "x".repeat(5000) })!.text!.length).toBe(1000);
   });
 });
