@@ -1798,7 +1798,7 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
         initial={{ opacity: 0, y: 20 }} 
         animate={{ opacity: 1, y: 0 }} 
         transition={{ duration: 0.5 }}
-        className="space-y-6 p-6"
+        className="space-y-6 p-0 sm:p-6"
       >
         {/* --- REMOVED Separate Section Header --- */}
 
@@ -1827,16 +1827,16 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
           {/* Remove old CardHeader content if any */}
           {/* <CardHeader className="bg-gray-50 border-b border-gray-200 px-6 py-4"> ... </CardHeader> */}
           
-          <CardContent className="p-6">
+          <CardContent className="p-3 sm:p-6">
             {warmupQuestions.length > 0 ? (
               <ul className="space-y-4">
                 {warmupQuestions.map((q: string, index: number) => (
-                  <li key={index} className="flex items-start p-4 bg-blue-50 border border-blue-100 rounded-md shadow-sm">
+                  <li key={index} className="flex items-start p-3 sm:p-4 bg-blue-50 border border-blue-100 rounded-md shadow-sm">
                     <span className="flex-shrink-0 h-6 w-6 bg-blue-500 text-white rounded-full flex items-center justify-center text-sm font-bold mr-3">
                       {index + 1}
                     </span>
                     {/* Question Text */}
-                    <p className="text-gray-700 leading-relaxed text-xl font-bold">{q}</p> {/* Applied text-xl font-bold */}
+                    <p className="text-gray-700 leading-relaxed text-lg sm:text-xl font-bold">{q}</p> {/* Applied text-xl font-bold */}
                   </li>
                 ))}
               </ul>
@@ -2342,7 +2342,7 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
   const isLastSection = total > 0 && currentIndex === total - 1;
   
   return (
-    <div className="lesson-content w-[95%] max-w-[1800px] mx-auto"> {/* Increased width for better screen space utilization */}
+    <div className="lesson-content w-full sm:w-[95%] max-w-[1800px] mx-auto"> {/* Increased width for better screen space utilization */}
       {/* Lesson header */}
       <div className="mb-8">
         <h1 className="text-2xl md:text-3xl font-bold mb-2">{parsedContent.title}</h1>
@@ -2389,7 +2389,7 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
           </TabsList>
         
         {/* Section content */}
-        <div className="p-1 text-2xl leading-relaxed"> {/* Increased text size for better readability */}
+        <div className="p-0 sm:p-1 text-xl sm:text-2xl leading-relaxed"> {/* Increased text size for better readability */}
           {availableRenderTree.map((item) => (
             <TabsContent key={item.id} value={item.id} className="m-0">
               {item.render}

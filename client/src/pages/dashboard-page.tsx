@@ -247,7 +247,7 @@ export default function DashboardPage() {
                         {totalLessons === 0 ? 'Create Your First Lesson' : 'Generate New Lesson'}
                       </p>
                       <p className="text-sm text-white/90 mt-1">
-                        {totalLessons === 0 ? 'Ready in 1–2 minutes' : 'Create a lesson plan'}
+                        {totalLessons === 0 ? 'Ready in 1–2 minutes' : 'For one of your students'}
                       </p>
                     </div>
                   </Button>

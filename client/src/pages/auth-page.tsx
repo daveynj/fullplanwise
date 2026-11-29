@@ -22,7 +22,7 @@ const loginSchema = z.object({
 const registerSchema = z.object({
   fullName: z.string().trim().min(1, "Please enter your name"),
   email: z.string().trim().email("Please enter a valid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
@@ -301,7 +301,7 @@ export default function AuthPage() {
                                 <Input
                                   type={showRegisterPassword ? "text" : "password"}
                                   autoComplete="new-password"
-                                  placeholder="At least 6 characters"
+                                  placeholder="At least 8 characters"
                                   className="pr-10"
                                   {...field}
                                 />
