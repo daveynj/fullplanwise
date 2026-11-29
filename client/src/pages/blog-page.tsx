@@ -63,7 +63,7 @@ export default function BlogPage() {
       { term: "CEFR levels", url: "/blog", text: "CEFR levels" },
       { term: "ESL teaching", url: "/blog", text: "ESL teaching" },
       { term: "lesson generation", url: "/auth", text: "lesson generation platform" },
-      { term: "PlanwiseESL", url: "/", text: "PlanwiseESL" },
+      { term: "PlanWise ESL", url: "/", text: "PlanWise ESL" },
       { term: "student engagement", url: "/blog", text: "student engagement strategies" }
     ];
 
@@ -104,7 +104,7 @@ export default function BlogPage() {
           canonicalUrl={`https://planwiseesl.com/blog/${post.id}`}
           article={{
             publishedTime: new Date(post.publishDate).toISOString(),
-            author: "PlanwiseESL Team",
+            author: "PlanWise ESL Team",
             section: post.category,
             tags: post.tags ?? []
           }}
@@ -115,9 +115,9 @@ export default function BlogPage() {
             <div className="flex items-center justify-between">
               <Link href="/">
                 <div className="flex items-center space-x-3">
-                  <img src="/PlanWise_ESL_logo.png" alt="PlanwiseESL Logo" className="h-20 w-auto" />
+                  <img src="/PlanWise_ESL_logo.png" alt="PlanWise ESL logo" className="h-20 w-auto" />
                   <div>
-                    <h1 className="text-xl font-bold text-gray-900">PlanwiseESL</h1>
+                    <h1 className="text-xl font-bold text-gray-900">PlanWise ESL</h1>
                     <p className="text-sm text-gray-500">AI-Powered ESL Lessons</p>
                   </div>
                 </div>
@@ -176,7 +176,7 @@ export default function BlogPage() {
                 Ready to Stop Drowning in Lesson Prep Like I Was?
               </h3>
               <p className="text-gray-600 mb-4">
-                I built PlanwiseESL because I was tired of spending 60+ hours a week on lesson planning. Now I help teachers create professional, engaging lessons in 15 minutes instead of 3 hours. Want to see how?
+                I built PlanWise ESL because I was tired of spending 60+ hours a week on lesson planning. Now I help teachers create professional, engaging lessons in 15 minutes instead of 3 hours. Want to see how?
               </p>
               <div className="flex flex-col sm:flex-row gap-3">
                 <Link href="/auth">
@@ -201,7 +201,7 @@ export default function BlogPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <SEOHead
-        title="ESL Teaching Blog - AI Lesson Planning & Teacher Success Stories | PlanwiseESL"
+        title="ESL Teaching Blog - AI Lesson Planning & Teacher Success Stories | PlanWise ESL"
         description="Real ESL teacher stories, AI-powered lesson planning strategies, and proven methods to save 15+ hours weekly. Learn from Dave Jackson's journey from $6/hour to $55/hour teaching."
         keywords={[
           "ESL teacher blog", 
@@ -226,9 +226,9 @@ export default function BlogPage() {
         <div className="container mx-auto px-4 py-6">
           <Link href="/">
             <div className="flex items-center space-x-3">
-              <img src="/PlanWise_ESL_logo.png" alt="PlanwiseESL Logo" className="h-20 w-auto" />
+              <img src="/PlanWise_ESL_logo.png" alt="PlanWise ESL logo" className="h-20 w-auto" />
               <div>
-                <h1 className="text-xl font-bold text-gray-900">PlanwiseESL Blog</h1>
+                <h1 className="text-xl font-bold text-gray-900">PlanWise ESL Blog</h1>
                 <p className="text-sm text-gray-500">Expert insights on AI-powered ESL teaching from real teachers</p>
               </div>
             </div>

@@ -52,7 +52,7 @@ export function StudentCard({ student, requests, onDelete }: StudentCardProps) {
         <div className="flex items-start justify-between">
           <div className="flex items-center">
             <Avatar className="h-12 w-12 mr-4">
-              <AvatarFallback className="bg-primary text-white">
+              <AvatarFallback className="bg-primary text-brand-navy">
                 {getInitials(student.name)}
               </AvatarFallback>
             </Avatar>

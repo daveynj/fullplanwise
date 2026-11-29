@@ -530,7 +530,7 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
             <div className="flex justify-center mt-8">
               <Button 
                 type="submit" 
-                className="bg-primary hover:bg-primary-light text-white font-semibold px-6 py-3 rounded-lg flex items-center transition w-full justify-center"
+                className="bg-primary hover:bg-primary-light text-brand-navy font-semibold px-6 py-3 rounded-lg flex items-center transition w-full justify-center"
                 disabled={!canGenerate || form.formState.isSubmitting || creatingStudent}
               >
                 <Wand2 className="mr-2 text-xl" /> Generate Lesson

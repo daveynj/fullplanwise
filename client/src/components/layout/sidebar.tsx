@@ -7,6 +7,10 @@ import { useTrialStatus } from "@/hooks/use-trial-status";
 
 export function Sidebar() {
   const [location, setLocation] = useLocation();
+
+  // Highlight a section for its sub-pages too (e.g. /students/5 highlights Students)
+  const isActivePath = (path: string) =>
+    location === path || (path !== "/" && location.startsWith(`${path}/`));
   const { user, logoutMutation } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { isInTrial, isSubscriber, freeCreditsRemaining } = useTrialStatus();
@@ -26,9 +30,9 @@ export function Sidebar() {
   // Function to render nav items without nested <a> tags
   const renderNavItem = (item: { path: string, label: string, icon: React.ReactNode }) => (
     <li key={item.path}>
-      <Link href={item.path}>
+      <Link href={item.path} onClick={() => setIsMobileMenuOpen(false)}>
         <div className={`flex items-center p-3 rounded-lg transition cursor-pointer ${
-          location === item.path 
+          isActivePath(item.path) 
           ? "bg-brand-yellow/20 text-brand-yellow" 
           : "text-brand-light hover:bg-brand-navy-light"
         }`}>
@@ -58,8 +62,8 @@ export function Sidebar() {
     <div className="flex flex-col h-full">
       {/* Logo and brand */}
       <div className="p-4 flex items-center border-b border-brand-navy-light">
-        <img src="/PlanWise_ESL_logo.png" alt="Plan Wise ESL Logo" className="h-8 w-auto mr-2" /> 
-        <span className="font-nunito font-bold text-xl text-brand-yellow">PLAN WISE ESL</span>
+        <img src="/PlanWise_ESL_logo.png" alt="PlanWise ESL logo" className="h-8 w-auto mr-2" /> 
+        <span className="font-nunito font-bold text-xl text-brand-yellow">PlanWise ESL</span>
       </div>
       
       {/* Navigation - Now with overflow handling */}
@@ -127,7 +131,7 @@ export function Sidebar() {
           <div className="w-8 h-8 rounded-md bg-brand-light flex items-center justify-center mr-2">
             <span className="text-brand-navy text-lg font-bold">P</span>
           </div>
-          <h1 className="font-nunito font-bold text-lg">PLAN WISE ESL</h1>
+          <span className="font-nunito font-bold text-lg">PlanWise ESL</span>
         </div>
         <button onClick={toggleMobileMenu} className="text-brand-light focus:outline-none">
           {isMobileMenuOpen ? (

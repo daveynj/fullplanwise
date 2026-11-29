@@ -67,9 +67,9 @@ const ForgotPasswordPage: React.FC = () => {
   return (
     <div className="container mx-auto flex flex-col items-center justify-center min-h-screen py-12 px-4 sm:px-6 lg:px-8 bg-brand-light">
       <div className="flex justify-center items-center mb-8">
-        <img src="/PlanWise_ESL_logo.png" alt="Plan Wise ESL Logo" className="h-12 w-auto" />
+        <img src="/PlanWise_ESL_logo.png" alt="PlanWise ESL logo" className="h-12 w-auto" />
         <h2 className="text-center text-3xl font-nunito font-bold text-brand-navy ml-3">
-          PLAN WISE ESL
+          PlanWise ESL
         </h2>
       </div>
       
