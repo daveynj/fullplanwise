@@ -1,9 +1,9 @@
+import type { ReactNode } from "react";
 import { ReviewRequestCard } from "@/components/review-request-card";
 import { useAuth } from "@/hooks/use-auth";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Gift } from "lucide-react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Lesson, Student } from "@shared/schema";
@@ -22,11 +22,24 @@ interface PaginatedLessons {
 const FreeTimeEndedCard = () => {
   const { data } = useKeepSummary(true);
   return (
-    <div className="mb-6">
+    <div>
       <KeepBuildingCard summary={data} mode="ended" location="dashboard" />
     </div>
   );
 };
+
+/** One calm line about the teacher's plan, with a single action. */
+const PlanNote = ({ lead, detail, action, children }: { lead: string; detail: string; action: string; children?: ReactNode }) => (
+  <div className="flex flex-col gap-2 rounded-xl border border-[#EADFC2] bg-[#FBF7EC] px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="text-sm text-[#4A3B12]">
+      <p><strong className="font-semibold">{lead}</strong> {detail}</p>
+      {children}
+    </div>
+    <Link href="/buy-credits">
+      <Button variant="brand" size="sm" className="shrink-0 font-semibold">{action}</Button>
+    </Link>
+  </div>
+);
 
 const TrialStatusBanner = () => {
   const {
@@ -48,70 +61,35 @@ const TrialStatusBanner = () => {
   // Free for everyone (until 10 Dec 2026): subscribing now costs nothing until then.
   if (isGlobalTrial && !isPersonalTrial) {
     return (
-      <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50/70 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="text-sm text-amber-950">
-          <p className="font-bold text-base">PlanWise ESL is free for everyone for {trialDaysRemaining} more day{trialDaysRemaining !== 1 ? 's' : ''}.</p>
-          <p>Want your students' lessons to keep coming after that? Subscribe now and nothing is charged until the free period ends.</p>
-          <FounderOfferNote className="mt-2 bg-white/70" />
-        </div>
-        <Link href="/buy-credits">
-          <Button variant="brand" size="sm" className="font-bold shrink-0">
-            Lock in Unlimited
-          </Button>
-        </Link>
-      </div>
+      <PlanNote
+        lead={`Free for everyone for ${trialDaysRemaining} more day${trialDaysRemaining !== 1 ? 's' : ''}.`}
+        detail="Subscribe now and nothing is charged until the free period ends."
+        action="Lock in Unlimited"
+      >
+        <FounderOfferNote className="mt-1.5 bg-white/70" />
+      </PlanNote>
     );
   }
 
-  // Show trial banner if user is in personal trial
+  // A teacher's own free trial.
   if (isPersonalTrial && trialDaysRemaining > 0) {
     return (
-      <div className="bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg mb-6 p-4 shadow-lg">
-        <div className="flex items-center justify-between flex-wrap gap-4">
-          <div className="flex items-center gap-3">
-            <div className="bg-white/20 p-2 rounded-full">
-              <Sparkles className="h-6 w-6" />
-            </div>
-            <div>
-              <p className="font-bold text-lg">🎉 Free Trial Active!</p>
-              <p className="text-white/90">
-                {trialDaysRemaining} day{trialDaysRemaining !== 1 ? 's' : ''} left of unlimited lesson generation
-              </p>
-            </div>
-          </div>
-          <Link href="/buy-credits">
-            <Button variant="secondary" size="sm" className="font-bold">
-              Subscribe for Unlimited
-            </Button>
-          </Link>
-        </div>
-      </div>
+      <PlanNote
+        lead={`Free trial: ${trialDaysRemaining} day${trialDaysRemaining !== 1 ? 's' : ''} left.`}
+        detail="Make as many lessons as you like until then."
+        action="Subscribe"
+      />
     );
   }
 
-  // Show credits banner if user has credits remaining (after trial ends)
+  // Free credits left after the trial.
   if (freeCreditsRemaining > 0) {
     return (
-      <div className="bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-lg mb-6 p-4 shadow-lg">
-        <div className="flex items-center justify-between flex-wrap gap-4">
-          <div className="flex items-center gap-3">
-            <div className="bg-white/20 p-2 rounded-full">
-              <Gift className="h-6 w-6" />
-            </div>
-            <div>
-              <p className="font-bold text-lg">📚 Free Lessons Available</p>
-              <p className="text-white/90">
-                {freeCreditsRemaining} free lesson{freeCreditsRemaining !== 1 ? 's' : ''} remaining
-              </p>
-            </div>
-          </div>
-          <Link href="/buy-credits">
-            <Button variant="secondary" size="sm" className="font-bold">
-              Get Unlimited Lessons
-            </Button>
-          </Link>
-        </div>
-      </div>
+      <PlanNote
+        lead={`${freeCreditsRemaining} free lesson${freeCreditsRemaining !== 1 ? 's' : ''} left.`}
+        detail="Unlimited makes as many as you need."
+        action="Get Unlimited"
+      />
     );
   }
 

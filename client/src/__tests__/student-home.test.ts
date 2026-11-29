@@ -62,9 +62,9 @@ afterEach(cleanup);
 
 describe("home rules", () => {
   it("gives each student one status line", () => {
-    expect(studentStatus(undefined).label).toBe("New · no lessons yet");
-    expect(studentStatus(progress[0]).label).toBe("Lesson ready · not taught yet");
-    expect(studentStatus(progress[1]).label).toBe("Ready for the next lesson");
+    expect(studentStatus(undefined).label).toBe("New");
+    expect(studentStatus(progress[0]).label).toBe("Not taught yet");
+    expect(studentStatus(progress[1]).label).toBe("Ready for next lesson");
   });
 
   it("opens on the remembered student, else one with a lesson waiting, else the first", () => {
@@ -90,9 +90,9 @@ describe("student-first home", () => {
   it("lists students with their status and opens on the one with a lesson waiting", async () => {
     renderHome([kenji, maria, tom]);
     const list = screen.getByRole("region", { name: "Your students" });
-    await waitFor(() => expect(within(list).getByText("Lesson ready · not taught yet")).toBeTruthy());
-    expect(within(list).getByText("Ready for the next lesson")).toBeTruthy();
-    expect(within(list).getByText("New · no lessons yet")).toBeTruthy();
+    await waitFor(() => expect(within(list).getByText("Not taught yet")).toBeTruthy());
+    expect(within(list).getByText("Ready for next lesson")).toBeTruthy();
+    expect(within(list).getByText("New")).toBeTruthy();
     const panel = await screen.findByRole("region", { name: "Maria, selected student" });
     expect(await within(panel).findByText("3")).toBeTruthy();
     expect(within(panel).getByText("shift")).toBeTruthy();
