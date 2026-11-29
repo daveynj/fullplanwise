@@ -6,8 +6,13 @@
  */
 export type StudentMode = "existing" | "new" | "none";
 
-/** Teachers with students (or a student in the link) pick one; teachers without any are asked for a name. */
+/**
+ * Teachers with students (or a student in the link) pick one; teachers without
+ * any are asked for a name. A link with studentId=none ("Make a lesson without
+ * a student") starts in "just exploring".
+ */
 export function initialStudentMode(studentCount: number, initialStudentId?: string): StudentMode {
-  if (initialStudentId && initialStudentId !== "none") return "existing";
+  if (initialStudentId === "none") return "none";
+  if (initialStudentId) return "existing";
   return studentCount > 0 ? "existing" : "new";
 }

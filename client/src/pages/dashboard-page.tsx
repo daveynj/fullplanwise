@@ -1,17 +1,13 @@
-import { GettingStartedChecklist } from "@/components/getting-started-checklist";
 import { ReviewRequestCard } from "@/components/review-request-card";
 import { useAuth } from "@/hooks/use-auth";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import {
-  BookOpen, Users, Clock, BarChart2, ArrowRight,
-  CheckCircle2, Lightbulb, PenSquare, Award, Sparkles, Gift, Zap
-} from "lucide-react";
+import { Sparkles, Gift } from "lucide-react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Lesson, Student } from "@shared/schema";
+import { StudentHome } from "@/components/home/student-home";
 import { useTrialStatus } from "@/hooks/use-trial-status";
 import { KeepBuildingCard, FounderOfferNote, useKeepSummary } from "@/components/keep-building-card";
 import { format } from 'date-fns';
@@ -130,280 +126,76 @@ const TrialStatusBanner = () => {
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const { isSubscriber, isInTrial, isPersonalTrial, trialDaysRemaining, freeCreditsRemaining } = useTrialStatus();
 
-  // Fetch students for quick access
   const { data: students = [] } = useQuery<Student[]>({
     queryKey: ["/api/students"],
     retry: false,
   });
 
-  // Fetch recent lessons (now returns paginated response)
+  // Recent lessons (paginated response); also gives the total for the review ask.
   const { data: lessonData } = useQuery<PaginatedLessons>({
     queryKey: ["/api/lessons"],
     retry: false,
   });
-
-  // Extract lesson array from the paginated response
   const lessons = lessonData?.lessons || [];
   const totalLessons = lessonData?.total || 0;
-
-  // For demo purposes, we'll show the most recent lessons
-  const recentLessons = lessons.slice(0, 3);
-
-  // Get stats for the dashboard
-  const stats = [
-    {
-      title: "Total Lessons",
-      value: totalLessons,
-      icon: <BookOpen className="h-10 w-10 text-primary" />,
-      trend: "+5% from last week",
-      color: "bg-blue-50"
-    },
-    {
-      title: "Students",
-      value: students.length,
-      icon: <Users className="h-10 w-10 text-[#FFB400]" />,
-      trend: "No change",
-      color: "bg-amber-50"
-    },
-    {
-      title: "Account Status",
-      value: isSubscriber ? 'Unlimited' : (isInTrial ? 'Free Trial' : 'Free Plan'),
-      icon: <Sparkles className="h-10 w-10 text-[#28A745]" />,
-      trend: isSubscriber ? 'Unlimited lessons' : (isPersonalTrial ? `${trialDaysRemaining} day${trialDaysRemaining !== 1 ? 's' : ''} remaining` : 'Upgrade for unlimited'),
-      color: "bg-green-50"
-    },
-  ];
+  // Lessons made without a student don't show on the student home, so list the latest here.
+  const otherLessons = lessons.filter((l) => !l.studentId).slice(0, 3);
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-gray-light">
+    <div className="min-h-screen flex flex-col md:flex-row bg-[#F7F6F2]">
       <Sidebar />
 
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
 
-        <main className="flex-1 overflow-y-auto p-4 md:p-6">
-          <div className="max-w-7xl mx-auto">
-            {/* Welcome section */}
-            <div className="mb-8">
-              <h1 className="text-3xl md:text-4xl font-nunito font-bold mb-3">Welcome, {user?.fullName}!</h1>
-              <p className="text-gray-700 text-xl font-medium">Here's what's happening with your PlanWise ESL teaching</p>
-            </div>
+        <main className="flex-1 overflow-y-auto px-4 py-6 md:px-8 md:py-8 lg:px-12">
+          <div className="max-w-6xl mx-auto flex flex-col gap-7">
+            <header className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="mb-1.5 text-sm text-[#5B6473]">{format(new Date(), "EEEE d MMMM")}</p>
+                <h1 className="font-nunito text-3xl md:text-[34px] font-extrabold leading-tight text-brand-navy">
+                  {students.length > 0 ? "Who are you teaching next?" : `Welcome, ${user?.fullName?.split(" ")[0] || "teacher"}`}
+                </h1>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link href="/generate?studentId=none" className="text-sm text-[#4B5563] underline-offset-2 hover:underline">
+                  Make a lesson without a student
+                </Link>
+                {students.length > 0 && (
+                  <Link
+                    href="/students"
+                    className="inline-flex min-h-11 items-center rounded-lg border border-brand-navy bg-white px-4 text-[15px] font-semibold text-brand-navy hover:bg-[#FAFAF7]"
+                  >
+                    + Add a student
+                  </Link>
+                )}
+              </div>
+            </header>
 
             <TrialStatusBanner />
 
-            {/* The three steps that make PlanWise click; ticks itself off and disappears when done. */}
-            {user && (
-              <GettingStartedChecklist
-                userId={user.id}
-                state={{
-                  hasStudent: students.length > 0,
-                  hasLessonForStudent: lessons.some((l) => !!l.studentId),
-                  hasSecondLessonForStudent: lessons.some((l, i) => !!l.studentId && lessons.some((m, j) => j !== i && m.studentId === l.studentId)),
-                  hasStudentPage: students.some((st) => !!st.pageEnabled),
-                }}
-              />
-            )}
+            {user && <StudentHome students={students} userId={user.id} />}
 
             {/* Once a teacher has made enough lessons to judge, ask for an honest public review. */}
             {user && <ReviewRequestCard userId={user.id} totalLessons={totalLessons} />}
 
-            {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-              {stats.map((stat, index) => (
-                <Card key={index}>
-                  <CardContent className="p-6">
-                    <div className="flex items-center">
-                      <div className={`p-3 rounded-lg mr-4 ${stat.color}`}>
-                        {stat.icon}
-                      </div>
-                      <div>
-                        <p className="text-gray-600 text-lg font-medium">{stat.title}</p>
-                        <h3 className="text-3xl font-nunito font-bold my-1">{stat.value}</h3>
-                        <p className="text-sm text-gray-600">{stat.trend}</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-
-            {/* Quick Actions */}
-            <div className="mb-10">
-              <h2 className="text-2xl font-nunito font-bold mb-6">Quick Actions</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <Link href="/generate">
-                  <Button
-                    className={`w-full ${totalLessons === 0 ? 'bg-green-600 hover:bg-green-700 shadow-lg' : 'bg-primary hover:bg-primary/90'} h-auto py-5 text-center relative`}
-                  >
-                    {totalLessons === 0 && (
-                      <div className="absolute -top-2 -right-2 bg-yellow-500 text-white text-sm px-2 py-1 rounded-full font-bold">
-                        Start Here!
-                      </div>
-                    )}
-                    <div>
-                      <p className="font-bold text-lg">
-                        {totalLessons === 0 ? 'Create Your First Lesson' : 'Generate New Lesson'}
-                      </p>
-                      <p className="text-sm text-white/90 mt-1">
-                        {totalLessons === 0 ? 'Ready in 1–2 minutes' : 'For one of your students'}
-                      </p>
-                    </div>
-                  </Button>
-                </Link>
-                <Link href="/students">
-                  <Button variant="outline" className="w-full h-auto py-5 text-center">
-                    <div>
-                      <p className="font-bold text-lg">Add Student</p>
-                      <p className="text-sm text-gray-600 mt-1">Create a student profile</p>
-                    </div>
-                  </Button>
-                </Link>
-                <Link href="/buy-credits">
-                  <Button variant="outline" className="w-full h-auto py-5 text-center" disabled={isSubscriber}>
-                    <div>
-                      <p className="font-bold text-lg">
-                        {isSubscriber ? 'Unlimited Active' : 'Upgrade to Unlimited'}
-                      </p>
-                      <p className="text-sm text-gray-600 mt-1">
-                        {isSubscriber ? 'Manage in Settings' : '$19.99/mo · Cancel anytime'}
-                      </p>
-                    </div>
-                  </Button>
-                </Link>
-
-                <Link href="/history">
-                  <Button variant="outline" className="w-full h-auto py-5 text-center">
-                    <div>
-                      <p className="font-bold text-lg">Lesson History</p>
-                      <p className="text-sm text-gray-600 mt-1">View past lessons</p>
-                    </div>
-                  </Button>
-                </Link>
-              </div>
-            </div>
-
-            {/* Feature Highlights - Only shown for users with 0 lessons */}
-            {totalLessons === 0 && (
-              <div className="mb-10">
-                <h2 className="text-2xl font-nunito font-bold mb-6">What You Can Do with PLAN WISE ESL</h2>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <Card className="bg-gradient-to-br from-blue-50 to-blue-100 shadow-md">
-                    <CardContent className="p-8">
-                      <div className="flex flex-col items-center text-center">
-                        <div className="bg-blue-100 p-4 rounded-full mb-5">
-                          <Lightbulb className="h-10 w-10 text-blue-600" />
-                        </div>
-                        <h3 className="font-nunito font-bold text-xl mb-3">Complete AI-Generated Lessons</h3>
-                        <p className="text-gray-700 text-lg">Get full lessons including warm-up activities, vocabulary practice, reading comprehension, and discussion questions.</p>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card className="bg-gradient-to-br from-green-50 to-green-100 shadow-md">
-                    <CardContent className="p-8">
-                      <div className="flex flex-col items-center text-center">
-                        <div className="bg-green-100 p-4 rounded-full mb-5">
-                          <PenSquare className="h-10 w-10 text-green-600" />
-                        </div>
-                        <h3 className="font-nunito font-bold text-xl mb-3">Customized for Any Level</h3>
-                        <p className="text-gray-700 text-lg">Choose from CEFR levels A1 to C2 to match your students' proficiency with appropriate vocabulary and grammar.</p>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card className="bg-gradient-to-br from-purple-50 to-purple-100 shadow-md">
-                    <CardContent className="p-8">
-                      <div className="flex flex-col items-center text-center">
-                        <div className="bg-purple-100 p-4 rounded-full mb-5">
-                          <Award className="h-10 w-10 text-purple-600" />
-                        </div>
-                        <h3 className="font-nunito font-bold text-xl mb-3">Ready-to-Teach Format</h3>
-                        <p className="text-gray-700 text-lg">All lessons come in a clear, structured format that you can use immediately in your classroom with minimal preparation.</p>
-                      </div>
-                    </CardContent>
-                  </Card>
+            {otherLessons.length > 0 && (
+              <section aria-label="Lessons without a student" className="rounded-2xl border border-[#E4E2DB] bg-white px-7 py-5">
+                <div className="mb-3 flex items-baseline justify-between gap-3">
+                  <h2 className="text-[15px] font-semibold text-brand-navy">Lessons without a student</h2>
+                  <Link href="/history" className="text-sm text-[#4B5563] underline underline-offset-2">All lessons</Link>
                 </div>
-              </div>
+                <ul className="flex flex-col divide-y divide-[#EFEDE6]">
+                  {otherLessons.map((lesson) => (
+                    <li key={lesson.id} className="flex items-center justify-between gap-3 py-2.5">
+                      <Link href={`/lessons/${lesson.id}`} className="min-w-0 truncate text-[15px] text-brand-navy hover:underline">{lesson.title}</Link>
+                      <span className="shrink-0 text-[13px] text-[#5B6473]">{lesson.cefrLevel} · {format(new Date(lesson.createdAt), "d MMM")}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             )}
-
-            {/* Recent Activity */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Recent Lessons */}
-              <Card className="col-span-1">
-                <CardHeader>
-                  <CardTitle className="font-nunito text-2xl font-bold">Recent Lessons</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {recentLessons.length > 0 ? (
-                    <div className="space-y-5">
-                      {recentLessons.map((lesson, idx) => (
-                        <div key={idx} className="flex items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                          <div className="bg-primary/10 p-3 rounded-lg mr-4">
-                            <BookOpen className="h-6 w-6 text-primary" />
-                          </div>
-                          <div className="flex-1">
-                            <h4 className="font-bold text-lg">{lesson.title}</h4>
-                            <p className="text-sm text-gray-600 font-medium">
-                              {new Date(lesson.createdAt).toLocaleDateString()}
-                              {lesson.studentId && ` • Student #${lesson.studentId}`}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-center py-10">
-                      <BookOpen className="h-14 w-14 text-gray-300 mx-auto mb-3" />
-                      <p className="text-gray-600 text-lg font-medium mb-2">No lessons yet</p>
-                      <Link href="/generate">
-                        <Button className="mt-4 bg-primary hover:bg-primary/90 px-6 py-3 text-lg font-bold">
-                          Create Your First Lesson
-                        </Button>
-                      </Link>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Students */}
-              <Card className="col-span-1">
-                <CardHeader>
-                  <CardTitle className="font-nunito text-2xl font-bold">Your Students</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {students.length > 0 ? (
-                    <div className="space-y-5">
-                      {students.slice(0, 5).map((student: Student, idx: number) => (
-                        <div key={idx} className="flex items-center p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                          <div className="bg-amber-100 p-3 rounded-lg mr-4">
-                            <Users className="h-6 w-6 text-amber-500" />
-                          </div>
-                          <div className="flex-1">
-                            <h4 className="font-bold text-lg">{student.name}</h4>
-                            <p className="text-sm text-gray-600 font-medium">
-                              Level: {student.cefrLevel}
-                              {student.email && ` • ${student.email}`}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-center py-10">
-                      <Users className="h-14 w-14 text-gray-300 mx-auto mb-3" />
-                      <p className="text-gray-600 text-lg font-medium mb-2">No students added yet</p>
-                      <Link href="/students">
-                        <Button className="mt-4 bg-primary hover:bg-primary/90 px-6 py-3 text-lg font-bold">
-                          Add Your First Student
-                        </Button>
-                      </Link>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
           </div>
         </main>
       </div>

@@ -42,6 +42,7 @@ import { marketingPages } from "@shared/marketing-pages";
 import { buildLlmsFullTxt, getLlmsFullTxt } from "./llms-full";
 import { getConversationQuestionsPage, getConversationQuestionSitemapEntries } from "./conversation-questions";
 import { getKeepSummary } from "./keep-summary";
+import { getStudentProgress } from "./student-progress";
 import { dailyGenerationLimitFor, dailyLimitMessage, hoursUntilNextLesson } from "./daily-generation-limit";
 import {
   reserveGenerationJob,
@@ -397,6 +398,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(students);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Every student's progress at once, for the teacher home. Registered before
+  // /api/students/:id so "progress" is not read as an id.
+  app.get("/api/students/progress", ensureAuthenticated, async (req, res) => {
+    try {
+      res.json(await getStudentProgress(req.user!.id));
+    } catch (error: any) {
+      console.error("Could not load student progress:", error);
+      res.status(500).json({ message: "Could not load your students' progress" });
     }
   });
 
