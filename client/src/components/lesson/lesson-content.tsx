@@ -1849,73 +1849,6 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
     );
   };
 
-  const TeacherNotesSection = () => {
-    // Collect all teacher notes from all sections
-    const allNotes: {[key: string]: string} = {};
-    
-    if (Array.isArray(parsedContent.sections)) {
-      parsedContent.sections.forEach((section: LessonSection) => {
-        if (section && typeof section === 'object' && section.teacherNotes) {
-          // Use section type or title as the key
-          const sectionName = section.title || 
-                             (section.type && sectionDetails[section.type as SectionType] ? 
-                              sectionDetails[section.type as SectionType].label : 
-                              section.type) || 
-                             "Untitled Section";
-          
-          allNotes[sectionName] = section.teacherNotes;
-        }
-      });
-    }
-    
-    const noteKeys = Object.keys(allNotes);
-    
-    return (
-      <div className="space-y-6">
-        {/* Notes Header using SectionHeader */}
-        <SectionHeader
-          icon={FileText}
-          title="Teacher Notes"
-          description="Teaching guidance, suggestions, and additional resources"
-          color="blue"
-        />
-        
-        {noteKeys.length > 0 ? (
-          <Card>
-            <CardHeader className="bg-blue-50 border-b border-blue-100">
-              <CardTitle className="text-blue-700">Teaching Guidance</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-6">
-              <div className="space-y-6">
-                {noteKeys.map((sectionName) => (
-                  <div key={sectionName} className="p-4 border border-blue-100 rounded-lg">
-                    <h3 className="text-blue-800 font-medium mb-2 flex items-center gap-2">
-                      <FileText className="h-4 w-4" />
-                      {sectionName}
-                    </h3>
-                    <div className="pl-6 border-l-2 border-blue-100 text-gray-700">
-                      <p>{allNotes[sectionName]}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        ) : (
-          <Card>
-            <CardContent className="py-8">
-              <div className="text-center">
-                <FileText className="mx-auto h-12 w-12 text-blue-300" />
-                <h3 className="mt-4 text-lg font-medium">No teacher notes available</h3>
-                <p className="mt-2 text-sm text-gray-500">This lesson doesn't include specific teaching notes or guidance</p>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-      </div>
-    );
-  };
-
   // Get all available sections for tabs
   console.log("Original sections:", parsedContent.sections);
   
@@ -2102,9 +2035,7 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
           // Just log the sentence frames to understand what we're dealing with
           if (!sentenceFramesData) {
             console.log("No sentenceFrames data found");
-            return <div className="p-4">Sentence frames data not available or could not be found. 
-              <div className="mt-2 text-sm text-gray-500">Examining data structure for future fixes.</div>
-            </div>;
+            return null;
           }
           
           console.log("3. Structure of sentenceFramesData:", 
@@ -2284,17 +2215,6 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
       )
     },
     {
-      id: 'pronunciation',
-      label: 'Pronunciation',
-      icon: <Volume2 className="h-5 w-5" />,
-      render: (
-        (() => {
-          if (!hasSectionType('pronunciation')) return null;
-          return <div className="p-4">Pronunciation practice integrated in vocabulary warm-up</div>;
-        })()
-      )
-    },
-    {
       id: 'quiz',
       label: 'Quiz',
       icon: <HelpCircle className="h-5 w-5" />,
@@ -2302,17 +2222,6 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
         (() => {
           if (!hasSectionType('quiz')) return null;
           return <QuizExtractor content={parsedContent} />;
-        })()
-      )
-    },
-    {
-      id: 'notes',
-      label: 'Teacher Notes',
-      icon: <FileText className="h-5 w-5" />,
-      render: (
-        (() => {
-          if (!hasSectionType('notes')) return null;
-          return <TeacherNotesSection />;
         })()
       )
     }
@@ -2346,16 +2255,11 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
       {/* Lesson header */}
       <div className="mb-8">
         <h1 className="text-2xl md:text-3xl font-bold mb-2">{parsedContent.title}</h1>
-        <div className="flex flex-wrap gap-2 mb-4">
-          <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
-            Level: {parsedContent.level}
-          </span>
-          <span className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm">
-            Focus: {parsedContent.focus}
-          </span>
-          <span className="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm">
-            Time: {parsedContent.estimatedTime} minutes
-          </span>
+        <div className="flex flex-wrap gap-2 mb-4 text-sm text-gray-600">
+          <span className="px-3 py-1 bg-gray-100 rounded-full">Level {parsedContent.level}</span>
+          {parsedContent.estimatedTime ? (
+            <span className="px-3 py-1 bg-gray-100 rounded-full">About {parsedContent.estimatedTime} minutes</span>
+          ) : null}
         </div>
       </div>
       
@@ -2369,7 +2273,7 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
 
       {/* Tabbed interface - styled based on template images */}
       <Tabs id="lesson-sections" value={activeTab} onValueChange={setActiveTab} className="mt-4 relative scroll-mt-4">
-        <TabsList className="flex overflow-x-auto whitespace-nowrap justify-start p-1 h-auto rounded-lg bg-gray-100 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        <TabsList className="flex flex-wrap justify-start gap-1 p-1 h-auto rounded-lg bg-gray-100">
           {availableRenderTree.map((item) => {
               return (
                 <TabsTrigger 
