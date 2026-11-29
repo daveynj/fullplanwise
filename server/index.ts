@@ -9,6 +9,7 @@ import { databaseConfig, pool } from './db';
 import { verifyManagedDatabaseCutover } from './database-cutover';
 import { ensureDatabaseIndexes } from './db-indexes';
 import { scheduleSubscriptionSync } from './subscription-sync';
+import { scheduleNextClassEmails } from './next-class-email';
 import { billingFailureStatus, startBillingHealthChecks } from './billing-health';
 import { captureRegistrationBody } from './registration-gateway';
 
@@ -188,6 +189,8 @@ app.use((req, res, next) => {
     void initStripe();
     // Production only: regularly correct PlanWise subscription tiers from Stripe.
     scheduleSubscriptionSync();
+    // Production only, and only once NEXT_CLASS_EMAILS=on after 14 Dec 2026.
+    scheduleNextClassEmails();
     if (process.env.NODE_ENV === "production") startBillingHealthChecks();
   });
 })();
