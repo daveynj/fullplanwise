@@ -3,9 +3,11 @@
 // In class, the student often drives: the teacher sends the lesson link
 // before class, the student opens it, shares their screen and presses Next.
 // The teacher's presenter (/teach/:id) follows along by reading the stage the
-// class screen last reported. Nothing is stored in the database: a stage is
-// only useful for the next few minutes, and a restart simply means the
-// presenter waits for the next "Next" press.
+// class screen last reported. The stage itself stays in memory: it is only
+// useful for the next few minutes, and a restart simply means the presenter
+// waits for the next "Next" press. What lasts (that a class was opened and
+// reached its last stage) is saved by the recordStage callback
+// (server/class-loop.ts).
 import type { Express, Request, Response, NextFunction } from "express";
 
 export interface ClassStage {
@@ -50,6 +52,35 @@ export class ClassStageStore {
   }
 }
 
+/**
+ * A simple per-address limit for the unauthenticated stage report: a class
+ * screen reports once per "Next" press, so 60 a minute is far more than any
+ * class needs. In memory, per server; the oldest addresses are dropped first.
+ */
+export class IpRateLimiter {
+  private hits = new Map<string, { count: number; windowStart: number }>();
+
+  constructor(
+    private readonly limit = 60,
+    private readonly windowMs = 60_000,
+    private readonly maxKeys = 10_000,
+  ) {}
+
+  allow(key: string, now = Date.now()): boolean {
+    const entry = this.hits.get(key);
+    if (!entry || now - entry.windowStart >= this.windowMs) {
+      this.hits.delete(key);
+      this.hits.set(key, { count: 1, windowStart: now });
+      while (this.hits.size > this.maxKeys) {
+        this.hits.delete(this.hits.keys().next().value as string);
+      }
+      return true;
+    }
+    entry.count += 1;
+    return entry.count <= this.limit;
+  }
+}
+
 /** Validates what a class screen reports. Returns null for anything malformed. */
 export function parseStageReport(body: unknown, now = Date.now()): ClassStage | null {
   if (!body || typeof body !== "object") return null;
@@ -73,14 +104,21 @@ export function registerClassStageRoutes(
     ensureAuthenticated: (req: Request, res: Response, next: NextFunction) => void;
     parseId: (raw: string) => number | null;
     store?: ClassStageStore;
+    limiter?: IpRateLimiter;
+    /** Called after a stage is accepted, to save the lasting class events. Must not throw. */
+    recordStage?: (lessonId: number, stage: ClassStage) => void;
   },
 ) {
   const store = deps.store ?? new ClassStageStore();
+  const limiter = deps.limiter ?? new IpRateLimiter();
 
   // The class screen reports the stage it just opened. Anyone who can open
   // the lesson link can report (the student usually isn't signed in), so the
   // lesson must be shared by link or published, or the caller must own it.
   app.post("/api/class/:id/stage", async (req, res) => {
+    if (!limiter.allow(req.ip || req.socket.remoteAddress || "unknown")) {
+      return res.status(429).json({ message: "Too many stage reports" });
+    }
     const lessonId = deps.parseId(req.params.id);
     const stage = parseStageReport(req.body);
     if (lessonId === null || !stage) return res.status(400).json({ message: "Invalid stage" });
@@ -92,6 +130,11 @@ export function registerClassStageRoutes(
         return res.status(404).json({ message: "Lesson not found" });
       }
       store.set(lessonId, stage);
+      try {
+        deps.recordStage?.(lessonId, stage);
+      } catch (error) {
+        console.error("Could not save the class event:", error);
+      }
       res.status(204).end();
     } catch (error) {
       console.error("Could not record the class stage:", error);

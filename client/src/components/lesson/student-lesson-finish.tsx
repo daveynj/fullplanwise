@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { trackEvent } from "@/lib/analytics";
 import { isLessonDone, LESSON_STATUS_DONE } from "@shared/student-page";
+import { SendStudentPageButton } from "@/components/student/send-student-page-button";
+import { ClassFeedback } from "@/components/lesson/class-feedback";
 
 interface StudentLessonRow {
   id: number;
@@ -23,39 +25,69 @@ export function nextLessonHref(studentId: number): string {
 }
 
 /**
+ * "We did this": marks a lesson on a student's list as done, so its words join
+ * the student's list, and refreshes everything that shows it. Used at the end
+ * of the lesson, on the presenter and on the teacher home's "Taught it?" row.
+ */
+export function useMarkLessonDone(location: string) {
+  return useMutation({
+    mutationFn: async ({ assignmentId }: { assignmentId: number; studentId: number; lessonId?: number }) => {
+      const res = await apiRequest("PUT", `/api/students/lessons/${assignmentId}/status`, { status: LESSON_STATUS_DONE });
+      return (await res.json()) as { wordsAdded?: number };
+    },
+    onSuccess: (result, { studentId, lessonId }) => {
+      trackEvent("lesson_marked_done", { words_added: result?.wordsAdded ?? 0, location });
+      void queryClient.invalidateQueries({ queryKey: [`/api/students/${studentId}/lessons`] });
+      void queryClient.invalidateQueries({ queryKey: [`/api/students/${studentId}/vocabulary`] });
+      void queryClient.invalidateQueries({ queryKey: ["/api/students/progress"] });
+      void queryClient.invalidateQueries({ queryKey: ["/api/taught-it"] });
+      if (lessonId !== undefined) void queryClient.invalidateQueries({ queryKey: [`/api/lessons/${lessonId}/student-memory`] });
+    },
+  });
+}
+
+/**
  * The end of a lesson the teacher made for one of their students: the moment
  * class finishes. "We did this" adds the lesson's words to the student's list,
  * then the next lesson is one click away. This is the step that makes the
  * student's second lesson build on the first, so it sits where the teacher
  * already is instead of on the student's page.
+ *
+ * variant "class-end" is the presenter at the last stage of today's route: a
+ * large "Class finished? We did this", then "Send <Name> their page", "Make
+ * <Name>'s next lesson" and "How did the class go?".
  */
-export function StudentLessonFinish({ lessonId, studentId }: { lessonId: number; studentId: number }) {
+export function StudentLessonFinish({
+  lessonId,
+  studentId,
+  variant = "lesson-end",
+  onDone,
+}: {
+  lessonId: number;
+  studentId: number;
+  variant?: "lesson-end" | "class-end";
+  /** Called once "We did this" has saved. */
+  onDone?: () => void;
+}) {
+  const classEnd = variant === "class-end";
+  const location = classEnd ? "presenter_class_end" : "lesson_end";
   const { data: student } = useQuery<{ name: string }>({ queryKey: [`/api/students/${studentId}`] });
   const { data: rows } = useQuery<StudentLessonRow[]>({ queryKey: [`/api/students/${studentId}/lessons`] });
-  const mark = useMutation({
-    mutationFn: async (assignmentId: number) => {
-      const res = await apiRequest("PUT", `/api/students/lessons/${assignmentId}/status`, { status: LESSON_STATUS_DONE });
-      return (await res.json()) as { wordsAdded?: number };
-    },
-    onSuccess: (result) => {
-      trackEvent("lesson_marked_done", { words_added: result?.wordsAdded ?? 0, location: "lesson_end" });
-      void queryClient.invalidateQueries({ queryKey: [`/api/students/${studentId}/lessons`] });
-      void queryClient.invalidateQueries({ queryKey: [`/api/students/${studentId}/vocabulary`] });
-      void queryClient.invalidateQueries({ queryKey: [`/api/lessons/${lessonId}/student-memory`] });
-    },
-  });
+  const mark = useMarkLessonDone(location);
 
   if (!student || !rows) return null;
   const name = student.name;
   const row = assignmentForLesson(rows, lessonId);
   const done = mark.isSuccess || (row !== null && isLessonDone(row.status));
   const added = mark.data?.wordsAdded ?? 0;
+  const markDone = (assignmentId: number) =>
+    mark.mutate({ assignmentId, studentId, lessonId }, { onSuccess: () => onDone?.() });
 
   const nextLink = (
-    <Button asChild>
+    <Button asChild variant={classEnd && done ? "outline" : "default"} size={classEnd ? "lg" : "default"} className={classEnd ? "px-5" : undefined}>
       <Link
         href={nextLessonHref(studentId)}
-        onClick={() => trackEvent("next_lesson_clicked", { location: "lesson_end", marked_done: done })}
+        onClick={() => trackEvent("next_lesson_clicked", { location, marked_done: done })}
       >
         Make {name}’s next lesson <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
       </Link>
@@ -66,6 +98,57 @@ export function StudentLessonFinish({ lessonId, studentId }: { lessonId: number;
       {name}’s page
     </Link>
   );
+  const savedLine = mark.isSuccess
+    ? added > 0
+      ? `Saved: ${added} new ${added === 1 ? "word" : "words"} added to ${name}’s list.`
+      : `Saved: these words were already on ${name}’s list.`
+    : `You’ve taught this one with ${name}.`;
+
+  if (classEnd) {
+    return (
+      <section aria-label={`End of class with ${name}`} className="space-y-4 p-4" data-testid="class-end">
+        {done ? (
+          <>
+            <p className="flex items-start gap-2 text-lg font-semibold text-gray-900">
+              <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
+              {savedLine}
+            </p>
+            <p className="text-sm text-gray-700">{name}’s next lesson skips the words they already know.</p>
+            <div className="flex flex-col items-start gap-3">
+              <SendStudentPageButton studentId={studentId} studentName={name} lessonId={lessonId} when="after_class" location="presenter_class_end" />
+              {nextLink}
+            </div>
+            <ClassFeedback lessonId={lessonId} studentId={studentId} />
+          </>
+        ) : row ? (
+          <>
+            <Button
+              type="button"
+              onClick={() => markDone(row.id)}
+              disabled={mark.isPending}
+              className="h-auto w-full flex-col gap-0.5 whitespace-normal rounded-xl bg-brand-yellow py-5 text-brand-navy hover:bg-brand-yellow-light"
+            >
+              <span className="text-base font-semibold">Class finished?</span>{" "}
+              <span className="text-2xl font-bold">{mark.isPending ? "Saving…" : "We did this"}</span>
+            </Button>
+            <p className="text-sm text-gray-700">
+              One tap saves this lesson’s words to {name}’s list and flashcards, so the next lesson won’t teach them again.
+            </p>
+            {mark.isError && (
+              <p className="text-sm text-red-700" role="alert">
+                That didn’t save. Try again, or mark it on {name}’s page.
+              </p>
+            )}
+          </>
+        ) : (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {nextLink}
+            {studentLink}
+          </div>
+        )}
+      </section>
+    );
+  }
 
   return (
     <section
@@ -77,11 +160,7 @@ export function StudentLessonFinish({ lessonId, studentId }: { lessonId: number;
         <>
           <p className="flex items-start gap-2 font-semibold text-gray-900">
             <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
-            {mark.isSuccess
-              ? added > 0
-                ? `Saved: ${added} new ${added === 1 ? "word" : "words"} added to ${name}’s list.`
-                : `Saved: these words were already on ${name}’s list.`
-              : `You’ve taught this one with ${name}.`}
+            {savedLine}
           </p>
           <p className="mt-1 text-sm text-gray-700">
             {name}’s next lesson skips the words they already know and can bring some back in the reading.
@@ -103,7 +182,7 @@ export function StudentLessonFinish({ lessonId, studentId }: { lessonId: number;
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
             {row ? (
-              <Button type="button" onClick={() => mark.mutate(row.id)} disabled={mark.isPending}>
+              <Button type="button" onClick={() => markDone(row.id)} disabled={mark.isPending}>
                 {mark.isPending ? "Saving…" : "We did this"}
               </Button>
             ) : (
