@@ -1,6 +1,7 @@
 import { Link } from 'wouter';
 import { footer } from '@shared/homepage-content';
 import { publicNav } from '@shared/marketing-pages';
+import { CookieSettingsLink } from '@/components/consent-bar';
 
 /** Footer for public information pages; same links and wording as the homepage footer. */
 export function PublicFooter() {
@@ -30,6 +31,9 @@ export function PublicFooter() {
                 : <Link href={l.href} className="text-white/60 hover:text-white">{l.label}</Link>}
             </li>
           ))}
+          <li>
+            <CookieSettingsLink className="text-white/60 hover:text-white" />
+          </li>
         </ul>
       </div>
       <p className="container mx-auto px-6 mt-8 text-white/40 text-sm">{footer.copyright}</p>

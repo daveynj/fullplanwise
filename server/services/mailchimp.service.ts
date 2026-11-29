@@ -130,6 +130,24 @@ export class MailchimpService {
   }
 
   /**
+   * Archives a member (Mailchimp's "archive" removes them from the audience
+   * and stops all emails). People not on the list come back as notOnList.
+   */
+  public async archiveMember(email: string): Promise<{ success: boolean; notOnList?: boolean; error?: string }> {
+    if (!this.initialized) {
+      return { success: false, error: 'Service not initialized' };
+    }
+    try {
+      await this.client.lists.deleteListMember(this.listId, subscriberHash(email));
+      return { success: true };
+    } catch (error: any) {
+      const status = error?.status ?? error?.response?.status;
+      if (status === 404) return { success: false, notOnList: true };
+      return { success: false, error: error?.message || 'Unknown error occurred' };
+    }
+  }
+
+  /**
    * Check if the service is properly initialized
    */
   public isInitialized(): boolean {

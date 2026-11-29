@@ -45,6 +45,7 @@ import { z } from "zod";
 import { User, Settings, Bell, Lock, Loader2, CreditCard, Calendar, Badge, Gift, Check, ExternalLink, Sparkles } from "lucide-react";
 import { useTrialStatus } from "@/hooks/use-trial-status";
 import { CancelSubscriptionButton } from "@/components/cancel-subscription";
+import { DeleteAccountButton } from "@/components/delete-account-dialog";
 import { SELECTABLE_MODELS } from "@shared/aiModels";
 
 // Profile update schema
@@ -633,10 +634,10 @@ export default function SettingsPage() {
                     <div>
                       <h3 className="font-semibold">Delete Account</h3>
                       <p className="text-sm text-gray-500">
-                        To delete your account and all your students' data, email{" "}
-                        <a href="mailto:dave@planwiseesl.com" className="underline">dave@planwiseesl.com</a>. It's done within 30 days.
+                        Permanently deletes your account, your students and their words and history, and your lessons.
                       </p>
                     </div>
+                    {!user?.isAdmin && <DeleteAccountButton />}
                   </div>
                 </CardContent>
               </Card>

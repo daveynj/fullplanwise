@@ -118,6 +118,22 @@
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
+      // Google Consent Mode v2: everything is denied until the visitor accepts
+      // (see client/src/lib/analytics-consent.ts). This must stay before 'config'.
+      gtag('consent', 'default', {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        wait_for_update: 500
+      });
+      try {
+        // A saved "Accept" applies, except on a student's page and the class screen.
+        var studentFacing = /^\/s(\/|$)/.test(location.pathname) || /[?&]class=1(&|$)/.test(location.search);
+        if (!studentFacing && localStorage.getItem('planwise_analytics_consent') === 'granted') {
+          gtag('consent', 'update', { analytics_storage: 'granted' });
+        }
+      } catch (e) {}
       gtag('js', new Date());
       gtag('config', 'G-ZEF2MFWWF6');
     </script>
