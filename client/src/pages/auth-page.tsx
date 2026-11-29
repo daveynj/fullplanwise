@@ -119,7 +119,7 @@ export default function AuthPage() {
         <div className="sm:mx-auto sm:w-full sm:max-w-md">
           <Link href="/" className="flex items-center justify-center mb-6 group">
             <img src="/PlanWise_ESL_logo.png" alt="PlanWise ESL logo" className="h-12 w-auto" />
-            <span className="text-center text-3xl font-nunito font-bold text-brand-navy ml-3 uppercase tracking-tight">
+            <span className="text-center text-3xl font-nunito font-bold text-brand-navy ml-3 tracking-tight">
               PlanWise ESL
             </span>
           </Link>

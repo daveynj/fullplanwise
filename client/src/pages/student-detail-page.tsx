@@ -303,7 +303,7 @@ export default function StudentDetailPage() {
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between">
                   <div className="flex items-center">
                     <Avatar className="h-12 w-12 mr-4">
-                      <AvatarFallback className="bg-primary text-white">
+                      <AvatarFallback className="bg-primary text-brand-navy">
                         {getInitials(student.name)}
                       </AvatarFallback>
                     </Avatar>
