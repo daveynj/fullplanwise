@@ -345,9 +345,16 @@ export default function LandingPage() {
                   ))}
                 </ul>
 
-                <p className="mb-8 mx-auto lg:mx-0 max-w-lg text-left text-slate-600 text-sm leading-relaxed">
+                <p className="mb-4 mx-auto lg:mx-0 max-w-lg text-left text-slate-600 text-sm leading-relaxed">
                   {hero.chatgptLine}
                 </p>
+
+                <figure className="mb-8 mx-auto lg:mx-0 max-w-lg text-left border-l-4 border-amber-300 pl-4">
+                  <blockquote className="text-slate-700 text-sm italic leading-relaxed">
+                    &ldquo;{hero.teacherQuote.text}&rdquo;
+                  </blockquote>
+                  <figcaption className="mt-1 text-xs text-slate-500">{hero.teacherQuote.attribution}</figcaption>
+                </figure>
 
                 {/* Interactive Hero Lesson Starter: carries topic + level straight into /generate after 3-field signup */}
                 <form
