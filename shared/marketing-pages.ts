@@ -264,8 +264,8 @@ const about: MarketingPage = {
       bullets: [
         '**Teaching English since 2015,** with over 2,000 students taught, many of whom stay with me for years.',
         '**One-to-one, online, every week:** I teach private conversation lessons six days a week from Cambodia, mostly to working professionals at B1 and above, in finance, healthcare, sales, engineering, IT and law.',
-        '**Qualifications:** a TEFL certificate, and a BA in Business Administration from the University of Southampton.',
-        '**Before teaching,** 13 years in financial sales, including at HSBC. It is why I know what a real meeting, pitch or client call sounds like, and it shapes the business English lessons PlanWise makes.',
+        '**Qualifications:** a 120-hour TEFL certificate, and a BA in Business Administration from the University of Southampton.',
+        '**Before teaching,** 13 years in business lending in the UK, including at HSBC. It is why I know what a real meeting, pitch or client call sounds like, and it shapes the business English lessons PlanWise makes.',
       ],
       paragraphs: [
         'You can see my teaching, and read my students’ reviews, on my tutoring site, [speakwithdave.com](https://speakwithdave.com).',

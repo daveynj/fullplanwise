@@ -79,7 +79,7 @@ export const founderPerson = {
   nationality: 'British',
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'University of Southampton' },
   hasCredential: [
-    { '@type': 'EducationalOccupationalCredential', name: 'TEFL certificate (Teaching English as a Foreign Language)' },
+    { '@type': 'EducationalOccupationalCredential', name: '120-hour TEFL certificate (Teaching English as a Foreign Language)' },
     { '@type': 'EducationalOccupationalCredential', name: 'BA Business Administration, University of Southampton' },
   ],
   knowsAbout: ['Teaching English as a foreign language', 'One-to-one English conversation lessons', 'Business English', 'CEFR'],
