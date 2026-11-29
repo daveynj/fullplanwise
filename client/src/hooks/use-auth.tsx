@@ -9,6 +9,7 @@ import { insertUserSchema, User as SelectUser, InsertUser } from "@shared/schema
 import { getQueryFn, apiRequest, queryClient } from "../lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { registrationErrorMessage } from "@/lib/registration-error";
+import { getFirstTouch } from "@/lib/signup-source";
 
 type AuthContextType = {
   user: SelectUser | null;
@@ -56,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const registerMutation = useMutation({
     mutationFn: async (credentials: InsertUser) => {
-      const res = await apiRequest("POST", "/api/register", credentials);
+      const res = await apiRequest("POST", "/api/register", { ...credentials, signupSource: getFirstTouch() });
       const user = await res.json();
       // The server reports sign-ups to GA itself (ad blockers can't lose
       // those); send it from the browser only when the server couldn't.
