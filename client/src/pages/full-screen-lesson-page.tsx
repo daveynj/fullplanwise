@@ -21,6 +21,8 @@ import { lessonPath } from "@shared/lesson-url";
 import { trackEvent } from "@/lib/analytics";
 import { readClassParams } from "@shared/teaching-guide";
 import { Presentation } from "lucide-react";
+import { TeachFreeLesson } from "@/components/lesson/teach-free-lesson";
+import { isLibraryCopy, wantsTeachPicker } from "@shared/library-teach";
 
 class LessonNotFoundError extends Error {
   constructor() {
@@ -353,7 +355,8 @@ export default function FullScreenLessonPage() {
       {/* Main content */}
       <main className="flex-1 overflow-y-auto bg-white">
         <div className="flex-1 overflow-y-auto p-3 sm:p-6">
-            {isOwner && lesson.studentId && !isFullScreen && showExtras && (
+            {/* A library copy wasn't made around the student's words, so it doesn't claim to build on them. */}
+            {isOwner && lesson.studentId && !isLibraryCopy(lesson) && !isFullScreen && showExtras && (
               <StudentMemoryNoteBanner lessonId={lesson.id} studentId={lesson.studentId} />
             )}
             {parsedContent && (
@@ -371,6 +374,16 @@ export default function FullScreenLessonPage() {
                     questionsHref={questionsHref}
                     tutorLink={tutorLink}
                     topicQuestions={topicQuestions}
+                    teach={
+                      <TeachFreeLesson
+                        lessonId={lesson.id}
+                        lessonPath={lessonPath(lesson)}
+                        title={lesson.title}
+                        level={lesson.cefrLevel}
+                        signedIn={!!user}
+                        autoOpen={!!user && wantsTeachPicker(window.location.search)}
+                      />
+                    }
                     onStart={() => document.getElementById("lesson-sections")?.scrollIntoView({ behavior: "smooth", block: "start" })}
                   />
                 ) : undefined}
