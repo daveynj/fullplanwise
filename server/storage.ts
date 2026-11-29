@@ -1583,13 +1583,16 @@ export class DatabaseStorage implements IStorage {
         return false;
       }
 
-      // Remove vocabulary associated with this specific assignment
-      await db.delete(studentVocabulary)
-        .where(and(
-          eq(studentVocabulary.studentId, studentId),
-          eq(studentVocabulary.lessonId, assignment.lessonId)
-        ));
-      console.log(`Removed vocabulary for student ${studentId}, lesson ${assignment.lessonId} (assignment ${assignmentId})`);
+      // The lesson's words leave the student's list, unless the student also
+      // has this lesson done under another assignment: those words are its.
+      if (!(await this.hasOtherDoneAssignment(studentId, assignment.lessonId, assignmentId))) {
+        await db.delete(studentVocabulary)
+          .where(and(
+            eq(studentVocabulary.studentId, studentId),
+            eq(studentVocabulary.lessonId, assignment.lessonId)
+          ));
+        console.log(`Removed vocabulary for student ${studentId}, lesson ${assignment.lessonId} (assignment ${assignmentId})`);
+      }
 
       // Remove the specific lesson assignment
       await db.delete(studentLessons)
@@ -1618,6 +1621,25 @@ export class DatabaseStorage implements IStorage {
       console.error('Error checking lesson assignment:', error);
       throw error;
     }
+  }
+
+  /**
+   * Whether the student has this lesson done under an assignment other than
+   * this one. Words are stored per lesson, not per assignment, so removing or
+   * undoing one copy of a lesson must not take the words of a copy that is done.
+   */
+  private async hasOtherDoneAssignment(studentId: number, lessonId: number, assignmentId: number): Promise<boolean> {
+    const [other] = await db
+      .select({ id: studentLessons.id })
+      .from(studentLessons)
+      .where(and(
+        eq(studentLessons.studentId, studentId),
+        eq(studentLessons.lessonId, lessonId),
+        ne(studentLessons.id, assignmentId),
+        eq(studentLessons.status, LESSON_STATUS_DONE)
+      ))
+      .limit(1);
+    return !!other;
   }
 
   async getStudentLessonAssignment(assignmentId: number): Promise<StudentLesson | undefined> {
@@ -1663,11 +1685,13 @@ export class DatabaseStorage implements IStorage {
     if (!existing) throw new Error("Lesson assignment not found");
     if (!isLessonDone(existing.status)) return existing;
 
-    await db.delete(studentVocabulary)
-      .where(and(
-        eq(studentVocabulary.studentId, existing.studentId),
-        eq(studentVocabulary.lessonId, existing.lessonId)
-      ));
+    if (!(await this.hasOtherDoneAssignment(existing.studentId, existing.lessonId, assignmentId))) {
+      await db.delete(studentVocabulary)
+        .where(and(
+          eq(studentVocabulary.studentId, existing.studentId),
+          eq(studentVocabulary.lessonId, existing.lessonId)
+        ));
+    }
     const [assignment] = await db
       .update(studentLessons)
       .set({ status: LESSON_STATUS_PLANNED, completedAt: null })

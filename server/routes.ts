@@ -1477,6 +1477,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Unauthorized access to student" });
       }
 
+      // The same lesson twice for one student would share one set of words.
+      if (await storage.checkLessonAssignment(student.id, lessonId)) {
+        return res.status(409).json({ message: "This lesson is already assigned to this student" });
+      }
+
       // Plan the lesson for the student; its words join their list when the
       // teacher marks it done.
       console.log(`Assigning lesson ${lessonId} to student ${studentId}`);

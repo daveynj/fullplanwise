@@ -238,6 +238,13 @@ describe("the teacher's controls", () => {
     expect(mockStorage.markStudentLessonDone).toHaveBeenCalledTimes(1);
   });
 
+  it("won't give a student the same lesson twice from the library (both copies would share one set of words)", async () => {
+    currentUserId = OWNER_ID;
+    const res = await send("PUT", "/api/lessons/42/assign", { studentId: 5 });
+    expect(res.status).toBe(409);
+    expect(mockStorage.assignLessonToStudent).not.toHaveBeenCalled();
+  });
+
   it("won't attach another teacher's lesson to a student", async () => {
     currentUserId = OWNER_ID;
     const res = await send("POST", "/api/students/5/lessons", { lessonId: 99 });
