@@ -10,7 +10,9 @@ export const siteFacts = {
   alternateNames: ['PlanWise', 'PlanwiseESL', 'Plan Wise ESL', 'Planwise ESL'],
   url: 'https://planwiseesl.com',
   founder: 'Dave Jackson',
-  founderRole: 'ESL teacher and founder of PlanWise ESL',
+  // Dave, 29 Nov 2026: "both English teacher and tech founder" (mostly pivoting to tech for the English teaching and
+  // learning market). Matches speakwithdave.com's "British English teacher".
+  founderRole: 'British English teacher and tech founder of PlanWise ESL',
   /** Dave's own tutoring site, where his background and student reviews live. */
   founderSite: 'https://speakwithdave.com',
   /** Price of the Unlimited plan. */
