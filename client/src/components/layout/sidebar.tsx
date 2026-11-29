@@ -21,7 +21,7 @@ export function Sidebar() {
 
   const navItems = [
     { path: "/dashboard", label: "Dashboard", icon: <Home className="mr-3 text-2xl" /> },
-    { path: "/generate", label: "Generate Lesson", icon: <Wand2 className="mr-3 text-2xl" /> },
+    { path: "/generate", label: "Make a lesson", icon: <Wand2 className="mr-3 text-2xl" /> },
     { path: "/history", label: "My Lessons", icon: <Book className="mr-3 text-2xl" /> },
     { path: "/public-library", label: "Public Library", icon: <Library className="mr-3 text-2xl" /> },
     { path: "/students", label: "Students", icon: <Users className="mr-3 text-2xl" /> },

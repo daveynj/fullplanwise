@@ -2265,7 +2265,8 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
         <h1 className="text-2xl md:text-3xl font-bold mb-2">{parsedContent.title}</h1>
         <div className="flex flex-wrap gap-2 mb-4 text-sm text-gray-600">
           <span className="px-3 py-1 bg-gray-100 rounded-full">Level {parsedContent.level}</span>
-          {parsedContent.estimatedTime ? (
+          {/* On a class link the route sets the length, not the full lesson's hour. */}
+          {parsedContent.estimatedTime && !classMode ? (
             <span className="px-3 py-1 bg-gray-100 rounded-full">About {parsedContent.estimatedTime} minutes</span>
           ) : null}
         </div>
