@@ -196,7 +196,7 @@ export default function LessonHistoryPage() {
         setFallbackData(result);
         toast({
           title: "Lessons refreshed",
-          description: "Lesson library has been manually refreshed",
+          description: "My Lessons has been refreshed",
         });
       })
       .finally(() => {
@@ -478,7 +478,7 @@ export default function LessonHistoryPage() {
               <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
                 <div>
                   <h1 className="text-2xl md:text-3xl font-nunito font-bold">
-                    {isViewingOtherUser ? "User's Lesson Library" : "Lesson Library"}
+                    {isViewingOtherUser ? "User's Lessons" : "My Lessons"}
                   </h1>
                   <p className="text-gray-600">
                     {isViewingOtherUser ? "Viewing another user's lessons" : "All your created lessons in one place"}
@@ -643,9 +643,9 @@ export default function LessonHistoryPage() {
                                   <span className="text-sm text-gray-500">
                                     {lesson.createdAt ? formatDate(lesson.createdAt) : 'No date'}
                                   </span>
-                                  {lesson.studentId && (
+                                  {lesson.studentId && studentNames.get(lesson.studentId) && (
                                     <Badge variant="outline" className="bg-gray-100">
-                                      Student #{lesson.studentId}
+                                      {studentNames.get(lesson.studentId)}
                                     </Badge>
                                   )}
                                   {madeBy.get(lesson.id) && (
@@ -842,7 +842,7 @@ export default function LessonHistoryPage() {
                           <Label htmlFor="delete_all" className="cursor-pointer flex-1">
                             <div className="font-semibold text-sm">Delete lesson and vocabulary</div>
                             <div className="text-xs text-gray-600 mt-1">
-                              Remove the lesson from library and delete all vocabulary words from student profiles. 
+                              Remove the lesson from your lessons and delete all vocabulary words from student profiles. 
                               Use this for a complete cleanup.
                             </div>
                           </Label>
@@ -853,7 +853,7 @@ export default function LessonHistoryPage() {
                           <Label htmlFor="keep_vocabulary" className="cursor-pointer flex-1">
                             <div className="font-semibold text-sm">Delete lesson, keep vocabulary</div>
                             <div className="text-xs text-gray-600 mt-1">
-                              Remove the lesson from library but preserve vocabulary in student profiles as standalone words.
+                              Remove the lesson from your lessons but preserve vocabulary in student profiles as standalone words.
                               Students keep their progress.
                             </div>
                           </Label>
@@ -862,7 +862,7 @@ export default function LessonHistoryPage() {
                     </>
                   ) : (
                     <div className="text-sm text-gray-600">
-                      This lesson has no student assignments and will be permanently removed from your library.
+                      This lesson has no student assignments and will be permanently removed from your lessons.
                     </div>
                   )}
                 </>

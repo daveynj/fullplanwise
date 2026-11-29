@@ -89,7 +89,7 @@ export function StudentCard({ student, requests, onDelete }: StudentCardProps) {
                     Create Lesson
                   </DropdownMenuItem>
                 </Link>
-                <Link href={`/students/${student.id}/edit`}>
+                <Link href={`/students/${student.id}`}>
                   <DropdownMenuItem className="cursor-pointer">
                     <Pencil className="mr-2 h-4 w-4" />
                     Edit

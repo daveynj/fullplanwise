@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("./db", () => ({ db: { execute: vi.fn() } }));
 
-import { buildMemoryNote, targetWordsOf } from "./student-memory-note";
+import { buildMemoryNote, targetWordsOf, EARLIER_WORD_LIST_LIMIT } from "./student-memory-note";
 
 const lesson = {
   sections: [
@@ -20,7 +20,12 @@ describe("student memory note", () => {
   it("counts earlier words not taught again, and finds the ones back in the reading", () => {
     const note = buildMemoryNote(lesson, ["Hedge", "caveat", "contingency", "hedge", "scrutiny"], "Maya");
     // scrutiny is taught again in this lesson, so it isn't counted as built on.
-    expect(note).toEqual({ studentName: "Maya", earlierWords: 3, reusedInReading: ["hedge", "caveat"] });
+    expect(note).toEqual({
+      studentName: "Maya",
+      earlierWords: 3,
+      reusedInReading: ["hedge", "caveat"],
+      earlierWordList: ["hedge", "caveat", "contingency"],
+    });
   });
 
   it("matches whole words only", () => {
@@ -30,6 +35,14 @@ describe("student memory note", () => {
   });
 
   it("is empty for a first lesson", () => {
-    expect(buildMemoryNote(lesson, [], "Ana")).toEqual({ studentName: "Ana", earlierWords: 0, reusedInReading: [] });
+    expect(buildMemoryNote(lesson, [], "Ana")).toEqual({ studentName: "Ana", earlierWords: 0, reusedInReading: [], earlierWordList: [] });
+  });
+
+  it("names at most 40 earlier words, and still counts them all", () => {
+    const many = Array.from({ length: 55 }, (_, i) => `word${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + Math.floor(i / 26))}`);
+    const note = buildMemoryNote(lesson, many, "Ana");
+    expect(note.earlierWords).toBe(55);
+    expect(note.earlierWordList).toHaveLength(EARLIER_WORD_LIST_LIMIT);
+    expect(note.earlierWordList[0]).toBe(many[0]);
   });
 });

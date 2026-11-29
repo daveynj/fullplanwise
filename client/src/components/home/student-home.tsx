@@ -43,9 +43,9 @@ export type StudentStatusTone = "pending" | "ready" | "new";
 
 /** The one-line status shown under each student's name. */
 export function studentStatus(progress: StudentProgress | undefined): { label: string; tone: StudentStatusTone } {
-  if (!progress || progress.lessonCount === 0) return { label: "New · no lessons yet", tone: "new" };
-  if (progress.untaughtCount > 0) return { label: "Lesson ready · not taught yet", tone: "pending" };
-  return { label: "Ready for the next lesson", tone: "ready" };
+  if (!progress || progress.lessonCount === 0) return { label: "New", tone: "new" };
+  if (progress.untaughtCount > 0) return { label: "Not taught yet", tone: "pending" };
+  return { label: "Ready for next lesson", tone: "ready" };
 }
 
 /**
@@ -133,7 +133,7 @@ export function StudentHome({ students, userId }: { students: Student[]; userId:
                       <span className="truncate text-base font-semibold text-brand-navy">{student.name}</span>
                       <span className="text-sm text-[#5B6473]">{student.cefrLevel}</span>
                     </span>
-                    <span className={`self-start rounded-full px-2 py-0.5 text-xs font-semibold ${toneStyles[status.tone]}`}>{status.label}</span>
+                    <span className={`self-start whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${toneStyles[status.tone]}`}>{status.label}</span>
                   </span>
                   <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-[#9AA1AC]" />
                 </button>
@@ -196,7 +196,7 @@ function StudentPanel({ student, progress }: { student: Student; progress: Stude
   }
 
   return (
-    <section aria-label={`${name}, selected student`} className="flex min-w-0 flex-col gap-5">
+    <section aria-label={`${name}, selected student`} className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-4">
       <div className="flex flex-col gap-4 rounded-2xl border border-[#E4E2DB] bg-white px-7 py-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">

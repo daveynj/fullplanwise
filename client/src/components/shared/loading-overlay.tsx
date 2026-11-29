@@ -1,191 +1,118 @@
 import { useState, useEffect } from "react";
-import { Sparkles, BookOpen, MessageSquare, Users, Clock } from "lucide-react";
+import { Check } from "lucide-react";
 
 interface LoadingOverlayProps {
   isLoading: boolean;
   message?: string;
-  progressText?: string; // Add progressText prop
+  progressText?: string;
+  /** The student the lesson is for, if any: the wait explains how their lessons build on each other. */
+  studentName?: string;
 }
 
-const PROGRESS_STAGES = [
-  { 
-    id: 1, 
-    text: "Analyzing vocabulary requirements", 
-    icon: BookOpen, 
-    duration: 35000 // 35 seconds
-  },
-  { 
-    id: 2, 
-    text: "Creating reading passages", 
-    icon: MessageSquare, 
-    duration: 50000 // 50 seconds
-  },
-  { 
-    id: 3, 
-    text: "Developing discussion questions", 
-    icon: Users, 
-    duration: 30000 // 30 seconds
-  },
-  { 
-    id: 4, 
-    text: "Generating images and final touches", 
-    icon: Sparkles, 
-    duration: 20000 // 20 seconds - Total: 135s (2m 15s)
-  }
+// True, unnumbered descriptions of what every lesson contains.
+export const LESSON_CONTENTS = [
+  "Warm-up questions about the topic",
+  "5 new words with pictures, pronunciation and examples",
+  "A reading at the student's level that uses each new word 2–3 times",
+  "Practice: gap-fill, sentence unscramble and a quiz",
+  "Sentence frames at three levels of support",
+  "Discussion questions, the heart of the lesson",
+  "Every section checked before you see it",
 ];
 
-const TEACHING_TIPS = [
-  "Students retain vocabulary 65% better when they see words in multiple contexts within the same lesson.",
-  "Discussion questions that connect to student experiences increase engagement by up to 40%.",
-  "Reading passages at the right CEFR level challenge students without overwhelming them.",
-  "Visual aids like our generated images help students remember new concepts 3x longer.",
-  "Sentence frames give students confidence to use new vocabulary in speaking activities.",
-  "Semantic maps help students understand word relationships and build stronger vocabulary networks.",
-  "Cross-component integration ensures students see vocabulary in reading, then use it in discussions.",
-  "CEFR-appropriate grammar structures help students progress systematically through language levels.",
-  "Our AI analyzes cognitive load to create lessons that challenge without frustrating students.",
-  "Quality discussion questions require more than yes/no answers to promote meaningful conversation."
+// How a class with a PlanWise lesson runs, for a teacher who hasn't taught one yet.
+export const HOW_THE_CLASS_RUNS = [
+  "Send your student the class link. No account needed.",
+  "They open it and share their screen.",
+  "You coach from the conversation questions and the words.",
 ];
 
-const COMMUNITY_ACTIVITIES = [
-  "exploring ancient civilizations",
-  "discussing environmental solutions", 
-  "learning about cultural traditions",
-  "analyzing business strategies",
-  "exploring scientific discoveries",
-  "discussing social media impacts",
-  "learning cooking techniques",
-  "exploring space exploration",
-  "discussing healthy lifestyles",
-  "analyzing historical events",
-  "learning about technology trends",
-  "exploring artistic movements"
-];
+/** Most lessons are ready within this time; the bar slows near the end instead of claiming to know. */
+const USUAL_SECONDS = 100;
 
-export function LoadingOverlay({ 
-  isLoading, 
-  message = "Generating Your Lesson",
-  progressText = "Your lesson will open automatically when ready..."
+/** How far along the bar is after `seconds`: steady to about nine tenths, then slower, never full. */
+export function waitProgress(seconds: number): number {
+  const steady = Math.min(seconds / USUAL_SECONDS, 1) * 0.9;
+  const beyond = seconds > USUAL_SECONDS ? 0.08 * (1 - Math.exp(-(seconds - USUAL_SECONDS) / 60)) : 0;
+  return Math.min(steady + beyond, 0.98);
+}
+
+export function LoadingOverlay({
+  isLoading,
+  message = "Making your lesson",
+  progressText = "Stay on this page. It opens as soon as it is ready.",
+  studentName,
 }: LoadingOverlayProps) {
-  const [currentStage, setCurrentStage] = useState(0);
-  const [progress, setProgress] = useState(0);
-  const [currentTip, setCurrentTip] = useState(0);
-  const [communityActivity, setCommunityActivity] = useState("");
+  const [seconds, setSeconds] = useState(0);
 
   useEffect(() => {
     if (!isLoading) {
-      // When loading completes, immediately set to 100% and reset after a brief delay
-      setProgress(100);
-      const resetTimer = setTimeout(() => {
-        setCurrentStage(0);
-        setProgress(0);
-      }, 500);
-      return () => clearTimeout(resetTimer);
+      setSeconds(0);
+      return;
     }
-
-    // Set random community activity
-    setCommunityActivity(COMMUNITY_ACTIVITIES[Math.floor(Math.random() * COMMUNITY_ACTIVITIES.length)]);
-
-    let stageIndex = 0;
-    let stageStartTime = Date.now();
-    const totalDuration = PROGRESS_STAGES.reduce((sum, stage) => sum + stage.duration, 0);
-    let elapsedTime = 0;
-
-    const interval = setInterval(() => {
-      elapsedTime += 500;
-      
-      // Calculate which stage we should be in
-      let cumulativeDuration = 0;
-      let newStageIndex = 0;
-      
-      for (let i = 0; i < PROGRESS_STAGES.length; i++) {
-        cumulativeDuration += PROGRESS_STAGES[i].duration;
-        if (elapsedTime < cumulativeDuration) {
-          newStageIndex = i;
-          break;
-        }
-      }
-      
-      // If we've gone past all stages, stay at the last stage
-      if (elapsedTime >= totalDuration) {
-        newStageIndex = PROGRESS_STAGES.length - 1;
-      }
-
-      // Update stage if changed
-      if (newStageIndex !== stageIndex) {
-        stageIndex = newStageIndex;
-        setCurrentStage(stageIndex);
-        stageStartTime = Date.now();
-      }
-
-      // Update progress (0-100%)
-      const newProgress = Math.min((elapsedTime / totalDuration) * 100, 98); // Cap at 98%
-      setProgress(newProgress);
-
-    }, 500);
-
-    // Rotate teaching tips every 8 seconds
-    const tipInterval = setInterval(() => {
-      setCurrentTip(prev => (prev + 1) % TEACHING_TIPS.length);
-    }, 8000);
-
-    return () => {
-      clearInterval(interval);
-      clearInterval(tipInterval);
-    };
+    const started = Date.now();
+    const interval = setInterval(() => setSeconds(Math.floor((Date.now() - started) / 1000)), 1000);
+    return () => clearInterval(interval);
   }, [isLoading]);
 
   if (!isLoading) return null;
 
-  const CurrentIcon = PROGRESS_STAGES[currentStage]?.icon || Clock;
+  // Reveal the lesson's contents one line every few seconds.
+  const visibleCount = Math.min(1 + Math.floor(seconds / 4), LESSON_CONTENTS.length);
+  const slow = seconds > 150;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-xl p-8 max-w-lg text-center">
-        <div className="mb-6">
-          <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <h3 className="text-xl font-nunito font-bold mb-2">{message}</h3>
-          <p className="text-sm text-gray-500">{progressText}</p>
-        </div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-navy/60 p-4" role="dialog" aria-modal="true" aria-labelledby="lesson-wait-title">
+      <div className="max-h-full w-full max-w-xl overflow-y-auto rounded-xl bg-white p-6 md:p-8 text-left text-brand-navy">
+        <h3 id="lesson-wait-title" className="text-xl font-bold">{message}</h3>
+        <p className="mt-1 text-sm font-normal text-gray-600">{progressText}</p>
 
-        {/* Progress Stages */}
-        <div className="mb-6">
-          <div className="flex items-center justify-center mb-3">
-            <CurrentIcon className="w-5 h-5 text-primary mr-2" />
-            <span className="text-sm font-medium text-gray-700">
-              {PROGRESS_STAGES[currentStage]?.text || "Finalizing your lesson..."}
-            </span>
-          </div>
-          
-          <div className="w-full bg-gray-200 rounded-full h-2.5 mb-2">
-            <div 
-              className="bg-primary h-2.5 rounded-full transition-all duration-500 ease-out" 
-              style={{ width: `${progress}%` }}
-            ></div>
-          </div>
-          <p className="text-xs text-gray-500">{Math.round(progress)}% Complete</p>
-        </div>
-
-        {/* Teaching Tip */}
-        <div className="mb-6 p-4 bg-blue-50 rounded-lg">
-          <div className="flex items-start">
-            <Sparkles className="w-4 h-4 text-blue-500 mr-2 mt-0.5 flex-shrink-0" />
-            <div className="text-left">
-              <p className="text-xs font-medium text-blue-700 mb-1">Teaching Tip</p>
-              <p className="text-sm text-blue-600 leading-relaxed">
-                {TEACHING_TIPS[currentTip]}
-              </p>
-            </div>
+        <div className="mt-5" aria-hidden="true">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200">
+            <div
+              className="h-2 w-full origin-left rounded-full bg-brand-navy transition-transform duration-1000 ease-linear"
+              style={{ transform: `scaleX(${waitProgress(seconds)})` }}
+            />
           </div>
         </div>
+        <p className="mt-2 text-sm font-normal text-gray-600" role="status">
+          {slow ? "Taking longer than usual. It is still being made." : "Usually ready in 1–2 minutes."}
+        </p>
 
-        {/* Community Activity */}
-        <div className="p-3 bg-gray-50 rounded-lg">
-          <p className="text-xs text-gray-500">
-            <Users className="w-3 h-3 inline mr-1" />
-            Other teachers are creating lessons about <span className="font-medium">{communityActivity}</span>
-          </p>
+        <div className="mt-5 grid gap-5 md:grid-cols-2">
+          <div>
+            <p className="text-sm font-semibold">Your lesson will include</p>
+            <ul className="mt-2 space-y-1.5">
+              {LESSON_CONTENTS.slice(0, visibleCount).map((item) => (
+                <li key={item} className="flex items-start text-sm font-normal">
+                  <Check className="mr-2 mt-0.5 h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="text-sm font-semibold">How the class runs</p>
+            <ol className="mt-2 space-y-1.5">
+              {HOW_THE_CLASS_RUNS.map((line, i) => (
+                <li key={line} className="flex items-start text-sm font-normal">
+                  <span className="mr-2 w-4 shrink-0 font-semibold">{i + 1}</span>
+                  {line}
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
+
+        {studentName && (
+          <div className="mt-5 rounded-lg bg-teal-50 p-4 text-sm font-normal text-teal-900" data-testid="overlay-memory-note">
+            <p className="mb-1 text-sm font-semibold">How {studentName}’s lessons build on each other</p>
+            <p className="text-sm font-normal">
+              Teach this lesson, then press “We did this”. Its new words join {studentName}’s word list, so the next
+              lesson won’t teach them again and brings them back where they fit.
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,0 +1,280 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "wouter";
+import { Check, Copy } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { apiRequest } from "@/lib/queryClient";
+import { trackEvent } from "@/lib/analytics";
+import { earlierWordsInReading, targetWordsOf, type MarkedText } from "@shared/lesson-words";
+import { topicIdeas } from "./topic-ideas";
+
+export interface ReadyLesson {
+  id: number;
+  title: string;
+  topic: string;
+  cefrLevel: string;
+  studentId?: number | null;
+  category?: string | null;
+  content: unknown;
+}
+
+interface StudentMemoryNote {
+  studentName: string;
+  earlierWords: number;
+  earlierWordList?: string[];
+}
+
+interface LessonReadyProps {
+  lesson: ReadyLesson;
+  /** Makes another lesson for the same student at the same level. */
+  onMakeNext: (topic: string) => void;
+  /** False when the teacher has no lessons left: the offer is not shown. */
+  canMakeNext: boolean;
+  /** Free lessons left for a teacher who is neither on the trial nor subscribed. */
+  freeLessonsLeft?: number;
+  /** The student's name if the page already knows it, shown while the word history loads. */
+  studentName?: string;
+}
+
+/** How many earlier words are named before "and N more". */
+const EARLIER_WORDS_SHOWN = 15;
+
+/** Topics for the next lesson: the one-click ideas, without the topic just made. */
+export function nextTopicIdeas(currentTopic: string, count = 3): string[] {
+  const current = currentTopic.trim().toLowerCase();
+  return topicIdeas.filter((idea) => idea.toLowerCase() !== current).slice(0, count);
+}
+
+function Marked({ parts }: { parts: MarkedText[] }) {
+  return (
+    <>
+      {parts.map((part, i) =>
+        part.kind === "known" ? (
+          <mark key={i} className="rounded-sm bg-teal-50 px-0.5 font-semibold text-teal-800">{part.text}</mark>
+        ) : part.kind === "new" ? (
+          <mark key={i} className="rounded-sm bg-brand-yellow/40 px-0.5 font-semibold text-brand-navy">{part.text}</mark>
+        ) : (
+          <span key={i}>{part.text}</span>
+        ),
+      )}
+    </>
+  );
+}
+
+function WordChips({ words, kind }: { words: string[]; kind: "new" | "known" }) {
+  return (
+    <ul className="flex flex-wrap gap-1.5">
+      {words.map((word) => (
+        <li
+          key={word}
+          className={
+            kind === "new"
+              ? "rounded-md bg-brand-yellow/40 px-2 py-0.5 text-sm font-semibold text-brand-navy"
+              : "rounded-md bg-teal-50 px-2 py-0.5 text-sm font-semibold text-teal-800"
+          }
+        >
+          {word}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * The moment a lesson is ready. For a student's first lesson it shows the new
+ * words kept under their name and offers next week's lesson, so the teacher
+ * sees the word memory in the same sitting. For every later lesson it names
+ * the earlier words this lesson does not teach again.
+ */
+export function LessonReady({ lesson, onMakeNext, canMakeNext, freeLessonsLeft, studentName }: LessonReadyProps) {
+  const forStudent = lesson.studentId != null;
+  const { data: note } = useQuery<StudentMemoryNote>({
+    queryKey: [`/api/lessons/${lesson.id}/student-memory`],
+    enabled: forStudent,
+    retry: false,
+  });
+  const [ownTopic, setOwnTopic] = useState("");
+  const [copyState, setCopyState] = useState<"idle" | "copying" | "copied" | "failed">("idle");
+  const [classLink, setClassLink] = useState<string | null>(null);
+
+  const name = note?.studentName ?? studentName;
+  const newWords = targetWordsOf(lesson.content);
+  const earlierList = note?.earlierWordList ?? [];
+  const earlierCount = note?.earlierWords ?? 0;
+  const buildsOnEarlier = earlierCount > 0;
+  const backInReading = buildsOnEarlier ? earlierWordsInReading(lesson.content, earlierList) : { words: [], sentences: [] };
+  const hiddenEarlier = earlierCount - Math.min(earlierList.length, EARLIER_WORDS_SHOWN);
+
+  const copyClassLink = async () => {
+    setCopyState("copying");
+    let url = classLink;
+    try {
+      if (!url) {
+        // The same link the lesson page copies: it opens without an account.
+        const res = await apiRequest("POST", `/api/lessons/${lesson.id}/share`);
+        const { shareUrl } = (await res.json()) as { shareUrl: string };
+        url = `${window.location.origin}${shareUrl}`;
+        setClassLink(url);
+      }
+      await navigator.clipboard.writeText(url);
+      setCopyState("copied");
+      trackEvent("class_link_copied", { from: "lesson_ready" });
+    } catch {
+      // The link is shown so it can be selected and copied by hand.
+      setCopyState("failed");
+    }
+  };
+
+  const makeNext = (topic: string, source: "idea" | "typed") => {
+    const clean = topic.trim();
+    if (clean.length < 3) return;
+    trackEvent("next_lesson_from_ready", { source, first_lesson: !buildsOnEarlier });
+    onMakeNext(clean);
+  };
+
+  return (
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]" data-testid="lesson-ready">
+      <section className="rounded-xl border border-gray-200 bg-white p-5 md:p-6 space-y-5">
+        <div className="space-y-1">
+          <p className="text-sm font-semibold uppercase tracking-wide text-gray-600">
+            {name ? `${name}’s lesson is ready` : "Your lesson is ready"}
+          </p>
+          <h2 className="text-2xl font-bold text-brand-navy [text-wrap:balance]">{lesson.title}</h2>
+          <p className="text-sm font-normal text-gray-600">
+            {lesson.cefrLevel}
+            {newWords.length > 0 && <> · {newWords.length} new words</>}
+            {buildsOnEarlier && <> · builds on {earlierCount} earlier word{earlierCount === 1 ? "" : "s"}</>}
+            {" "}· saved in your lessons
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          <Button asChild className="h-12 rounded-lg bg-brand-yellow px-6 text-base font-semibold text-brand-navy hover:bg-brand-yellow-light">
+            <Link href={`/lessons/${lesson.id}`}>Open the lesson</Link>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-12 rounded-lg border-brand-navy px-5 text-base font-semibold text-brand-navy"
+            onClick={copyClassLink}
+            disabled={copyState === "copying"}
+          >
+            {copyState === "copied" ? <Check className="mr-2 h-4 w-4" aria-hidden="true" /> : <Copy className="mr-2 h-4 w-4" aria-hidden="true" />}
+            {copyState === "copied" ? "Link copied" : "Copy the class link"}
+          </Button>
+        </div>
+        <p className="text-sm font-normal text-gray-600" role="status">
+          {copyState === "copied" && <>Send it to {name ?? "your student"}. In class they open it and share the screen, and you follow along.</>}
+          {copyState === "failed" && classLink && <>Copy it yourself: <span className="select-all break-all font-semibold text-brand-navy">{classLink}</span></>}
+          {copyState === "failed" && !classLink && <>We couldn’t make the link. Open the lesson and use “Copy link” there.</>}
+          {(copyState === "idle" || copyState === "copying") && <>In class, {name ?? "your student"} opens the link and shares the screen, and you follow along.</>}
+        </p>
+
+        {forStudent && name && note && !buildsOnEarlier && canMakeNext && (
+          <div className="border-t border-gray-200 pt-5 space-y-3" data-testid="next-week-offer">
+            <div>
+              <h3 className="text-base font-semibold text-brand-navy">Do you see {name} every week?</h3>
+              <p className="text-sm font-normal text-gray-600">
+                Make next week’s lesson now. It won’t teach {newWords.length > 0 ? `these ${newWords.length} words` : "this lesson’s words"} again,
+                and you’ll see how {name}’s lessons build on each other.
+                {freeLessonsLeft != null && freeLessonsLeft > 0 && <> It uses 1 of your {freeLessonsLeft} free lesson{freeLessonsLeft === 1 ? "" : "s"}.</>}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {nextTopicIdeas(lesson.topic).map((idea) => (
+                <button
+                  key={idea}
+                  type="button"
+                  className="rounded-full border border-gray-300 bg-white px-3 py-1.5 text-sm text-brand-navy hover:border-brand-navy"
+                  onClick={() => makeNext(idea, "idea")}
+                >
+                  {idea}
+                </button>
+              ))}
+            </div>
+            <form
+              className="flex flex-wrap gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                makeNext(ownTopic, "typed");
+              }}
+            >
+              <Input
+                aria-label="Your own topic for next week’s lesson"
+                placeholder="Or your own topic"
+                value={ownTopic}
+                onChange={(e) => setOwnTopic(e.target.value)}
+                className="min-w-0 flex-1 basis-56 bg-white"
+                maxLength={300}
+              />
+              <Button type="submit" variant="outline" className="border-brand-navy text-brand-navy" disabled={ownTopic.trim().length < 3}>
+                Make next week’s lesson
+              </Button>
+            </form>
+          </div>
+        )}
+
+        <p className="text-sm font-normal">
+          <Link
+            href={forStudent ? `/generate?studentId=${lesson.studentId}` : "/generate"}
+            className="text-brand-navy underline underline-offset-2"
+          >
+            {forStudent && name ? `Make another lesson for ${name}` : "Make another lesson"}
+          </Link>
+        </p>
+      </section>
+
+      <aside className="rounded-xl border border-gray-200 bg-white p-5 md:p-6 space-y-5 self-start">
+        {newWords.length > 0 && (
+          <div className="space-y-2">
+            <h3 className="text-base font-semibold text-brand-navy">
+              {buildsOnEarlier ? "New today" : `This lesson’s ${newWords.length} new words`}
+            </h3>
+            <WordChips words={newWords} kind="new" />
+          </div>
+        )}
+
+        {buildsOnEarlier && name && (
+          <div className="space-y-2" data-testid="not-taught-again">
+            <h3 className="text-base font-semibold text-brand-navy">Not taught again</h3>
+            <p className="text-sm font-normal text-gray-600">
+              {earlierCount} word{earlierCount === 1 ? "" : "s"} from {name}’s earlier lessons.
+            </p>
+            <WordChips words={earlierList.slice(0, EARLIER_WORDS_SHOWN)} kind="known" />
+            {hiddenEarlier > 0 && <p className="text-sm font-normal text-gray-600">and {hiddenEarlier} more</p>}
+          </div>
+        )}
+
+        {backInReading.sentences.length > 0 && (
+          <div className="space-y-2" data-testid="back-in-reading">
+            <h3 className="text-base font-semibold text-brand-navy">Back in today’s reading</h3>
+            {backInReading.sentences.map((parts, i) => (
+              <p key={i} className="border-l-2 border-teal-700 pl-3 text-sm font-normal leading-relaxed text-brand-navy">
+                <Marked parts={parts} />
+              </p>
+            ))}
+          </div>
+        )}
+
+        {forStudent && name && !buildsOnEarlier && (
+          <p className="text-sm font-normal text-gray-600">
+            Kept under {name}’s name, so the next lesson won’t teach them again. After class, press “We did this” at the end of the
+            lesson and they join {name}’s flashcards.
+          </p>
+        )}
+        {forStudent && name && buildsOnEarlier && (
+          <p className="text-sm font-normal text-gray-600">
+            After class, press “We did this” at the end of the lesson and today’s words join {name}’s flashcards.
+          </p>
+        )}
+        {!forStudent && (
+          <p className="text-sm font-normal text-gray-600">
+            This lesson isn’t saved to a student. Make one with a student’s first name and PlanWise remembers their words, so each
+            lesson builds on the last.
+          </p>
+        )}
+      </aside>
+    </div>
+  );
+}
