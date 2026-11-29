@@ -369,7 +369,10 @@ function fakeApp() {
   const handlers = new Map<string, (req: any, res: any) => Promise<unknown>>();
   return {
     handlers,
-    app: { get: (path: string, handler: any) => handlers.set(path, handler) } as any,
+    app: {
+      get: (path: string, handler: any) => handlers.set(path, handler),
+      post: (path: string, handler: any) => handlers.set(`POST ${path}`, handler),
+    } as any,
   };
 }
 
@@ -424,12 +427,23 @@ describe("routes", () => {
     expect(bad.location).toBe("/generate");
   });
 
-  it("stop: opts the teacher out and shows the page", async () => {
+  it("stop: opening the link only shows a button and changes nothing", async () => {
     const { handlers, calls } = setup({ token: [{ teacher_id: 7 }] });
     const res = fakeRes();
     await handlers.get("/api/next-class/stop/:token")!({ params: { token } }, res);
     expect(res.statusCode).toBe(200);
-    expect(res.body).toContain("Done. You won&#39;t".replace("&#39;", "'"));
+    expect(res.body).toContain('method="post"');
+    expect(res.body).toContain(`action="/api/next-class/stop/${token}"`);
+    expect(res.body).toContain("Stop these reminders");
+    expect(calls).toHaveLength(0);
+  });
+
+  it("stop: pressing the button opts the teacher out and shows the page", async () => {
+    const { handlers, calls } = setup({ token: [{ teacher_id: 7 }] });
+    const res = fakeRes();
+    await handlers.get("POST /api/next-class/stop/:token")!({ params: { token } }, res);
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toContain("Done. You won't get these reminders again.");
     expect(res.body).toContain("https://planwiseesl.com");
     const insert = calls.find((c) => c.text.includes("INSERT INTO next_class_email_optouts"))!;
     expect(insert.text).toContain("ON CONFLICT");
@@ -441,8 +455,8 @@ describe("routes", () => {
     const unknown = setup({ token: [] });
     const a = fakeRes();
     const b = fakeRes();
-    await known.handlers.get("/api/next-class/stop/:token")!({ params: { token } }, a);
-    await unknown.handlers.get("/api/next-class/stop/:token")!({ params: { token } }, b);
+    await known.handlers.get("POST /api/next-class/stop/:token")!({ params: { token } }, a);
+    await unknown.handlers.get("POST /api/next-class/stop/:token")!({ params: { token } }, b);
     expect(b.statusCode).toBe(200);
     expect(b.body).toBe(a.body);
     expect(unknown.calls.some((c) => c.text.includes("INSERT INTO next_class_email_optouts"))).toBe(false);

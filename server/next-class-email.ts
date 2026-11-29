@@ -480,6 +480,13 @@ const messagePage = (message: string) => `<!DOCTYPE html><html lang="en"><head><
 
 const TOKEN_SHAPE = /^[A-Za-z0-9_-]{16,64}$/;
 
+/** The page the stop link opens: one button that switches the reminders off. */
+export const stopConfirmPage = (action: string) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${siteFacts.brand}</title></head><body style="margin:0;padding:48px 24px;font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:1.6;color:#222222;text-align:center;">
+<p>Stop the "next lesson" reminder emails from ${escapeHtml(siteFacts.brand)}?</p>
+<form method="post" action="${escapeHtml(action)}"><button type="submit" style="font-size:18px;padding:12px 22px;border-radius:6px;border:0;background:#edc437;color:#051d40;font-weight:bold;cursor:pointer;">Stop these reminders</button></form>
+<p style="font-size:15px;"><a href="${siteFacts.url}" style="color:#0b5cad;">Back to ${escapeHtml(siteFacts.brand)}</a></p>
+</body></html>`;
+
 export interface RouteDeps {
   db: Queryable;
   getUser: (id: number) => Promise<{ isAdmin: boolean | null } | undefined>;
@@ -512,7 +519,17 @@ export function registerNextClassEmailRoutes(app: Express, deps: RouteDeps): voi
     return res.redirect(302, "/generate");
   });
 
-  app.get("/api/next-class/stop/:token", async (req, res) => {
+  // Opening the link only shows a button: mail apps and link scanners open
+  // links on their own, and that must not switch a teacher's reminders off.
+  app.get("/api/next-class/stop/:token", (req, res) => {
+    res.set("Cache-Control", "private, no-store");
+    res.set("X-Robots-Tag", "noindex");
+    const token = String(req.params.token ?? "");
+    const action = TOKEN_SHAPE.test(token) ? `/api/next-class/stop/${token}` : "/api/next-class/stop/invalid-link-0000";
+    return res.status(200).type("html").send(stopConfirmPage(action));
+  });
+
+  app.post("/api/next-class/stop/:token", async (req, res) => {
     res.set("Cache-Control", "private, no-store");
     res.set("X-Robots-Tag", "noindex");
     const token = String(req.params.token ?? "");
