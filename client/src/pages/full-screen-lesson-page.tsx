@@ -239,7 +239,7 @@ export default function FullScreenLessonPage() {
             'vocabulary',
             'reading comprehension'
           ]}
-          canonicalUrl={metadata.canonicalPath}
+          canonicalUrl={metadata.canonicalUrl}
           // Only library (public) lessons belong in search results; private share links do not
           noindex={!lesson.isPublic}
           ogImage={metadata.imagePath}

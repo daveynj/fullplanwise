@@ -40,6 +40,7 @@ import { registerBillingHealthRoute } from "./billing-health-route";
 import { validClientRoutes, retiredPageRedirects } from "@shared/client-routes";
 import { notifyIndexNow, submitToIndexNow, getIndexNowKey, lessonIndexNowPaths, blogIndexNowPaths } from "./indexnow";
 import { lessonPath } from "@shared/lesson-url";
+import { isSelfCanonicalLesson } from "@shared/cross-domain-canonical";
 import { ensureLessonUrlSchema } from "./lesson-url-schema";
 import { lessonQuestionsPath, renderLessonQuestionsPage } from "./lesson-prerender";
 import { marketingPages } from "@shared/marketing-pages";
@@ -2271,7 +2272,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...marketingPages.map((p) => p.path),
         "/esl-lessons",
         ...["a1", "a2", "b1", "b2", "c1", "c2"].map((level) => `/esl-lessons/${level}`),
-        ...publicLessons.map(lessonPath),
+        // Lessons whose original is on speakwithdave.com are not ours to submit (shared/cross-domain-canonical.ts).
+        ...publicLessons.filter(isSelfCanonicalLesson).map(lessonPath),
         // Theme hubs, level + theme pages and the conversation-question pages
         // (the same pages the sitemap lists).
         ...Object.keys(PUBLIC_LESSON_TAGS)
@@ -3139,7 +3141,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      for (const lesson of publicLessons) {
+      // Sitemaps list only canonical URLs: lessons whose original is on speakwithdave.com
+      // (shared/cross-domain-canonical.ts) are left out.
+      for (const lesson of publicLessons.filter(isSelfCanonicalLesson)) {
         entries.push({ url: lessonPath(lesson), lastmod: toDate(lesson.createdAt) });
       }
 

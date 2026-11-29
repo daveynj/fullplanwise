@@ -193,6 +193,20 @@ describe("stable public lesson URLs", () => {
     expect(body).not.toContain("/lessons/42");
     expect(body).not.toContain("PRIVATE");
   });
+
+  it("leaves lessons whose original is on speakwithdave.com out of the sitemap", async () => {
+    const { CROSS_DOMAIN_CANONICALS } = await import("@shared/cross-domain-canonical");
+    const ids = Object.keys(CROSS_DOMAIN_CANONICALS).map(Number);
+    expect(ids).toHaveLength(13);
+    mockStorage.getPublicLessonSummaries.mockResolvedValue([
+      publicLesson(),
+      ...ids.map((id) => lesson({ id, isPublic: true, cefrLevel: "B2", publicSlug: `copy-${id}`, publicLevel: "b2" })),
+    ]);
+    const body = await (await fetch(`${baseUrl}/sitemap.xml`)).text();
+    expect(body).toContain("https://planwiseesl.com/esl-lessons/b1/travel-plans");
+    for (const id of ids) expect(body).not.toContain(`/esl-lessons/b2/copy-${id}<`);
+    expect(body).not.toContain("speakwithdave.com");
+  });
 });
 
 async function expectRealNotFound(path: string) {

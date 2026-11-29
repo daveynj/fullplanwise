@@ -1,6 +1,9 @@
 import { tryDecodeLessonContent } from "./lesson-content";
 import { expressionsSummary } from "./lesson-expressions";
 import { lessonPath } from "./lesson-url";
+import { crossDomainCanonicalFor } from "./cross-domain-canonical";
+
+const SITE_URL = "https://planwiseesl.com";
 
 export const CEFR_LEVEL_NAMES: Record<string, string> = {
   A1: "Beginner", A2: "Elementary", B1: "Intermediate",
@@ -60,10 +63,17 @@ export function lessonPublicMetadata(lesson: {
   const content = tryDecodeLessonContent(lesson.content);
   const parts = lessonContentsParts(Array.isArray(content?.sections) ? content.sections : []);
   const description = lessonDescription(lesson.title, lesson.cefrLevel, parts);
+  const canonicalPath = lessonPath(lesson);
   return {
     title: `${lesson.title} | ${lesson.cefrLevel} ESL Lesson | PlanWise ESL`,
     description,
-    canonicalPath: lessonPath(lesson),
+    /** This page's own path on planwiseesl.com (breadcrumbs, internal links). */
+    canonicalPath,
+    /**
+     * The absolute canonical URL. For lessons first published on speakwithdave.com
+     * (shared/cross-domain-canonical.ts) it is that page, not this one.
+     */
+    canonicalUrl: crossDomainCanonicalFor(lesson.id) ?? `${SITE_URL}${canonicalPath}`,
     // A lesson-authorized image endpoint also works for legacy inline images,
     // copied lessons and images uploaded before a lesson received its numeric ID.
     imagePath: `/api/lessons/${lesson.id}/share-image?v=1`,

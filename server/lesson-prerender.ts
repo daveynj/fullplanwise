@@ -16,6 +16,7 @@ import {
   type PublicLessonTag,
 } from '@shared/public-lesson-tags';
 import { tutorLinkFor } from '@shared/tutor-link';
+import { crossDomainCanonicalFor } from '@shared/cross-domain-canonical';
 import {
   LIBRARY_INDEX_HEADING,
   LIBRARY_INDEX_TITLE,
@@ -133,6 +134,8 @@ interface HeadOptions {
   title: string;
   description: string;
   canonicalPath: string;
+  /** Absolute canonical URL when it is not `${BASE_URL}${canonicalPath}` (cross-domain originals). */
+  canonicalUrl?: string;
   indexable: boolean;
   ogType: 'website' | 'article';
   imagePath?: string;
@@ -153,7 +156,7 @@ function injectPage(template: string, head: HeadOptions, bodyHtml: string): stri
   const robots = head.indexable
     ? 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'
     : 'noindex, nofollow';
-  const canonical = `${BASE_URL}${head.canonicalPath}`;
+  const canonical = head.canonicalUrl ?? `${BASE_URL}${head.canonicalPath}`;
 
   html = html
     .replace(/<meta\b(?=[^>]*\sname\s*=\s*["']?(?:description|robots)(?=["'\s/>]))[^>]*>\s*/gi, '')
@@ -584,6 +587,8 @@ export function buildLessonQuestionsHtml(lesson: LessonForPrerender, sections: a
   const level = lesson.cefrLevel;
   const lessonUrl = `${BASE_URL}${lessonPath(lesson)}`;
   const lessonHref = lessonPath(lesson);
+  // Point straight at the final canonical (speakwithdave.com for cross-domain originals), not a chain.
+  const canonicalUrl = crossDomainCanonicalFor(lesson.id) ?? lessonUrl;
 
   const warmupQuestions = sections
     .filter((s) => s && (s.type === 'warmup' || s.type === 'warm-up'))
@@ -636,7 +641,7 @@ export function buildLessonQuestionsHtml(lesson: LessonForPrerender, sections: a
 <title>${e(title)}</title>
 <meta name="description" content="${e(description)}" />
 <meta name="robots" content="noindex, follow" />
-<link rel="canonical" href="${e(lessonUrl)}" />
+<link rel="canonical" href="${e(canonicalUrl)}" />
 <style>${questionsViewCss}</style>
 </head>
 <body>
@@ -670,7 +675,7 @@ async function prerenderLesson(template: string, id: number, preloaded?: unknown
 
   const sections = sectionsOf(lesson.content);
   const metadata = lessonPublicMetadata(lesson);
-  const { description, canonicalPath } = metadata;
+  const { description, canonicalPath, canonicalUrl } = metadata;
   let indexable = !!lesson.isPublic;
   if (indexable && sectionsHtml(sections).trim() === '') {
     // A lesson page with no lesson content is a soft 404; keep it out of the index.
@@ -692,7 +697,8 @@ async function prerenderLesson(template: string, id: number, preloaded?: unknown
       '@type': 'LearningResource',
       name: lesson.title,
       description,
-      url: `${BASE_URL}${canonicalPath}`,
+      // The canonical URL: speakwithdave.com for lessons first published there.
+      url: canonicalUrl,
       inLanguage: 'en',
       learningResourceType: 'Lesson plan',
       educationalUse: 'Conversation lesson',
@@ -736,6 +742,7 @@ async function prerenderLesson(template: string, id: number, preloaded?: unknown
       title: metadata.title,
       description,
       canonicalPath,
+      canonicalUrl,
       indexable,
       ogType: 'article',
       imagePath: metadata.imagePath,
