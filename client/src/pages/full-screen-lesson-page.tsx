@@ -19,6 +19,8 @@ import { StudentLessonFinish } from "@/components/lesson/student-lesson-finish";
 import { RelatedPublicLessons } from "@/components/related-public-lessons";
 import { lessonPath } from "@shared/lesson-url";
 import { trackEvent } from "@/lib/analytics";
+import { readClassParams } from "@shared/teaching-guide";
+import { Presentation } from "lucide-react";
 
 class LessonNotFoundError extends Error {
   constructor() {
@@ -33,6 +35,8 @@ export default function FullScreenLessonPage() {
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [copiedShareLink, setCopiedShareLink] = useState(false);
   const { user } = useAuth();
+  // Class link (?class=1&stages=...): the screen the student drives in class.
+  const [{ classMode, stages: classStages }] = useState(() => readClassParams(window.location.search));
   
   const parts = location.split("/");
   const lessonApi = parts[1] === "esl-lessons"
@@ -195,6 +199,16 @@ export default function FullScreenLessonPage() {
 
   const metadata = lessonPublicMetadata(lesson);
   const isOwner = !!user && lesson.teacherId === user.id;
+  // On a class link, everything except the lesson itself is hidden.
+  const showExtras = !classMode;
+  const reportStage = (section: { id: string; label: string; index: number; total: number }) => {
+    fetch(`/api/class/${lesson.id}/stage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(section),
+    }).catch(() => { /* the presenter simply doesn't update */ });
+  };
   // A student opening a private lesson link has nowhere to "exit" to (it would lead to the login page).
   const showExit = !!user || lesson.isPublic;
   const showPublicLessonPromos = lesson.isPublic && (!user || user.isAdmin);
@@ -270,7 +284,7 @@ export default function FullScreenLessonPage() {
           
           <div className="flex items-center gap-3">
             {/* Download JSON button - Admin only */}
-            {user?.isAdmin && !isFullScreen && (
+            {user?.isAdmin && !isFullScreen && showExtras && (
               <Button
                 variant="outline"
                 size="sm"
@@ -283,6 +297,15 @@ export default function FullScreenLessonPage() {
                 <span className="sm:hidden">JSON</span>
               </Button>
             )}
+            {isOwner && showExtras && !isFullScreen && (
+              <Button asChild size="sm" className="bg-brand-navy text-white hover:bg-brand-navy-light">
+                <Link href={`/teach/${lesson.id}`} className="inline-flex items-center">
+                  <Presentation className="h-4 w-4 mr-2" />
+                  <span>Teach this lesson</span>
+                </Link>
+              </Button>
+            )}
+            {showExtras && (
             <Button
               asChild
               variant="outline"
@@ -301,6 +324,7 @@ export default function FullScreenLessonPage() {
                 <span className="sm:hidden">PDF</span>
               </a>
             </Button>
+            )}
             <Button
               variant="outline"
               size="sm"
@@ -329,14 +353,16 @@ export default function FullScreenLessonPage() {
       {/* Main content */}
       <main className="flex-1 overflow-y-auto bg-white">
         <div className="flex-1 overflow-y-auto p-3 sm:p-6">
-            {isOwner && lesson.studentId && !isFullScreen && (
+            {isOwner && lesson.studentId && !isFullScreen && showExtras && (
               <StudentMemoryNoteBanner lessonId={lesson.id} studentId={lesson.studentId} />
             )}
             {parsedContent && (
               <LessonContent
                 content={parsedContent}
-                vocabularyCta={showPublicLessonPromos ? <VocabFlashcardCTA href={vocabularySignupHref} /> : undefined}
-                intro={isLibraryVisit ? (
+                vocabularyCta={showPublicLessonPromos && showExtras ? <VocabFlashcardCTA href={vocabularySignupHref} /> : undefined}
+                stageIds={classMode ? classStages : undefined}
+                classMode={classMode}
+                intro={isLibraryVisit && showExtras ? (
                   <PublicLessonStart
                     lessonId={lesson.id}
                     level={lesson.cefrLevel}
@@ -348,12 +374,14 @@ export default function FullScreenLessonPage() {
                     onStart={() => document.getElementById("lesson-sections")?.scrollIntoView({ behavior: "smooth", block: "start" })}
                   />
                 ) : undefined}
-                endOfLesson={isLibraryVisit ? (
+                endOfLesson={!showExtras ? (
+                  <p className="mt-6 text-center text-lg text-gray-600">That’s the end of today’s lesson.</p>
+                ) : isLibraryVisit ? (
                   <PublicLessonFinish lessonId={lesson.id} level={lesson.cefrLevel} remixHref={remixHref} questionsHref={questionsHref} topicQuestions={topicQuestions} />
                 ) : isOwner && lesson.studentId && !isFullScreen ? (
                   <StudentLessonFinish lessonId={lesson.id} studentId={lesson.studentId} />
                 ) : undefined}
-                onSectionChange={isLibraryVisit ? (section) => {
+                onSectionChange={classMode ? reportStage : isLibraryVisit ? (section) => {
                   trackEvent("public_lesson_section_viewed", {
                     ...lessonEventParams,
                     section: section.id,
@@ -366,11 +394,11 @@ export default function FullScreenLessonPage() {
                 } : undefined}
               />
             )}
-            {parsedContent && lesson.isPublic && <FreeLessonLicenceNote />}
-            {lesson.isPublic && (
+            {parsedContent && lesson.isPublic && showExtras && <FreeLessonLicenceNote />}
+            {lesson.isPublic && showExtras && (
               <RelatedPublicLessons lesson={{ id: lesson.id, title: lesson.title, cefrLevel: lesson.cefrLevel, tags: lesson.tags }} />
             )}
-            {parsedContent && lesson.isPublic && (!user || user.isAdmin) && (
+            {parsedContent && lesson.isPublic && showExtras && (!user || user.isAdmin) && (
               <aside className="mt-10 max-w-4xl mx-auto rounded-2xl bg-brand-navy text-white p-6 md:p-8 flex flex-col gap-6 print:hidden">
                 <div className="grid md:grid-cols-2 gap-6 items-center">
                   <div className="md:border-r md:border-white/15 md:pr-6">
@@ -412,7 +440,7 @@ export default function FullScreenLessonPage() {
                 </div>
               </aside>
             )}
-            {lesson?.isPublic && (
+            {lesson?.isPublic && showExtras && (
               <div className="max-w-5xl mx-auto mt-6 mb-6 rounded-xl border border-slate-200 bg-white px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm print:hidden">
                 <div className="flex items-center gap-2 text-sm font-medium text-brand-navy">
                   <Share2 className="h-4 w-4 text-amber-600 shrink-0" />

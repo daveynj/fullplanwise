@@ -29,7 +29,7 @@ describe("the shared lesson screen", () => {
   });
 
   it("hides teacher-only items in full screen", () => {
-    expect(page).toMatch(/isOwner && lesson\.studentId && !isFullScreen && \(\s*<StudentMemoryNoteBanner/);
+    expect(page).toMatch(/isOwner && lesson\.studentId && !isFullScreen[^(]*\(\s*<StudentMemoryNoteBanner/);
     expect(page).toMatch(/user\?\.isAdmin && !isFullScreen/);
     expect(note).toMatch(/Only you see this/);
   });

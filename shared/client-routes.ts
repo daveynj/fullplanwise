@@ -39,6 +39,7 @@ export const clientRoutePaths: string[] = [
   "/history/:id",
   "/lessons/:id", // existence check handled by the /lessons/:id server route
   "/fullscreen/:id",
+  "/teach/:id",
   "/public-library",
   "/buy-credits",
   "/subscription-success",

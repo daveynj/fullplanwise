@@ -86,6 +86,10 @@ interface LessonContentProps {
   endOfLesson?: React.ReactNode;
   /** Called whenever a section opens (for analytics: how far visitors get). */
   onSectionChange?: (section: LessonSectionInfo) => void;
+  /** Class link: show only these stages, in lesson order (the teacher's chosen route). Unknown ids are ignored. */
+  stageIds?: string[];
+  /** Class screen: larger Back/Next buttons for the student who drives the lesson. */
+  classMode?: boolean;
 }
 
 type SectionType = 
@@ -131,7 +135,7 @@ function SectionReporter({ section, onSectionChange }: { section: LessonSectionI
   return null;
 }
 
-export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSectionChange }: LessonContentProps) {
+export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSectionChange, stageIds, classMode }: LessonContentProps) {
   const [parsedContent, setParsedContent] = useState<ParsedLessonContent | null>(null);
   const [activeTab, setActiveTab] = useState<string>(""); 
   const [location, setLocation] = useLocation();
@@ -2228,10 +2232,14 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
   ];
   
   // Filter out tabs with null content
-  const availableRenderTree = renderTree.filter(item => item.render !== null);
+  const allAvailable = renderTree.filter(item => item.render !== null);
+  // A class link may limit the lesson to the teacher's route; fall back to everything if nothing matches.
+  const routed = stageIds && stageIds.length ? allAvailable.filter(item => stageIds.includes(item.id)) : allAvailable;
+  const availableRenderTree = routed.length ? routed : allAvailable;
+  const currentId = availableRenderTree.some(item => item.id === activeTab) ? activeTab : (availableRenderTree[0]?.id ?? activeTab);
   
   // Navigation logic using filtered tree
-  const currentIndex = availableRenderTree.findIndex(item => item.id === activeTab);
+  const currentIndex = availableRenderTree.findIndex(item => item.id === currentId);
   
   const handlePrev = () => {
     if (currentIndex > 0) {
@@ -2264,15 +2272,15 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
       </div>
       
       {intro}
-      {onSectionChange && activeTab && currentIndex >= 0 && (
+      {onSectionChange && currentId && currentIndex >= 0 && (
         <SectionReporter
-          section={{ id: activeTab, label: currentLabel, index: currentIndex, total }}
+          section={{ id: currentId, label: currentLabel, index: currentIndex, total }}
           onSectionChange={onSectionChange}
         />
       )}
 
       {/* Tabbed interface - styled based on template images */}
-      <Tabs id="lesson-sections" value={activeTab} onValueChange={setActiveTab} className="mt-4 relative scroll-mt-4">
+      <Tabs id="lesson-sections" value={currentId} onValueChange={setActiveTab} className="mt-4 relative scroll-mt-4">
         <TabsList className="flex flex-wrap justify-start gap-1 p-1 h-auto rounded-lg bg-gray-100">
           {availableRenderTree.map((item) => {
               return (
@@ -2319,7 +2327,8 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
           onClick={handlePrev} 
           disabled={currentIndex === 0}
           aria-label="Previous Section"
-          className="flex items-center"
+          size={classMode ? "lg" : "default"}
+          className={classMode ? "flex items-center h-14 px-6 text-lg" : "flex items-center"}
         >
           <ChevronLeft className="h-5 w-5 mr-2" />
           Previous
@@ -2332,7 +2341,8 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
           onClick={handleNext} 
           disabled={currentIndex === availableRenderTree.length - 1}
           aria-label="Next Section"
-          className="flex items-center"
+          size={classMode ? "lg" : "default"}
+          className={classMode ? "flex items-center h-14 px-8 text-lg" : "flex items-center"}
         >
           {nextLabel ? <>Next: {nextLabel}</> : 'Next'}
           <ChevronRight className="h-5 w-5 ml-2" />

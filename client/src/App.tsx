@@ -18,6 +18,7 @@ const DashboardPage = lazy(() => import("@/pages/dashboard-page"));
 const LessonGeneratorPage = lazy(() => import("@/pages/lesson-generator-page"));
 const StudentsPage = lazy(() => import("@/pages/students-page"));
 const StudentDetailPage = lazy(() => import("@/pages/student-detail-page"));
+const TeachPage = lazy(() => import("@/pages/teach-page"));
 const LessonHistoryPage = lazy(() => import("@/pages/lesson-history-page"));
 const BuyCreditsPage = lazy(() => import("@/pages/buy-credits-page"));
 const SettingsPage = lazy(() => import("@/pages/settings-page"));
@@ -79,6 +80,7 @@ function Router() {
       <ProtectedRoute path="/history/:id" component={FullScreenLessonPage} />
       <Route path="/lessons/:id" component={FullScreenLessonPage} />
       <ProtectedRoute path="/fullscreen/:id" component={FullScreenLessonPage} />
+      <ProtectedRoute path="/teach/:id" component={TeachPage} />
       <ProtectedRoute path="/public-library" component={PublicLibraryPage} />
       <ProtectedRoute path="/buy-credits" component={BuyCreditsPage} />
       <ProtectedRoute path="/subscription-success" component={SubscriptionSuccessPage} />
