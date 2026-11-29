@@ -176,7 +176,7 @@ export default function BlogPage() {
                 Ready to Stop Drowning in Lesson Prep Like I Was?
               </h3>
               <p className="text-gray-600 mb-4">
-                I built PlanWise ESL because I was tired of spending 60+ hours a week on lesson planning. Now I help teachers create professional, engaging lessons in 15 minutes instead of 3 hours. Want to see how?
+                I built PlanWise ESL because preparing a good lesson for every student took my evenings. Now it makes finished, ready-to-teach lessons in 1–2 minutes, made for each student. Want to see how?
               </p>
               <div className="flex flex-col sm:flex-row gap-3">
                 <Link href="/auth">
@@ -201,7 +201,7 @@ export default function BlogPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <SEOHead
-        title="ESL Teaching Blog - AI Lesson Planning & Teacher Success Stories | PlanWise ESL"
+        title="ESL Teaching Blog: Ideas for Online English Teachers | PlanWise ESL"
         description="Real ESL teacher stories, AI-powered lesson planning strategies, and proven methods to save 15+ hours weekly. Learn from Dave Jackson's journey from $6/hour to $55/hour teaching."
         keywords={[
           "ESL teacher blog", 
@@ -391,7 +391,7 @@ export default function BlogPage() {
           <div className="max-w-2xl mx-auto">
             <Lightbulb className="h-12 w-12 text-blue-600 mx-auto mb-6" />
             <h2 className="text-3xl font-bold text-gray-900 mb-4">
-              Transform Your ESL Teaching with AI-Powered Lesson Planning
+              Ready-to-teach ESL lessons in 1–2 minutes, made for each student
             </h2>
             <p className="text-gray-600 text-lg mb-8">
               Join 2,500+ ESL teachers who've cut lesson planning time by 86% using our AI platform. Create CEFR-aligned, culturally-adapted lessons in minutes, not hours. Start your transformation today.
