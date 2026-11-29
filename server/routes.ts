@@ -20,6 +20,7 @@ import { PUBLIC_LESSON_TAGS, isPublicLessonTag, publicTags } from "@shared/publi
 import { hasLevelTopicPage, levelTopicCounts, levelTopicPages, parseLevelTopicPath } from "@shared/library-browse";
 import { registerPublicLessonTagRoutes } from "./public-lesson-tag-routes";
 import { registerMcpRoutes } from "./mcp-server";
+import { registerClassStageRoutes } from "./class-stage";
 import { serveLessonShareImage } from "./lesson-share-image";
 import { ensureStudentPageSchema } from "./student-page-schema";
 import { registerStudentPageRoutes } from "./student-page-routes";
@@ -1915,6 +1916,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerPublicLessonTagRoutes(app, storage, ensureAuthenticated);
   // Connector for AI assistants: search and open the free lesson library.
   registerMcpRoutes(app, storage);
+  // Class screen ↔ teacher presenter: which lesson stage is open right now.
+  registerClassStageRoutes(app, {
+    getLesson: (id) => storage.getLesson(id),
+    ensureAuthenticated,
+    parseId: parseIdParam,
+  });
 
   // Admin lessons browser endpoint
   app.get("/api/admin/lessons", ensureAuthenticated, async (req, res) => {

@@ -35,6 +35,7 @@ Disallow: /generate
 Disallow: /students
 Disallow: /history
 Disallow: /fullscreen/
+Disallow: /teach/
 Disallow: /public-library
 Disallow: /buy-credits
 Disallow: /subscription-success
