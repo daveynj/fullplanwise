@@ -14,6 +14,7 @@ import { mailchimpService } from "./services/mailchimp.service";
 import { testOpenRouterConnection } from "./services/openRouter";
 import { validateGrammarSpotlightForStorage } from "../types/lessonContentTypes";
 import { addLessonPictures, lessonModelFor, wordsToAvoid, writeLessonText } from "./lesson-generation";
+import { recordKnownWordCheck } from "./known-word-checks";
 import { testImageGeneration } from "./services/image-generation.service";
 import { toPublicLessonView } from "./public-lesson-view";
 import { PUBLIC_LESSON_TAGS, isPublicLessonTag, publicTags } from "@shared/public-lesson-tags";
@@ -1348,7 +1349,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.log(`[Job ${jobId}] Using text model: ${generationModel}`);
 
           const openRouter = await getOpenRouterService();
-          const { content: generatedContent, grammarSpotlight: grammarVisualization } =
+          const { content: generatedContent, grammarSpotlight: grammarVisualization, knownWordCheck } =
             await writeLessonText(openRouter, { ...validatedData, studentContext: await studentContextFor(validatedData.studentId, teacherId) }, studentVocabulary, generationModel, jobId);
 
           // Never save an error placeholder as a lesson: failing here refunds the credit.
@@ -1378,6 +1379,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // credit for a lesson the user actually received.
           const savedLesson = await completeJobWithLesson(jobId, lessonToSave);
           console.log(`[Job ${jobId}] Lesson saved with permanent ID: ${savedLesson.id}`);
+          void recordKnownWordCheck(savedLesson.id, validatedData.studentId ?? null, knownWordCheck);
 
           if (validatedData.studentId) {
             try {

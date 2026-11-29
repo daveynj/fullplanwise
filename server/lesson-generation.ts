@@ -5,6 +5,7 @@ import { storage } from "./storage";
 import { resolveGrammarSpotlight } from "./grammarSpotlightRetry";
 import { stripBackedUpBase64 } from "./services/image-storage";
 import { wordsToAvoidFrom } from "./student-known-words";
+import { measureKnownWords, type KnownWordCheckResult } from "@shared/known-word-check";
 
 /**
  * The steps of making a lesson that a teacher's request (server/routes.ts)
@@ -59,7 +60,11 @@ export function lessonModelFor(teacher: Pick<User, "isAdmin" | "preferredAiModel
 
 /**
  * Writes the lesson's text. A grammar spotlight in the output is checked
- * (retried once if malformed) and kept only when valid.
+ * (retried once if malformed) and kept only when valid. When there are words
+ * to avoid, the finished lesson is also measured against them
+ * (shared/known-word-check.ts) without changing it; `knownWordCheck` is what
+ * the caller records once the lesson is saved (server/known-word-checks.ts),
+ * and null when nothing was checked.
  */
 export async function writeLessonText(
   openRouter: any,
@@ -67,7 +72,7 @@ export async function writeLessonText(
   avoidWords: string[],
   model: string,
   jobId: string,
-): Promise<{ content: any; grammarSpotlight: GrammarSpotlight | null }> {
+): Promise<{ content: any; grammarSpotlight: GrammarSpotlight | null; knownWordCheck: KnownWordCheckResult | null }> {
   const content = await openRouter.generateLesson(params, avoidWords, model, {
     logPrefix: `[Job ${jobId}]`,
   });
@@ -90,7 +95,15 @@ export async function writeLessonText(
       delete content.grammarSpotlight;
     }
   }
-  return { content, grammarSpotlight };
+
+  // Measure only, and never fails the lesson.
+  let knownWordCheck: KnownWordCheckResult | null = null;
+  try {
+    knownWordCheck = measureKnownWords(content, avoidWords);
+  } catch (error) {
+    console.error(`[Job ${jobId}] Known words: the check failed unexpectedly:`, error);
+  }
+  return { content, grammarSpotlight, knownWordCheck };
 }
 
 /** Makes the lesson's pictures in the background and saves them into the lesson when they're ready. */

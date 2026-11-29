@@ -122,6 +122,8 @@ export interface Scoreboard {
   classEvents: { available: boolean; lessonsOpened7d?: number; lessonsReachedLastStage7d?: number };
   teacherFeedback: { available: boolean; last7DaysByKind?: Array<{ kind: string; choice: string | null; count: number }> };
   cancelReasons: { available: boolean; last7DaysByReason?: Array<{ reason: string; count: number }> };
+  /** Lessons for a student checked for words they already know (server/known-word-checks.ts), and how many still taught one. */
+  knownWordChecks: { available: boolean; checksLast7Days?: number; stillLeakedLast7Days?: number };
 }
 
 type Row = Record<string, unknown>;
@@ -289,6 +291,23 @@ export async function getScoreboard(): Promise<Scoreboard> {
     { available: false },
   );
 
+  const knownWordChecks = await optional<Scoreboard["knownWordChecks"]>(
+    "known_word_checks",
+    async () => {
+      const r = (
+        await db.execute(sql`
+          SELECT
+            count(*)::int AS checks,
+            count(*) FILTER (WHERE leaks_final > 0)::int AS still_leaked
+          FROM known_word_checks
+          WHERE checked_at >= now() - interval '7 days'
+        `)
+      ).rows[0] as Row;
+      return { available: true, checksLast7Days: num(r.checks), stillLeakedLast7Days: num(r.still_leaked) };
+    },
+    { available: false },
+  );
+
   const s7 = num(signups.signups_7d);
   const sAll = num(signups.signups_all);
   return {
@@ -324,5 +343,6 @@ export async function getScoreboard(): Promise<Scoreboard> {
     classEvents,
     teacherFeedback,
     cancelReasons,
+    knownWordChecks,
   };
 }
