@@ -193,7 +193,7 @@ export const planConversationLessonGuide: MarketingPage = {
     {
       heading: 'Doing this in two minutes instead of two hours',
       paragraphs: [
-        `Planning every stage by hand for every student takes time. ${brand} writes the whole structure above for any topic and level in 1–2 minutes, avoids words the student already knows, and recycles them in new readings. [See a real lesson](/lessons/1768) or read [how a PlanWise lesson is built](/how-it-works).`,
+        `Planning every stage by hand for every student takes time. ${brand} writes the whole structure above for any topic and level in 1–2 minutes, never re-teaches words the student already knows, and reuses earlier words where they fit naturally. [See a real lesson](/lessons/1768) or read [how a PlanWise lesson is built](/how-it-works).`,
       ],
     },
   ],
@@ -476,7 +476,7 @@ export const personaliseGuide: MarketingPage = {
     },
     {
       question: 'How do I stop repeating vocabulary with the same student?',
-      answer: `Keep a list of the words each student has learned and check new materials against it, then bring three to five earlier words back in each new lesson. ${brand} does this automatically: lessons made for a student avoid their known words and reuse them in new readings and questions.`,
+      answer: `Keep a list of the words each student has learned and check new materials against it, then bring a few earlier words back where they fit. ${brand} tracks the list and avoids repeats automatically, and reuses earlier words only where they fit the new lesson naturally.`,
     },
     {
       question: 'Can I personalise ESL lessons for free?',

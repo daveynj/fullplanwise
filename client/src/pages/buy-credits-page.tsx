@@ -154,7 +154,6 @@ export default function BuyCreditsPage() {
                 <Card className="max-w-xl mx-auto border-2 border-brand-yellow shadow-xl overflow-hidden">
                   <div className="bg-brand-navy text-white px-6 py-4 flex items-center justify-between flex-wrap gap-2">
                     <div>
-                      <p className="text-xs uppercase tracking-wider text-brand-yellow font-semibold">Most Popular</p>
                       <CardTitle className="font-nunito text-2xl text-white mt-0.5">{unlimitedPlan.title}</CardTitle>
                     </div>
                     <div className="text-right">

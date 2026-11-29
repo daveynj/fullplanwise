@@ -111,6 +111,6 @@ describe("topic ideas in the lesson maker", () => {
     expect(screen.getByTestId("topic-ideas")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: topicIdeas[0] }));
     await waitFor(() => expect(screen.queryByTestId("topic-ideas")).toBeNull());
-    expect((screen.getByPlaceholderText(/^e\.g\., /) as HTMLTextAreaElement).value).toBe(topicIdeas[0]);
+    expect((screen.getByLabelText("What will you talk about?") as HTMLTextAreaElement).value).toBe(topicIdeas[0]);
   });
 });

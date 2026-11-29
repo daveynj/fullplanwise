@@ -120,7 +120,7 @@ export const lessonDesign = {
   intro:
     'This is a complete conversation lesson built on a scientific pedagogical formula, not a generic worksheet: recall prior topic vocabulary, pre-teach the new words in depth, read in context, practise active recall with flashcards and synonyms/antonyms, build accuracy with exercises, and finish with deep discussion.',
   tracking:
-    'Teachers who use PlanWise ESL also get per-student vocabulary tracking (recycling earlier words into future readings and questions), a private learner dashboard with flashcards and custom lesson creation, and a downloadable study PDF.',
+    'Teachers who use PlanWise ESL also get per-student vocabulary tracking (never re-teaching known words, and reusing earlier ones where they fit naturally), a private learner dashboard with flashcards and custom lesson creation, and a downloadable study PDF.',
   linkLabel: 'The research behind each step',
   href: '/how-it-works',
 };
@@ -225,7 +225,7 @@ export const freeLibraryFaq = [
   {
     question: 'What if my student wants a lesson on a specific job or topic not in the free library?',
     answer:
-      'You can create a student profile in PlanWise ESL (14-day unlimited free trial, no credit card) to generate a complete CEFR A1–C2 lesson on any topic in 1–2 minutes, with automatic per-student vocabulary tracking, cross-lesson recycling, and a password-free learner flashcard dashboard.',
+      'You can create a student profile in PlanWise ESL (14-day unlimited free trial, no credit card) to generate a complete CEFR A1–C2 lesson on any topic in 1–2 minutes, with automatic per-student vocabulary tracking, no repeated words, and a password-free learner flashcard dashboard.',
   },
 ];
 

@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db } from "./db";
-import { tryDecodeLessonContent } from "@shared/lesson-content";
+import { readingParagraphsOf, targetWordsOf } from "@shared/lesson-words";
 
 /**
  * The teacher-only note on a student's lesson that shows the memory working:
@@ -16,31 +16,22 @@ export interface StudentMemoryNote {
   earlierWords: number;
   /** Earlier words that appear in this lesson's reading, up to 8. */
   reusedInReading: string[];
+  /** The earlier words by name, most recent lessons first, up to EARLIER_WORD_LIST_LIMIT. */
+  earlierWordList: string[];
 }
 
-function sectionsOf(content: unknown): any[] {
-  const decoded = tryDecodeLessonContent(content) as { sections?: unknown } | null;
-  return Array.isArray(decoded?.sections) ? (decoded!.sections as any[]) : [];
-}
-
-/** The lesson's own target words (pure). */
-export function targetWordsOf(content: unknown): string[] {
-  const vocab = sectionsOf(content).find((s) => s && s.type === "vocabulary");
-  const words = Array.isArray(vocab?.words) ? vocab.words : [];
-  return words
-    .map((w: any) => (typeof w?.term === "string" ? w.term : typeof w?.word === "string" ? w.word : ""))
-    .map((t: string) => t.trim())
-    .filter(Boolean);
-}
+export { targetWordsOf };
 
 function readingTextOf(content: unknown): string {
-  const reading = sectionsOf(content).find((s) => s && s.type === "reading");
-  return Array.isArray(reading?.paragraphs) ? reading.paragraphs.filter((p: unknown) => typeof p === "string").join(" ") : "";
+  return readingParagraphsOf(content).join(" ");
 }
 
 function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
+
+/** The most earlier words named in one note. */
+export const EARLIER_WORD_LIST_LIMIT = 40;
 
 /**
  * Pure: which earlier words this lesson builds on. Earlier words that are
@@ -53,7 +44,7 @@ export function buildMemoryNote(content: unknown, earlierWords: string[], studen
     .filter((w) => !targets.has(w));
   const reading = readingTextOf(content).toLowerCase();
   const reused = earlier.filter((w) => new RegExp(`(^|[^a-z])${escapeRegExp(w)}([^a-z]|$)`).test(reading)).slice(0, 8);
-  return { studentName, earlierWords: earlier.length, reusedInReading: reused };
+  return { studentName, earlierWords: earlier.length, reusedInReading: reused, earlierWordList: earlier.slice(0, EARLIER_WORD_LIST_LIMIT) };
 }
 
 /** The note for a lesson the teacher owns, or null when it isn't a student's lesson. */
@@ -77,9 +68,11 @@ export async function studentMemoryNoteFor(lessonId: number, teacherId: number):
       ORDER BY created_at DESC LIMIT 30
     `),
   ]);
+  // Lessons first (newest first), then the rest of the word list, so the
+  // words named in the note are the ones the teacher saw most recently.
   const earlier = [
-    ...(wordList.rows as Array<{ word: string }>).map((r) => r.word),
     ...(earlierLessons.rows as Array<{ content: unknown }>).flatMap((r) => targetWordsOf(r.content)),
+    ...(wordList.rows as Array<{ word: string }>).map((r) => r.word),
   ];
   return buildMemoryNote(lesson.content, earlier, lesson.student_name);
 }
