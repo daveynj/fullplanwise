@@ -1,0 +1,578 @@
+/**
+ * The "Next class" reminder email.
+ *
+ * About six days after a teacher made a lesson for a student, the teacher gets
+ * one short email saying the student's next lesson is one click away. Most
+ * tutors see the same student at a fixed weekly time, so this lands just before
+ * the next class.
+ *
+ * Rules (all must hold):
+ * - Sending is switched on (NEXT_CLASS_EMAILS=on), the date is on or after
+ *   NEXT_CLASS_EMAILS_START and the server is in production.
+ * - The lesson was made by the teacher for a student 6 to 8 days ago, with no
+ *   newer lesson for that student. Lessons the student made themselves are ignored.
+ * - The student still exists and has a name.
+ * - The teacher has a valid address, has not opted out and can make lessons now.
+ * - No next-class email to this teacher in the last 7 days, and the last three
+ *   were not all ignored. One email per lesson. One per teacher per run, 50 per run.
+ *
+ * The tables are created here with plain SQL, as elsewhere in this project
+ * (no drizzle push). The scheduler takes a Postgres advisory lock so only one
+ * server sends in each cycle.
+ */
+import { randomBytes } from "node:crypto";
+import type { Express } from "express";
+import { siteFacts } from "../shared/site-facts";
+import { pool } from "./db";
+import { isFreeTrialActive } from "./features";
+import { isEmailAddress, mailConfig, sendMail, type MailMessage } from "./mailer";
+
+/** Nothing is sent before this moment, even when switched on. */
+export const NEXT_CLASS_EMAILS_START = new Date("2026-12-14T00:00:00Z");
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+export const MIN_LESSON_AGE_MS = 6 * DAY_MS;
+export const MAX_LESSON_AGE_MS = 8 * DAY_MS;
+export const MIN_GAP_BETWEEN_EMAILS_MS = 7 * DAY_MS;
+export const MAX_EMAILS_PER_RUN = 50;
+/** Stop after this many emails in a row with no click. */
+export const IGNORED_IN_A_ROW = 3;
+export const MAX_RECENT_WORDS = 5;
+
+const escapeHtml = (value: string) =>
+  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** "Maria" from "Maria Silva"; nothing from an email-like or empty name. */
+function teacherFirstName(fullName: string | null | undefined): string {
+  const first = (fullName ?? "").trim().split(/\s+/)[0] ?? "";
+  return /^[\p{L}][\p{L}'’-]{0,39}$/u.test(first) ? first : "";
+}
+
+/* ------------------------------------------------------------------ */
+/* Switch and eligibility rules (pure)                                 */
+/* ------------------------------------------------------------------ */
+
+/** Rule 1: the env switch is on and the start date has passed. */
+export function nextClassSendingOn(env: NodeJS.ProcessEnv = process.env, now: Date = new Date()): boolean {
+  return env.NEXT_CLASS_EMAILS === "on" && now.getTime() >= NEXT_CLASS_EMAILS_START.getTime();
+}
+
+export interface LessonMaker {
+  isAdmin: boolean | null;
+  subscriptionTier: string | null;
+  trialExpiresAt: Date | string | null;
+  freeCreditsRemaining: number | null;
+}
+
+/** The same rule as lesson generation in routes.ts: who can make a lesson right now. */
+export function canMakeLessonsNow(
+  user: LessonMaker,
+  now: Date = new Date(),
+  freeTrialActive: boolean = isFreeTrialActive(),
+): boolean {
+  if (user.isAdmin) return true;
+  if (user.subscriptionTier === "unlimited") return true;
+  if (freeTrialActive) return true;
+  if (user.trialExpiresAt && now < new Date(user.trialExpiresAt)) return true;
+  return (user.freeCreditsRemaining ?? 0) > 0;
+}
+
+/** Rule 6: the last three emails (newest first) were all left unclicked. */
+export function ignoredThreeInARow(lastClicked: boolean[]): boolean {
+  return lastClicked.length >= IGNORED_IN_A_ROW && lastClicked.slice(0, IGNORED_IN_A_ROW).every((clicked) => !clicked);
+}
+
+export interface Candidate {
+  teacherId: number;
+  teacherEmail: string | null;
+  teacherName: string | null;
+  isAdmin: boolean | null;
+  subscriptionTier: string | null;
+  trialExpiresAt: Date | string | null;
+  freeCreditsRemaining: number | null;
+  studentId: number;
+  studentName: string | null;
+  lessonId: number;
+  lessonTitle: string;
+  lessonCreatedAt: Date;
+  /** When this teacher last got a next-class email (any student). */
+  lastEmailAt: Date | null;
+  /** Whether each of the teacher's last three emails was clicked, newest first. */
+  lastClicked: boolean[];
+  wordCount: number;
+  recentWords: string[];
+}
+
+/**
+ * Applies the teacher-level rules and picks at most one lesson per teacher
+ * (the oldest) and at most `limit` in all. Candidates are sorted oldest lesson
+ * first here, so the result never depends on the order they arrive in.
+ */
+export function selectRecipients(
+  candidates: Candidate[],
+  now: Date = new Date(),
+  limit: number = MAX_EMAILS_PER_RUN,
+  freeTrialActive: boolean = isFreeTrialActive(),
+): Candidate[] {
+  const ordered = [...candidates].sort(
+    (a, b) => new Date(a.lessonCreatedAt).getTime() - new Date(b.lessonCreatedAt).getTime() || a.lessonId - b.lessonId,
+  );
+  const chosen: Candidate[] = [];
+  const teachers = new Set<number>();
+  for (const c of ordered) {
+    if (chosen.length >= limit) break;
+    if (teachers.has(c.teacherId)) continue;
+    if (!c.studentName || !c.studentName.trim()) continue;
+    if (!isEmailAddress(c.teacherEmail)) continue;
+    const age = now.getTime() - new Date(c.lessonCreatedAt).getTime();
+    if (age < MIN_LESSON_AGE_MS || age > MAX_LESSON_AGE_MS) continue;
+    if (c.lastEmailAt && now.getTime() - new Date(c.lastEmailAt).getTime() < MIN_GAP_BETWEEN_EMAILS_MS) continue;
+    if (ignoredThreeInARow(c.lastClicked)) continue;
+    if (!canMakeLessonsNow(c, now, freeTrialActive)) continue;
+    teachers.add(c.teacherId);
+    chosen.push(c);
+  }
+  return chosen;
+}
+
+/* ------------------------------------------------------------------ */
+/* Database                                                            */
+/* ------------------------------------------------------------------ */
+
+export interface Queryable {
+  query: (text: string, values?: unknown[]) => Promise<{ rows: any[] }>;
+}
+
+/** Creates the two tables if they are missing. Safe to call every run. */
+export async function ensureNextClassTables(db: Queryable): Promise<void> {
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS next_class_emails (
+      id serial PRIMARY KEY,
+      teacher_id integer NOT NULL,
+      student_id integer NOT NULL,
+      lesson_id integer NOT NULL,
+      token text NOT NULL UNIQUE,
+      sent_at timestamptz NOT NULL DEFAULT now(),
+      clicked_at timestamptz
+    )
+  `);
+  await db.query("CREATE INDEX IF NOT EXISTS next_class_emails_teacher_sent_idx ON next_class_emails (teacher_id, sent_at)");
+  // One email per lesson, even if two servers ever ran at once.
+  await db.query("CREATE UNIQUE INDEX IF NOT EXISTS next_class_emails_lesson_idx ON next_class_emails (lesson_id)");
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS next_class_email_optouts (
+      teacher_id integer PRIMARY KEY,
+      created_at timestamptz NOT NULL DEFAULT now()
+    )
+  `);
+}
+
+/**
+ * Lessons a teacher made for a student 6 to 8 days ago that have no newer
+ * lesson for the same student, with the facts the other rules need. Lessons
+ * the student made themselves (student_lessons.made_by_student) are ignored,
+ * both as the lesson to remind about and as a "newer lesson".
+ */
+export const CANDIDATE_SQL = `
+  SELECT
+    l.id AS lesson_id,
+    l.title AS lesson_title,
+    l.created_at AS lesson_created_at,
+    l.teacher_id,
+    l.student_id,
+    s.name AS student_name,
+    u.email AS teacher_email,
+    u.full_name AS teacher_name,
+    u.is_admin,
+    u.subscription_tier,
+    u.trial_expires_at,
+    u.free_credits_remaining,
+    (SELECT max(e.sent_at) FROM next_class_emails e WHERE e.teacher_id = l.teacher_id) AS last_email_at,
+    ARRAY(
+      SELECT (e.clicked_at IS NOT NULL) FROM next_class_emails e
+      WHERE e.teacher_id = l.teacher_id ORDER BY e.sent_at DESC, e.id DESC LIMIT 3
+    ) AS last_clicked,
+    (SELECT count(DISTINCT lower(v.word)) FROM student_vocabulary v WHERE v.student_id = s.id) AS word_count,
+    ARRAY(
+      SELECT v.word FROM student_vocabulary v WHERE v.student_id = s.id
+      ORDER BY v.learned_at DESC, v.id DESC LIMIT 25
+    ) AS recent_words
+  FROM lessons l
+  JOIN students s ON s.id = l.student_id AND s.teacher_id = l.teacher_id
+  JOIN users u ON u.id = l.teacher_id
+  WHERE l.student_id IS NOT NULL
+    AND l.created_at >= $1::timestamptz - interval '8 days'
+    AND l.created_at <= $1::timestamptz - interval '6 days'
+    AND btrim(s.name) <> ''
+    AND NOT EXISTS (
+      SELECT 1 FROM student_lessons sl WHERE sl.lesson_id = l.id AND sl.made_by_student
+    )
+    AND NOT EXISTS (
+      SELECT 1 FROM lessons n
+      WHERE n.teacher_id = l.teacher_id AND n.student_id = l.student_id AND n.created_at > l.created_at
+        AND NOT EXISTS (SELECT 1 FROM student_lessons nsl WHERE nsl.lesson_id = n.id AND nsl.made_by_student)
+    )
+    AND NOT EXISTS (SELECT 1 FROM next_class_emails e WHERE e.lesson_id = l.id)
+    AND NOT EXISTS (SELECT 1 FROM next_class_email_optouts o WHERE o.teacher_id = l.teacher_id)
+  ORDER BY l.created_at ASC, l.id ASC
+`;
+
+/** The most recent distinct words, newest first. */
+export function recentDistinctWords(words: string[], max: number = MAX_RECENT_WORDS): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of words) {
+    const word = (raw ?? "").trim();
+    const key = word.toLowerCase();
+    if (!word || seen.has(key)) continue;
+    seen.add(key);
+    out.push(word);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+function toCandidate(row: any): Candidate {
+  return {
+    teacherId: Number(row.teacher_id),
+    teacherEmail: row.teacher_email ?? null,
+    teacherName: row.teacher_name ?? null,
+    isAdmin: row.is_admin ?? null,
+    subscriptionTier: row.subscription_tier ?? null,
+    trialExpiresAt: row.trial_expires_at ?? null,
+    freeCreditsRemaining: row.free_credits_remaining == null ? null : Number(row.free_credits_remaining),
+    studentId: Number(row.student_id),
+    studentName: row.student_name ?? null,
+    lessonId: Number(row.lesson_id),
+    lessonTitle: row.lesson_title ?? "",
+    lessonCreatedAt: new Date(row.lesson_created_at),
+    lastEmailAt: row.last_email_at ? new Date(row.last_email_at) : null,
+    lastClicked: Array.isArray(row.last_clicked) ? row.last_clicked.map(Boolean) : [],
+    wordCount: Number(row.word_count ?? 0),
+    recentWords: recentDistinctWords(Array.isArray(row.recent_words) ? row.recent_words : []),
+  };
+}
+
+/** Everyone who would get an email at `now`, ignoring the on/off switch. */
+export async function findRecipients(db: Queryable, now: Date = new Date()): Promise<Candidate[]> {
+  await ensureNextClassTables(db);
+  const { rows } = await db.query(CANDIDATE_SQL, [now.toISOString()]);
+  return selectRecipients(rows.map(toCandidate), now);
+}
+
+/* ------------------------------------------------------------------ */
+/* The email                                                           */
+/* ------------------------------------------------------------------ */
+
+export const newToken = () => randomBytes(24).toString("base64url");
+
+export const goUrl = (token: string) => `${siteFacts.url}/api/next-class/go/${token}`;
+export const stopUrl = (token: string) => `${siteFacts.url}/api/next-class/stop/${token}`;
+
+export function buildNextClassEmail(c: Candidate, token: string): MailMessage {
+  const student = (c.studentName ?? "").trim();
+  const name = teacherFirstName(c.teacherName);
+  const hello = name ? `Hi ${name},` : "Hi there,";
+  const intro = `Last week you made "${c.lessonTitle}" for ${student}. If you see ${student} this week, their next lesson takes about 2 minutes.`;
+  const vocab =
+    c.wordCount > 0
+      ? c.wordCount === 1
+        ? `${siteFacts.brand} won't teach the 1 word ${student} already knows, and it can bring it back in the reading where it fits naturally.`
+        : `${siteFacts.brand} won't teach the ${c.wordCount} words ${student} already knows, and it can bring some back in the reading where they fit naturally.`
+      : null;
+  const recent = c.wordCount > 0 && c.recentWords.length ? `Recent words: ${c.recentWords.join(", ")}.` : null;
+  const buttonText = `Make ${student}'s next lesson`;
+  const flexible = `Teaching ${student} on a different day? The link works whenever you're ready.`;
+  const footerBefore = `You're getting this because you made a lesson for ${student} on ${siteFacts.brand}. Don't want these reminders? `;
+  const go = goUrl(token);
+  const stop = stopUrl(token);
+
+  const text = [
+    hello,
+    "",
+    intro,
+    ...(vocab ? ["", vocab] : []),
+    ...(recent ? [recent] : []),
+    "",
+    `${buttonText}: ${go}`,
+    "",
+    flexible,
+    "",
+    "Dave",
+    siteFacts.brand,
+    "",
+    `${footerBefore}Stop them: ${stop}`,
+  ].join("\n");
+
+  const p = (value: string) => `<p style="margin:0 0 16px;">${escapeHtml(value)}</p>`;
+  const html = `<!DOCTYPE html><html><body style="margin:0;padding:24px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#222222;">
+${p(hello)}
+${p(intro)}
+${vocab ? p(vocab) : ""}${recent ? p(recent) : ""}
+<p style="margin:0 0 20px;"><a href="${escapeHtml(go)}" style="display:inline-block;background:#edc437;color:#051d40;font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:6px;">${escapeHtml(buttonText)}</a></p>
+${p(flexible)}
+<p style="margin:0 0 24px;">Dave<br>${escapeHtml(siteFacts.brand)}</p>
+<p style="margin:0;font-size:12px;line-height:1.5;color:#888888;">${escapeHtml(footerBefore)}<a href="${escapeHtml(stop)}" style="color:#888888;">Stop them</a></p>
+</body></html>`;
+
+  return { to: c.teacherEmail ?? "", subject: `${student}'s next lesson is one click away`, text, html };
+}
+
+/* ------------------------------------------------------------------ */
+/* Sending                                                             */
+/* ------------------------------------------------------------------ */
+
+export interface RunResult {
+  qualified: number;
+  sent: number;
+  failed: number;
+}
+
+export interface RunDeps {
+  db: Queryable;
+  send: (message: MailMessage) => Promise<void>;
+  now?: () => Date;
+  token?: () => string;
+}
+
+/**
+ * Finds the recipients and sends. A row is recorded only after the mail was
+ * accepted. Logs one line with counts and no addresses or names.
+ */
+export async function runNextClassEmails(deps: RunDeps): Promise<RunResult> {
+  const now = (deps.now ?? (() => new Date()))();
+  const recipients = await findRecipients(deps.db, now);
+  const result: RunResult = { qualified: recipients.length, sent: 0, failed: 0 };
+  for (const c of recipients) {
+    const token = (deps.token ?? newToken)();
+    try {
+      await deps.send(buildNextClassEmail(c, token));
+    } catch {
+      result.failed++;
+      continue;
+    }
+    try {
+      await deps.db.query(
+        "INSERT INTO next_class_emails (teacher_id, student_id, lesson_id, token) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING",
+        [c.teacherId, c.studentId, c.lessonId, token],
+      );
+      result.sent++;
+    } catch {
+      // The email went out but could not be recorded: count it as failed so the log shows it.
+      result.failed++;
+    }
+  }
+  console.log(`[NextClassEmail] qualified ${result.qualified}, sent ${result.sent}, failed ${result.failed}`);
+  return result;
+}
+
+/* ------------------------------------------------------------------ */
+/* Scheduler                                                           */
+/* ------------------------------------------------------------------ */
+
+const RUN_INTERVAL_MS = 60 * 60 * 1000;
+const FIRST_RUN_DELAY_MS = 2 * 60_000;
+
+export const NEXT_CLASS_LOCK_KEY = "planwise:scheduled-next-class-emails";
+export const NEXT_CLASS_JOB_NAME = "next-class-emails";
+/** Skip if any server completed a run less than 50 minutes ago. */
+export const NEXT_CLASS_MIN_GAP_MS = 50 * 60 * 1000;
+
+type LockClient = {
+  query: (text: string, values?: unknown[]) => Promise<{ rows: any[] }>;
+  release: (destroy?: boolean | Error) => void;
+};
+
+export interface ScheduledDeps {
+  pool: { connect: () => Promise<LockClient> };
+  send: (message: MailMessage) => Promise<void>;
+  minGapMs: number;
+  now?: () => Date;
+  env?: NodeJS.ProcessEnv;
+  hasMailConfig?: () => boolean;
+}
+
+const defaultDeps = (): ScheduledDeps => ({
+  pool: pool as unknown as ScheduledDeps["pool"],
+  send: (message) => sendMail(message),
+  minGapMs: NEXT_CLASS_MIN_GAP_MS,
+});
+
+/** One scheduled run on at most one server. Returns null when skipped. */
+export async function runScheduledNextClassEmails(deps: ScheduledDeps = defaultDeps()): Promise<RunResult | null> {
+  const now = deps.now ?? (() => new Date());
+  if (!nextClassSendingOn(deps.env ?? process.env, now())) return null;
+  if (!(deps.hasMailConfig ?? (() => !!mailConfig()))()) return null;
+
+  const client = await deps.pool.connect();
+  let locked = false;
+  let releaseError: Error | undefined;
+  try {
+    const { rows } = await client.query("SELECT pg_try_advisory_lock(hashtext($1)) AS locked", [NEXT_CLASS_LOCK_KEY]);
+    locked = rows[0]?.locked === true;
+    if (!locked) return null;
+
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS scheduled_job_runs (
+        name text PRIMARY KEY,
+        last_completed_at timestamptz NOT NULL
+      )
+    `);
+    const last = await client.query(
+      "SELECT EXTRACT(EPOCH FROM (now() - last_completed_at)) * 1000 AS elapsed_ms FROM scheduled_job_runs WHERE name = $1",
+      [NEXT_CLASS_JOB_NAME],
+    );
+    const elapsedMs = last.rows[0] ? Number(last.rows[0].elapsed_ms) : null;
+    if (elapsedMs !== null && elapsedMs < deps.minGapMs) return null;
+
+    const result = await runNextClassEmails({ db: client, send: deps.send, now });
+    await client.query(
+      `INSERT INTO scheduled_job_runs (name, last_completed_at) VALUES ($1, now())
+       ON CONFLICT (name) DO UPDATE SET last_completed_at = EXCLUDED.last_completed_at`,
+      [NEXT_CLASS_JOB_NAME],
+    );
+    return result;
+  } finally {
+    if (locked) {
+      try {
+        await client.query("SELECT pg_advisory_unlock(hashtext($1))", [NEXT_CLASS_LOCK_KEY]);
+      } catch (error) {
+        releaseError = error instanceof Error ? error : new Error(String(error));
+      }
+    }
+    client.release(releaseError);
+  }
+}
+
+/** Starts one server's timers: first run shortly after start-up, then every hour. Returns a stop function. */
+export function startScheduledNextClassEmails(deps: ScheduledDeps = defaultDeps()): () => void {
+  const run = () =>
+    runScheduledNextClassEmails(deps).catch((error) =>
+      console.error("[NextClassEmail] Run failed:", error instanceof Error ? error.message : "unknown error"),
+    );
+  const first = setTimeout(run, FIRST_RUN_DELAY_MS);
+  const repeat = setInterval(run, RUN_INTERVAL_MS);
+  first.unref();
+  repeat.unref();
+  return () => {
+    clearTimeout(first);
+    clearInterval(repeat);
+  };
+}
+
+/** Production only. Does nothing until NEXT_CLASS_EMAILS=on and the start date has passed. */
+export function scheduleNextClassEmails(): void {
+  if (process.env.NODE_ENV !== "production") return;
+  startScheduledNextClassEmails();
+}
+
+/* ------------------------------------------------------------------ */
+/* Routes                                                              */
+/* ------------------------------------------------------------------ */
+
+const STOPPED_MESSAGE = "Done. You won't get these reminders again.";
+const ERROR_MESSAGE = "Something went wrong. Please try the link again in a minute.";
+
+const messagePage = (message: string) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${siteFacts.brand}</title></head><body style="margin:0;padding:48px 24px;font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:1.6;color:#222222;text-align:center;">
+<p>${escapeHtml(message)}</p>
+<p><a href="${siteFacts.url}" style="color:#0b5cad;">${siteFacts.url}</a></p>
+</body></html>`;
+
+const TOKEN_SHAPE = /^[A-Za-z0-9_-]{16,64}$/;
+
+/** The page the stop link opens: one button that switches the reminders off. */
+export const stopConfirmPage = (action: string) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${siteFacts.brand}</title></head><body style="margin:0;padding:48px 24px;font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:1.6;color:#222222;text-align:center;">
+<p>Stop the "next lesson" reminder emails from ${escapeHtml(siteFacts.brand)}?</p>
+<form method="post" action="${escapeHtml(action)}"><button type="submit" style="font-size:18px;padding:12px 22px;border-radius:6px;border:0;background:#edc437;color:#051d40;font-weight:bold;cursor:pointer;">Stop these reminders</button></form>
+<p style="font-size:15px;"><a href="${siteFacts.url}" style="color:#0b5cad;">Back to ${escapeHtml(siteFacts.brand)}</a></p>
+</body></html>`;
+
+export interface RouteDeps {
+  db: Queryable;
+  getUser: (id: number) => Promise<{ isAdmin: boolean | null } | undefined>;
+  now?: () => Date;
+}
+
+export function registerNextClassEmailRoutes(app: Express, deps: RouteDeps): void {
+  const now = () => (deps.now ?? (() => new Date()))();
+
+  app.get("/api/next-class/go/:token", async (req, res) => {
+    res.set("Cache-Control", "private, no-store");
+    const token = String(req.params.token ?? "");
+    try {
+      if (TOKEN_SHAPE.test(token)) {
+        const { rows } = await deps.db.query(
+          "UPDATE next_class_emails SET clicked_at = COALESCE(clicked_at, now()) WHERE token = $1 RETURNING student_id",
+          [token],
+        );
+        const studentId = Number(rows[0]?.student_id);
+        if (Number.isInteger(studentId) && studentId > 0) {
+          return res.redirect(
+            302,
+            `/generate?studentId=${studentId}&utm_source=planwise&utm_medium=email&utm_campaign=next-class`,
+          );
+        }
+      }
+    } catch (error) {
+      console.error("[NextClassEmail] Click not recorded:", error instanceof Error ? error.message : "unknown error");
+    }
+    return res.redirect(302, "/generate");
+  });
+
+  // Opening the link only shows a button: mail apps and link scanners open
+  // links on their own, and that must not switch a teacher's reminders off.
+  app.get("/api/next-class/stop/:token", (req, res) => {
+    res.set("Cache-Control", "private, no-store");
+    res.set("X-Robots-Tag", "noindex");
+    const token = String(req.params.token ?? "");
+    const action = TOKEN_SHAPE.test(token) ? `/api/next-class/stop/${token}` : "/api/next-class/stop/invalid-link-0000";
+    return res.status(200).type("html").send(stopConfirmPage(action));
+  });
+
+  app.post("/api/next-class/stop/:token", async (req, res) => {
+    res.set("Cache-Control", "private, no-store");
+    res.set("X-Robots-Tag", "noindex");
+    const token = String(req.params.token ?? "");
+    try {
+      if (TOKEN_SHAPE.test(token)) {
+        const { rows } = await deps.db.query("SELECT teacher_id FROM next_class_emails WHERE token = $1", [token]);
+        const teacherId = Number(rows[0]?.teacher_id);
+        if (Number.isInteger(teacherId) && teacherId > 0) {
+          await deps.db.query(
+            "INSERT INTO next_class_email_optouts (teacher_id) VALUES ($1) ON CONFLICT (teacher_id) DO NOTHING",
+            [teacherId],
+          );
+        }
+      }
+      return res.status(200).type("html").send(messagePage(STOPPED_MESSAGE));
+    } catch (error) {
+      console.error("[NextClassEmail] Opt-out failed:", error instanceof Error ? error.message : "unknown error");
+      return res.status(500).type("html").send(messagePage(ERROR_MESSAGE));
+    }
+  });
+
+  app.get("/api/admin/next-class-emails/preview", async (req, res) => {
+    res.set("Cache-Control", "private, no-store");
+    res.vary("Cookie");
+    if (!req.isAuthenticated() || !req.user) return res.status(401).json({ message: "Authentication required" });
+    try {
+      const user = await deps.getUser(req.user.id);
+      if (!user?.isAdmin) return res.status(403).json({ message: "Unauthorized. Admin privileges required." });
+      const at = now();
+      const recipients = await findRecipients(deps.db, at);
+      return res.json({
+        sendingOn: nextClassSendingOn(process.env, at),
+        startsAt: NEXT_CLASS_EMAILS_START.toISOString(),
+        count: recipients.length,
+        recipients: recipients.map((c) => ({
+          teacherId: c.teacherId,
+          studentFirstName: (c.studentName ?? "").trim().split(/\s+/)[0] ?? "",
+          lessonId: c.lessonId,
+          lessonDate: new Date(c.lessonCreatedAt).toISOString(),
+        })),
+      });
+    } catch {
+      return res.status(503).json({ message: "Preview unavailable. Try again shortly." });
+    }
+  });
+}

@@ -62,7 +62,8 @@ import Stripe from "stripe";
 // import { qwenService } from "./services/qwen";
 // import { geminiService } from "./services/gemini";
 
-import { db } from "./db";
+import { db, pool } from "./db";
+import { registerNextClassEmailRoutes } from "./next-class-email";
 import { studentMemoryNoteFor } from "./student-memory-note";
 import { studentContextFor } from "./student-context";
 import { sql } from "drizzle-orm";
@@ -782,6 +783,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   registerStudentPageRoutes(app);
+  // "Next class" reminder email: click and stop links (token is the key) and an admin preview.
+  registerNextClassEmailRoutes(app, { db: pool, getUser: (id) => storage.getUser(id) });
 
   // Teacher-only: how a student's lesson builds on the words from their
   // earlier lessons (shown at the top of the lesson). Never stored.
