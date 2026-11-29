@@ -125,7 +125,6 @@ describe("AI discovery cleanup (option 1)", () => {
     ]);
     expect([...founderSameAs]).toEqual([
       "https://speakwithdave.com",
-      "https://www.linkedin.com/in/davidjackson113",
       "https://x.com/DaveTeacher1",
       "https://www.youtube.com/@EnglishteacherDave",
     ]);

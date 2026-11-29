@@ -59,7 +59,6 @@ export const organizationSameAs = [
 /** Real public profiles representing founder Dave Jackson. */
 export const founderSameAs = [
   siteFacts.founderSite,
-  'https://www.linkedin.com/in/davidjackson113',
   'https://x.com/DaveTeacher1',
   'https://www.youtube.com/@EnglishteacherDave',
 ] as const;
@@ -71,6 +70,8 @@ export const founderSameAs = [
  */
 export const founderPerson = {
   '@type': 'Person',
+  // The same @id as the Person on speakwithdave.com, so both sites describe one person, not two.
+  '@id': `${siteFacts.founderSite}/#dave`,
   name: siteFacts.founder,
   jobTitle: siteFacts.founderRole,
   url: siteFacts.founderSite,

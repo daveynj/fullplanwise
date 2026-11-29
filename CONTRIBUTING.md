@@ -85,6 +85,5 @@ Enhancement suggestions are tracked as GitHub issues. When creating an enhanceme
 Feel free to contact us:
 - Create an issue for discussion
 - Reach out via email: support@planwiseesl.com
-- Connect on LinkedIn: [Dave Jackson](https://www.linkedin.com/in/davidjackson113)
 
 Thank you for contributing to PlanwiseESL!
