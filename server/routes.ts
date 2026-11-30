@@ -2023,7 +2023,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Only allow admins to access this endpoint
       const currentUser = await storage.getUser(req.user!.id);
 
-      // Special case for "dave j" - we'll allow setting dave j as admin without admin privileges
       const { username, isAdmin } = z.object({
         username: z.string(),
         isAdmin: z.boolean()
@@ -2033,14 +2032,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userToUpdate = await storage.getUserByUsername(username);
       if (!userToUpdate) {
         return res.status(404).json({ message: "User not found" });
-      }
-
-      // Special case: Always allow setting "dave j" as admin
-      if (username.toLowerCase() === "dave j" && isAdmin) {
-        const updatedUser = await storage.updateUserAdminStatus(userToUpdate.id, true);
-        console.log(`User "dave j" (${userToUpdate.id}) set as admin`);
-        const { password, ...userWithoutPassword } = updatedUser;
-        return res.json(userWithoutPassword);
       }
 
       // For any other operation, the current user must be an admin
