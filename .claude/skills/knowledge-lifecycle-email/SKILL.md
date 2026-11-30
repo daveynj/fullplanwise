@@ -128,7 +128,7 @@ Checked 30 Nov 2026. Labels: **[Fact]** = primary or official source; **[Industr
 
 ## 8. Application to Dave (PlanWise ESL), ranked
 
-Context from the repo, 30 Nov 2026: about 215–217 accounts, 191 Mailchimp contacts (win-back list ~200), a handful paying. Free period ends 10 Dec 23:59 UK. After that there are no new custom lessons without a plan, and library lessons stay teachable. FOUNDER emails go on 11 and 13 Dec, and the code expires 13 Dec. Next-class emails start 14 Dec (`NEXT_CLASS_EMAILS` flag, app-sent). Win-back runs 1 Dec–4 Jan (10 campaigns). Sources: `team/STATUS.md`, `team/history/2026-11-30-earlier-chats.md`.
+Context: PlanWise's current account, contact and payer numbers are private; read them in `team/STATUS.md` (git-ignored; this repo is public).
 
 **1. Fix the live welcome-flow copy before 1 Dec. Effort S. Highest priority.**
 STATUS lists the problems. Email 1 still has a Cambly line, which Dave asked to remove everywhere. Emails 4 and 5 are timed for a 5-day trial ("ends tomorrow" on day 4, "has ended" on day 6), but the product states a 14-day trial, and the 10 Dec free-period end has to fit with both. Mis-stating when a trial ends is the most likely CAP or CMA problem in the programme. Decide one rule (14 days from sign-up, or 10 Dec for everyone, or both with a stated priority), then rewrite emails 4 and 5 and the banner to match it. This is hygiene rather than a moat, but nothing else works without it.
