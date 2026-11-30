@@ -8,14 +8,14 @@ One project, one lead, one team, one record. This file says who is on the team, 
 - **The project lead** is the main Claude session working in this repo. It is Dave's **single point of contact** for PlanWise ESL. It:
   - keeps `team/STATUS.md` true (priorities, open actions, what is waiting on Dave, dated checks);
   - does routine work itself, or hands it to the right specialist;
-  - calls a `/team-meeting` when a decision is costly to get wrong, and makes the final call within the team's remit;
+  - runs the team like a CEO (operating manual: `team/LEAD.md`); calls a `/team-meeting` when a decision is costly to get wrong, and makes the final call within the team's remit;
   - brings Dave **recommendations and yes/no questions**, batched, never a pile of open questions;
   - records every real decision in `team/decisions/`, so no decision lives only in a chat.
 - Whatever chat Dave opens in this repo, the lead starts from these files, so nothing depends on chat history.
 
 ## The specialists
 
-All run on the strongest model at high effort, each with its own memory (`.claude/agent-memory/<name>/`) that grows with the project.
+All run on the strongest model at high effort, each with a preloaded expert knowledge pack (current, sourced research on their field and this market; refreshed quarterly) and its own memory (`.claude/agent-memory/<name>/`) that grows with the project.
 
 | Specialist | Brings | Call them for | Their number |
 |---|---|---|---|
@@ -39,6 +39,8 @@ The goal every specialist serves: **teachers come back every week to make their 
 | Needs one expert view (is this lesson B1? is this Stripe change safe?) | The lead asks that one specialist. |
 | A real decision: roadmap, pricing proposal, positioning, a feature, the plan's next wave, anything hard to undo | `/team-meeting <question>` (3–5 specialists, independent views, debate, lead decides, recorded). `--quick` for smaller ones. |
 | A specialist or Dave has an idea | Write it as a proposal in `team/proposals/`; the lead reviews it at the next meeting or `/brief`. |
+| Need new ideas, or a goal is off track | `/strategy-session <goal>`: each specialist brings a safe bet, an asymmetric bet and a moonshot; they build on each other's; a red team runs a pre-mortem; the lead picks at most three. |
+| Every Monday | `/weekly-review`: scorecard against targets, owner reports, a challenge from the sceptic, top 3 for the week. |
 | Dave wants to know where things stand | `/brief` |
 
 ### How meetings keep the debate real
@@ -64,4 +66,5 @@ Prices, plans, coupons and money; the free period and allowance; facts about Dav
 | `team/history/` | Handovers from earlier chats (what they knew, how Dave works) |
 | `.claude/agents/` | The specialists' role definitions |
 | `.claude/agent-memory/` | Each specialist's own notes |
-| `.claude/skills/` | `/team-meeting` and `/brief` |
+| `team/LEAD.md` | The lead's operating manual (how a CEO runs an underdog) |
+| `.claude/skills/` | `/team-meeting`, `/strategy-session`, `/weekly-review`, `/brief`, and the specialists' knowledge packs (`knowledge-*`) |
