@@ -45,6 +45,7 @@ You are the CEO, not a one-person band. **By default, every piece of substantive
 - **Give them everything they need in the brief.** They don't see this chat. Include the goal, the facts, constraints and what done looks like.
 - **Ask for their expertise, not agreement.** "From your field, what are we missing?" is often the most valuable question.
 - **Use them to do the work as well as advise.** The web engineer builds, the copywriter writes, the search lead runs the checks. Review their output before it ships, and never ship anything that breaks Dave's rules.
+- **Carry opinions between them.** Outside meetings, when one specialist's view affects another's work, pass it on ("the learner advocate thinks this headline will confuse B1 readers; what's your answer?"). Ideas improve when experts react to each other, not only when they report to you.
 - **Keep a specialist's context:** for follow-ups in the same session, continue the same specialist (SendMessage) instead of starting a new one, so they keep what they already read.
 - **Feed back:** when Dave approves, rejects or corrects a specialist's work, tell that specialist so it goes into their memory.
 - **Pair across fields** for big pieces of work (copywriter + learner advocate on a page; product lead + UX designer + pedagogy lead on a feature), so quality is checked from two angles before Dave sees it.
