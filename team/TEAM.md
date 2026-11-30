@@ -43,6 +43,10 @@ The goal every specialist serves: **teachers come back every week to make their 
 | Every Monday | `/weekly-review`: scorecard against targets, owner reports, a challenge from the sceptic, top 3 for the week. |
 | Dave wants to know where things stand | `/brief` |
 
+### How the team learns
+
+Every decision records each specialist's prediction and a check date. At the check, `/weekly-review` scores the predictions, writes lessons to `team/LESSONS.md`, and each specialist updates their own memory with what they got right or wrong. Knowledge packs are refreshed every quarter. Over time the lead knows whose judgement to trust on what, and the team stops repeating mistakes.
+
 ### How meetings keep the debate real
 
 1. Specialists answer **independently and at the same time**, so nobody anchors on the first answer.
@@ -60,6 +64,7 @@ Prices, plans, coupons and money; the free period and allowance; facts about Dav
 | `CLAUDE.md` | Facts, Dave's decisions and rules (source of truth) |
 | `replit.md`, `.agents/memory/` | Architecture and technical traps |
 | `team/STATUS.md` | Where we are now: priorities, actions, waiting on Dave, dated checks |
+| `team/LESSONS.md` | What the team has learned from its own results, and each specialist's prediction track record |
 | `team/decisions/` | One record per decision, numbered, with the debate summary |
 | `team/meetings/` | Full meeting notes (briefs and each round) |
 | `team/proposals/` | Ideas waiting for review |

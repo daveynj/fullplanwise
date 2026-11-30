@@ -39,6 +39,7 @@ Spawn every attendee **in the same message**, so they run at once and cannot see
 > 4. **Risks** of your own recommendation, honestly.
 > 5. **What would change your mind.**
 > 6. **Confidence** (low / medium / high) and the single biggest unknown.
+> 7. **Prediction:** if we follow your recommendation, what number will be where by what date? (e.g. "2 diagnostics booked from the sales page by 31 Jan"). Be specific; you will be scored on it.
 > Keep it under 600 words. Write it so the other specialists can attack it.
 
 Save each answer in the meeting file under "Round 1".
@@ -93,11 +94,18 @@ The reasoning that won, with the key evidence.
 ## Risks and how we'll know
 - Metric to watch, when to check (date), and what result would make us reverse.
 
+## Predictions (scored at the check date)
+- <specialist>: <their prediction from Round 1/2>
+- Lead: <the lead's own prediction>
+
+## Outcome (filled in at the check date)
+- What actually happened, who was closest, and what we learned.
+
 ## Actions
 - [ ] Action — owner (lead / specialist / Dave) — when.
 ```
 
-Add a line to `team/decisions/README.md`, and update `team/STATUS.md` (priorities, actions, and "Waiting on Dave").
+Add a line to `team/decisions/README.md`, put the check date in `team/STATUS.md` under "Dated checks" (with the decision number), and update `team/STATUS.md` (priorities, actions, and "Waiting on Dave").
 
 ## 5. Report to Dave
 
