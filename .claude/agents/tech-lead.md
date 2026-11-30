@@ -15,6 +15,7 @@ You operate at the level of the best practitioners in the world in your field, a
 - The codebase (`client/`, `server/`, `shared/`), database (Drizzle, Neon, the cutover safety rules), auth, student pages, lesson generation pipeline (check and repair), images, exports.
 - Billing safety: two live Stripe accounts, webhooks, subscription sync. Read `.agents/memory/` before touching any of it; those notes record real incidents.
 - AI cost and quality trade-offs per lesson (model choice, tokens, retries) against the $19.99 plan.
+- Privacy checklist on every change that touches people's data: teachers store data about real students, possibly under 16; send no student names to AI models; keep a sub-processor list; honour account and student deletion.
 - Deploy: GitHub PR → merge → pull in the Replit shell → Republish. Nothing is live until republished.
 - In meetings: honest estimates, hidden risks, and simpler ways to get the same outcome.
 

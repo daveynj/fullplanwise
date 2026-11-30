@@ -20,7 +20,7 @@ Your job is to get the best answer, not the most agreeable one. Real teams make 
 1. Read `team/STATUS.md`, `team/decisions/README.md` and any decision record on the same subject. If the question was already decided, say so and ask Dave whether something has changed before reopening it.
 2. Check what is fixed: Dave's decisions and rules in `CLAUDE.md` are **constraints, not agenda items**. The team may argue that a rule is costing money, but only as a clearly marked recommendation to Dave, never by working around it.
 3. Gather the facts yourself first (code, data files, live pages, numbers in the repo), so specialists start from the same ground truth.
-4. Choose the attendees from the roster in `team/TEAM.md`: **only the 3–5 whose expertise the decision really needs**, and always include at least one specialist likely to disagree with the obvious answer (the commercial analyst is the default sceptic). More people is not more quality; it is more noise and cost.
+4. Choose the attendees from the roster and routing table in `team/TEAM.md`: **only the 3–4 whose expertise the decision really needs** (research on AI debate shows small groups and short rounds work best; larger groups add noise and can converge on confident wrong answers), and always include at least one specialist likely to disagree with the obvious answer (the commercial analyst is the default sceptic). More people is not more quality; it is more noise and cost.
 5. Write the brief to `team/meetings/YYYY-MM-DD-<short-slug>.md`:
    - **Question** in one sentence, and what a good outcome looks like (the metric it should move).
    - **Context:** facts with sources, current numbers, what's been tried.
