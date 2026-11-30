@@ -83,3 +83,14 @@ attached_assets/
 cookies.txt
 # Generated reports and one-off tooling output
 /generated-artifacts/
+
+# Project team: private records (business numbers, names, security notes).
+# This repo is public; these live only on Dave's PC. See CLAUDE.md.
+team/STATUS.md
+team/decisions/
+team/meetings/
+team/proposals/
+team/history/
+.claude/agent-memory/
+team/LESSONS.md
+team/security/
