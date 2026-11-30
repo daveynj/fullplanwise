@@ -95,3 +95,7 @@ team/PLANWISE_MASTER_PLAN.md
 .claude/agent-memory/
 team/LESSONS.md
 team/security/
+team/drafts/
+
+# Local agent worktrees (Claude Code)
+.claude/worktrees/
