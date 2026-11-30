@@ -15,7 +15,7 @@ One project, one lead, one team, one record. This file says who is on the team, 
 
 ## The specialists
 
-All run on the strongest model at high effort, each with a preloaded expert knowledge pack (current, sourced research on their field and this market; refreshed quarterly) and its own memory (`.claude/agent-memory/<name>/`) that grows with the project.
+The team is organised like a real company: strategy and market, marketing and growth, search and AI visibility, product and design, engineering, and risk. A big roster doesn't mean big meetings: the lead brings in only the 2–4 people each piece of work needs (routing table below). All run on the strongest model at high effort, each with a preloaded expert knowledge pack (current, sourced research on their field and this market; refreshed quarterly) and its own memory (`.claude/agent-memory/<name>/`) that grows with the project.
 
 | Specialist | Brings | Call them for | Their number |
 |---|---|---|---|
@@ -30,6 +30,19 @@ All run on the strongest model at high effort, each with a preloaded expert know
 | `ux-designer` | Productivity-tool UX, accessibility | Screens, flows, onboarding, teach mode, marketing page hierarchy | Task success on key flows |
 | `esl-pedagogy-lead` | ESL teaching and materials expertise + the teacher's voice | Lesson quality, CEFR, prompt changes, "would a real tutor use this?" | — (judges by the teacher) |
 | `commercial-analyst` | Data, unit economics, risk; **the sceptic** | "Is it worth it, what does the data say, how will we know?"; privacy and trust | Decisions with a dated check, checks done |
+| `ai-engineer` | LLM engineering and evaluation | Generation pipeline, prompts, models and cost, evaluation sets, known-word personalisation | Quality score, success rate, cost per lesson |
+| `qa-engineer` | Testing and releases | Test strategy, end-to-end checks, release and post-republish smoke tests, bug reproduction | Regressions reaching live (target 0) |
+| `security-privacy-engineer` | Application security and data protection | Auth, sessions, access to student pages, secrets, webhooks, backups and deletion | Open high security findings |
+| `product-analytics-engineer` | Product analytics | Funnel, scoreboard, cohorts, events, sign-up sources, weekly scorecard data | Correct weekly scorecard |
+| `technical-seo-engineer` | Crawling, rendering, indexing | Library prerendering, sitemaps, canonicals (incl. cross-domain), hubs, Bing | Important pages indexed |
+| `ai-visibility-analyst` | Measuring AI answers | Prompt panels for teacher-tool questions, share of voice vs competitors, citations | Mention rate and accuracy |
+| `content-strategist` | Content strategy and editing | Library, blog, guides and compare pages; quality and scaled-content risk | Pages that win their target question |
+| `product-marketer` | Positioning and messaging | Home/pricing/listing messaging, comparison pages, launches, proof assets | Sign-up → added-a-student on owned pages |
+| `competitive-intelligence-analyst` | Competitor tracking | Dated tracker of Twee, LinguaFlow, Tuton, ESL Joy and others; what their moves mean | Tracker freshness; moves flagged early |
+| `community-manager` | Teacher communities | Facebook groups, Reddit, Discord: rules, helpful participation, posts for Dave | Sign-ups and conversations from communities |
+| `partnerships-manager` | Partnerships and affiliates | TEFL providers, tutor coaches, creators; affiliate programme design | Paying teachers via partners |
+| `legal-compliance-counsel` | Consumer, advertising and privacy law (not a lawyer) | Subscriptions, deadline wording, DPAs, children's data, terms, VAT questions | Open high compliance risks |
+| `brand-designer` | Brand and visual design (shared definition) | Visual identity, app and site visuals, listing screenshots, thumbnails | Consistency; conversion on redesigned pages |
 
 How the roles in `PLANWISE_MASTER_PLAN.md` (29 Nov 2026) map here: Onboarding & Activation and Student-Side Loop & Referral → product-lead (with ux-designer); Free-Library & Search → search-ai-visibility; Lesson Quality & CEFR → esl-pedagogy-lead; User Research → teacher-success; Privacy & Trust → commercial-analyst with tech-lead; Partnerships → authority-outreach (after the loop holds).
 
@@ -77,6 +90,19 @@ Every decision records each specialist's prediction and a check date. At the che
 | "Make a video / social post" | founder-video-producer | esl-pedagogy-lead (demo lesson), growth-marketer | ux-designer (what's on screen is real and current) |
 | "Billing / Stripe / data / privacy" | tech-lead | commercial-analyst | product-lead; Dave's GO for any live database write |
 | "Set up a call / clinic with a teacher" | teacher-success | esl-pedagogy-lead | lifecycle-marketer (no clashing emails) |
+| "Lessons are slow / costly / a model change" | ai-engineer | esl-pedagogy-lead, tech-lead | commercial-analyst (cost), qa-engineer |
+| "Is it safe? security, passwords, data" | security-privacy-engineer | tech-lead, legal-compliance-counsel | qa-engineer |
+| "Did this release break anything?" / testing | qa-engineer | tech-lead | ux-designer (as a normal teacher) |
+| "What do the numbers say?" / scoreboard | product-analytics-engineer | commercial-analyst | product-lead |
+| "Library pages not indexed / Bing" | technical-seo-engineer | search-ai-visibility, tech-lead | ai-visibility-analyst |
+| "Are AIs recommending us?" | ai-visibility-analyst | search-ai-visibility, product-marketer | competitive-intelligence-analyst |
+| "How should we describe PlanWise?" / comparison page | product-marketer | competitive-intelligence-analyst, growth-marketer | legal-compliance-counsel (claims), esl-pedagogy-lead |
+| "What are competitors doing?" | competitive-intelligence-analyst | product-marketer | commercial-analyst |
+| "Post in teacher groups / Reddit" | community-manager | teacher-success, esl-pedagogy-lead | legal-compliance-counsel (disclosure) |
+| "Partner with a TEFL course / affiliates" | partnerships-manager | growth-marketer, product-marketer | commercial-analyst, legal-compliance-counsel |
+| "What content should we make?" | content-strategist | search-ai-visibility, esl-pedagogy-lead | product-marketer |
+| "Is this allowed? subscriptions, emails, data" | legal-compliance-counsel | security-privacy-engineer, lifecycle-marketer | commercial-analyst |
+| "Make it look better / screenshots / thumbnails" | brand-designer | ux-designer | product-marketer |
 | "Give me new ideas" / goal off track | lead runs `/strategy-session` | 3–4 most relevant | commercial-analyst (red team) |
 
 ## Needs Dave (the team never decides these alone)
