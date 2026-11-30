@@ -14,7 +14,7 @@ Written from the point of view of a CFO and analytics lead who advises bootstrap
 
 ## 1. Core mechanics: what a top practitioner knows that a generalist gets wrong
 
-**1.1 At tiny volume you are measuring people, not rates.** Example: a product with 3 paying accounts out of ~200 sign-ups has, with a flat prior, a Beta(4, 198) posterior with a mean of about 2% and a 95% credible interval of roughly **0.5%–4%** (my calculation). PlanWise's real numbers are in `team/STATUS.md` (private). The true conversion rate could therefore be eight times higher than its lower bound. A generalist optimises a rate, while an expert reads each of the ~215 accounts as a case file: what they did, where they stopped, and what they said.
+**1.1 At tiny volume you are measuring people, not rates.** Example: a product with a handful of paying accounts out of ~200 sign-ups has, with a flat prior, a Beta(4, 198) posterior with a mean of about 2% and a 95% credible interval of roughly **0.5%–4%** (my calculation). PlanWise's real numbers are in `team/STATUS.md` (private). The true conversion rate could therefore be eight times higher than its lower bound. A generalist optimises a rate, while an expert reads each of the a few hundred accounts as a case file: what they did, where they stopped, and what they said.
 
 **1.2 A/B tests need volume that neither business has.** Lehr's rule of thumb for 80% power at α=0.05 is n per arm ≈ 16·p(1−p)/δ². Some worked examples [J, arithmetic]:
 - Signup→paid at about 1.5%, detecting a lift to 2.1% (+50% relative): about **4,400 signups per arm**. PlanWise would need years.
