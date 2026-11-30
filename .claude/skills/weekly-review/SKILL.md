@@ -15,7 +15,7 @@ You are the **project lead**. Run this like a sharp executive team's Monday meet
    > Which report is most optimistic compared with its evidence? Which priority should be cut or changed? Is the team's time going to the work that moves the goal? Under 250 words.
 4. **Learn.** For every decision or proposal whose check date has arrived:
    - Fill in its **Outcome** section: what happened against each prediction, who was closest, and why the others were wrong.
-   - Add the lesson to `team/LESSONS.md` (one dated line, with the evidence and the decision number) if it would change how the team works next time.
+   - Add the lesson to `team/LESSONS.md` (if it doesn't exist yet, copy `team/LESSONS.template.md` to it; it is private and git-ignored) (one dated line, with the evidence and the decision number) if it would change how the team works next time.
    - Send each specialist involved their result and ask them to update their own memory: what they got right or wrong and what they'll do differently. Keep their running track record there (predictions made, roughly right, wrong).
    - Update the track-record table in `team/LESSONS.md`.
    If a lesson contradicts a knowledge pack, tell that pack's owner to correct it.
