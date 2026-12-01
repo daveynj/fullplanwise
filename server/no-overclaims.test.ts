@@ -145,3 +145,21 @@ describe("the four-lesson example page reads cleanly", () => {
     expect(renderInline("5 * 3 and 2 * 4")).toBe("5 * 3 and 2 * 4");
   });
 });
+
+// The link-preview image shows under every shared planwiseesl.com link
+// (Facebook, X, chat apps), so it must carry the same facts as the site.
+describe("share image", () => {
+  const svgPath = "public/images/homepage-share-2026-12.svg";
+
+  it("exists, with the PNG the pages point at", () => {
+    expect(existsSync(svgPath)).toBe(true);
+    expect(existsSync("public/images/homepage-share-2026-12.png")).toBe(true);
+    expect(readFileSync("client/index.html", "utf8")).toContain("/images/homepage-share-2026-12.png");
+  });
+
+  it("says 1–2 minutes and makes no old claims", () => {
+    const svg = readFileSync(svgPath, "utf8");
+    expect(svg).toContain("1–2 minutes");
+    expect(svg).not.toMatch(/45 seconds|>45<|SECONDS|Editable|CEFR-aligned/i);
+  });
+});

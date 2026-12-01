@@ -11,11 +11,11 @@ describe("client blog preview metadata", () => {
   describe.each([
     ["relative image", "images/blog.jpg", "https://planwiseesl.com/images/blog.jpg"],
     ["external image", "https://cdn.example.com/photo.webp?a=1&b=2", "https://cdn.example.com/photo.webp?a=1&b=2"],
-    ["no image", null, "https://planwiseesl.com/images/homepage-share-2026-10.png"],
-    ["empty image", "", "https://planwiseesl.com/images/homepage-share-2026-10.png"],
-    ["script URL", "javascript:alert(1)", "https://planwiseesl.com/images/homepage-share-2026-10.png"],
-    ["data URL", "data:image/png;base64,abc", "https://planwiseesl.com/images/homepage-share-2026-10.png"],
-    ["malformed URL", "http://[", "https://planwiseesl.com/images/homepage-share-2026-10.png"],
+    ["no image", null, "https://planwiseesl.com/images/homepage-share-2026-12.png"],
+    ["empty image", "", "https://planwiseesl.com/images/homepage-share-2026-12.png"],
+    ["script URL", "javascript:alert(1)", "https://planwiseesl.com/images/homepage-share-2026-12.png"],
+    ["data URL", "data:image/png;base64,abc", "https://planwiseesl.com/images/homepage-share-2026-12.png"],
+    ["malformed URL", "http://[", "https://planwiseesl.com/images/homepage-share-2026-12.png"],
   ])("%s", (_label, featuredImageUrl, expectedImage) => {
   it.each([null, "A custom SEO title"])("keeps server metadata unchanged after mounting: %s", (metaTitle) => {
     const template = readFileSync("client/index.html", "utf8");

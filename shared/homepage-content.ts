@@ -40,8 +40,8 @@ export const homepageMeta = {
     'AI for English teachers',
   ],
   canonicalUrl: 'https://planwiseesl.com',
-  imagePath: '/images/homepage-share-2026-10.png',
-  imageAlt: `${brand} — CEFR-aligned, ready-to-teach ESL lessons in minutes.`,
+  imagePath: '/images/homepage-share-2026-12.png',
+  imageAlt: `${brand} — ready-to-teach ESL lessons for your student, at their level, in 1–2 minutes.`,
 };
 
 const heroProofs: { text: string; href?: string; linkLabel?: string }[] = [
