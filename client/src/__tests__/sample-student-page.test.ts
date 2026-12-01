@@ -32,6 +32,8 @@ describe("sample student page", () => {
     expect(figure.textContent).toContain("Growing Plants at Home");
     expect(figure.textContent).toContain("Word sheet (PDF)");
     expect(figure.textContent).toContain("sample data (not a real student)");
+    expect(figure.textContent).toContain("Your teacher can see your idea next time they open PlanWise.");
+    expect(figure.textContent).not.toMatch(/Your name|straight away/);
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(fetchMock).not.toHaveBeenCalled();
     expect(client.getQueryCache().getAll()).toHaveLength(0);
@@ -49,6 +51,6 @@ describe("sample student page", () => {
 
   it("uses a made-up student, not a real one", () => {
     expect(SAMPLE_STUDENT_PAGE.student.name).toBe("Sample student");
-    expect(SAMPLE_STUDENT_PAGE.teacherName).toBe("Your name");
+    expect(SAMPLE_STUDENT_PAGE.teacherName).toBeNull();
   });
 });

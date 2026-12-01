@@ -9,7 +9,7 @@ import { StudentPageHomeView } from "@/pages/student-page-home";
  */
 export const SAMPLE_STUDENT_PAGE: StudentPageHome = {
   student: { name: "Sample student", cefrLevel: "B1" },
-  teacherName: "Your name",
+  teacherName: null,
   stats: { lessonsDone: 3, words: 15, expressions: 6 },
   practice: { due: 8, new: 5, again: 3 },
   comingUp: [

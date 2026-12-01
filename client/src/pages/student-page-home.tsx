@@ -225,8 +225,8 @@ export function StudentPageHomeView({ data, token, onChoose, choosing: choosePen
           </div>
           <p className="text-base font-normal text-gray-700">
             {data.canMakeLessons
-              ? `Suggest a topic, or make the lesson yourself. ${Teacher} sees it straight away.`
-              : `Tell ${teacher} what you would like to talk about. ${Teacher} sees your idea straight away.`}
+              ? `Suggest a topic, or make the lesson yourself. ${Teacher} can see it next time they open PlanWise.`
+              : `Tell ${teacher} what you would like to talk about. ${Teacher} can see your idea next time they open PlanWise.`}
           </p>
           <Link
             href={`${page}/next`}
