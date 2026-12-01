@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { ArrowLeft, FileText, Loader2 } from "lucide-react";
 import { WORD_KIND_LABELS, type WordKind } from "@shared/student-page";
 import { StudentPageError, studentPageUrls } from "@/lib/student-page-api";
+import { setAnonymousStudentPage } from "@/lib/student-page-analytics";
 
 /**
  * Shared pieces of a student's own page (/s/<code>): phone-first, in the
@@ -75,10 +76,19 @@ export function MadeWithPlanWise({ className = "" }: { className?: string }) {
   );
 }
 
-/** Sets the browser tab's title, e.g. "Shingo's words". */
+/** The browser tab's title on every student page: never the student's name or a lesson title. */
+export const STUDENT_PAGE_TAB_TITLE = "Your PlanWise page";
+
+/**
+ * Sets the browser tab's title and tells analytics this is a student page
+ * (generic address and title, see @/lib/student-page-analytics). The tab
+ * title is the same on every page, so nothing about the student reaches
+ * analytics or the browser's history. `title` only says when the page is ready.
+ */
 export function useStudentPageTitle(title: string | null | undefined) {
   useEffect(() => {
-    if (title) document.title = `${title} | PlanWise ESL`;
+    document.title = STUDENT_PAGE_TAB_TITLE;
+    setAnonymousStudentPage();
   }, [title]);
 }
 

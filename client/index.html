@@ -137,7 +137,28 @@
         }
       } catch (e) {}
       gtag('js', new Date());
-      gtag('config', 'G-ZEF2MFWWF6');
+      // A student's page (/s/<code>/...): Google gets a generic address
+      // ("/s", "/s/flashcards"), title and no referrer, never the private
+      // code or the student's name (same rule as
+      // client/src/lib/student-page-analytics.ts).
+      var studentPage = null;
+      try {
+        var parts = location.pathname.split('/');
+        if (parts[1] === 's') {
+          var section = parts[3] && /^[a-z-]+$/.test(parts[3]) ? '/' + parts[3] : '';
+          studentPage = '/s' + section;
+        }
+      } catch (e) {}
+      if (studentPage) {
+        gtag('config', 'G-ZEF2MFWWF6', {
+          page_location: location.origin + studentPage,
+          page_path: studentPage,
+          page_title: 'Student page',
+          page_referrer: ''
+        });
+      } else {
+        gtag('config', 'G-ZEF2MFWWF6');
+      }
     </script>
   </head>
   <body>

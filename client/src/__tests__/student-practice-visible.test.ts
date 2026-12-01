@@ -11,6 +11,7 @@ import { createElement as h, type ComponentType } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Router, Route } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
+import { readFileSync } from "node:fs";
 import StudentPageFlashcardsPage from "@/pages/student-page-flashcards";
 import StudentPageHomePage from "@/pages/student-page-home";
 import { practiceLine, firstName } from "@/components/student/student-practice-line";
@@ -51,6 +52,62 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   delete (window as unknown as { gtag?: unknown }).gtag;
+  window.history.pushState({}, "", "/");
+});
+
+/** Every GA call made so far, as text. */
+const allGtagText = () => JSON.stringify(gtag.mock.calls);
+
+describe("GA on a student's page never gets the code, name or words", () => {
+  const html = readFileSync("client/index.html", "utf8");
+  const start = html.indexOf("window.dataLayer = window.dataLayer");
+  const snippet = html.slice(start, html.indexOf("</script>", start));
+
+  /** Runs index.html's GA snippet at `path` and returns what it queued for Google. */
+  function runSnippet(path: string): unknown[][] {
+    const dataLayer: unknown[] = [];
+    const fakeLocation = { pathname: path, search: "", origin: "https://planwiseesl.com" };
+    const storage = { getItem: () => "granted" };
+    new Function("window", "dataLayer", "location", "localStorage", snippet)({ dataLayer }, dataLayer, fakeLocation, storage);
+    return dataLayer.map((args) => Array.from(args as ArrayLike<unknown>));
+  }
+
+  it.each([
+    [`/s/${TOKEN}`, "/s"],
+    [`/s/${TOKEN}/flashcards`, "/s/flashcards"],
+    [`/s/${TOKEN}/lessons/42`, "/s/lessons"],
+  ])("sends a generic first page view for %s", (path, expected) => {
+    const calls = runSnippet(path);
+    expect(JSON.stringify(calls)).not.toContain(TOKEN);
+    const config = calls.find(([command]) => command === "config");
+    expect(config?.[2]).toEqual({
+      page_location: `https://planwiseesl.com${expected}`, page_path: expected, page_title: "Student page", page_referrer: "",
+    });
+    // A saved "Accept" never applies on a student's page.
+    expect(calls.some(([command, kind]) => command === "consent" && kind === "update")).toBe(false);
+  });
+
+  it("leaves the teacher's pages as they were", () => {
+    const config = runSnippet("/dashboard").find(([command]) => command === "config");
+    expect(config).toEqual(["config", "G-ZEF2MFWWF6"]);
+  });
+
+  it("keeps the student's name out of the tab title and every GA call", async () => {
+    window.history.pushState({}, "", `/s/${TOKEN}`);
+    serve({
+      [`/api/student-page/${TOKEN}`]: {
+        student: { name: "Shingo", cefrLevel: "B2" }, teacherName: "Dave",
+        stats: { lessonsDone: 1, words: 1, expressions: 0 }, practice: { due: 1, new: 0, again: 0 },
+        comingUp: [], finished: [], nextLessonId: null, canMakeLessons: false, making: null,
+      },
+    });
+    show(`/s/${TOKEN}`, "/s/:token", StudentPageHomePage);
+    await screen.findByText(/Hi Shingo/);
+    await waitFor(() => expect(events("student_page_opened")).toHaveLength(1));
+    expect(document.title).toBe("Your PlanWise page");
+    expect(gtag.mock.calls.some(([command]) => command === "set")).toBe(true);
+    for (const secret of [TOKEN, "Shingo"]) expect(allGtagText()).not.toContain(secret);
+  });
 });
 
 describe("counting use of the student's page", () => {
@@ -87,6 +144,7 @@ describe("counting use of the student's page", () => {
       id, word, meaning: `the meaning of ${word}`, kind: "word", example: `I like my **${word}**.`,
       partOfSpeech: "noun", lessonTitle: "Working from Home", imageUrl: null,
     });
+    window.history.pushState({}, "", `/s/${TOKEN}/flashcards`);
     serve({ [`/api/student-page/${TOKEN}/flashcards`]: { due: 2, cards: [card(1, "commute"), card(2, "routine")] } });
     show(`/s/${TOKEN}/flashcards`, "/s/:token/flashcards", StudentPageFlashcardsPage);
 
@@ -101,7 +159,9 @@ describe("counting use of the student's page", () => {
     await waitFor(() => expect(events("flashcards_session_done")).toHaveLength(1));
     const [params] = events("flashcards_session_done");
     expect(params.cards).toBe(2);
+    expect(params.page_path).toBe("/s/flashcards");
     expectAnonymous(params, "commute", "routine", "Working from Home");
+    for (const secret of [TOKEN, "commute", "routine", "Working from Home"]) expect(allGtagText()).not.toContain(secret);
 
     // "Practise that card again" is a new session of 1 card.
     fireEvent.click(screen.getByRole("button", { name: "Practise that card again" }));
