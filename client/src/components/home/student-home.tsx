@@ -336,7 +336,7 @@ function FirstStudentCard() {
         <ol className="flex flex-col gap-3 text-[15px] text-[#D5DAE3]">
           <li><span className="mr-2 font-nunito text-lg font-extrabold text-brand-yellow">1</span>Teach the lesson.</li>
           <li><span className="mr-2 font-nunito text-lg font-extrabold text-brand-yellow">2</span>At the end, press “We did this”. Its words join your student's list.</li>
-          <li><span className="mr-2 font-nunito text-lg font-extrabold text-brand-yellow">3</span>Their next lesson skips those words and brings some back in the reading.</li>
+          <li><span className="mr-2 font-nunito text-lg font-extrabold text-brand-yellow">3</span>Their next lesson avoids re-teaching those words and can bring some back in the reading.</li>
         </ol>
       </div>
     </section>

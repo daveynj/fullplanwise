@@ -89,7 +89,7 @@ export const studentExperiencePage: MarketingPage = {
     },
     {
       question: 'Do my students need to create an account to use their learner dashboard?',
-      answer: 'No. Every student gets a private share link that opens their dashboard straight away—showing completed lessons, next-lesson previews, their cumulative word list, spaced flashcards, topic suggestions, and (on Unlimited) custom lesson creation.',
+      answer: 'No. Send each student their own page in one tap: a private link that opens their dashboard straight away—showing completed lessons, next-lesson previews, their cumulative word list, spaced flashcards, topic suggestions, and (on Unlimited) custom lesson creation.',
     },
     {
       question: 'Does PlanWise ESL force old vocabulary into unrelated lessons?',

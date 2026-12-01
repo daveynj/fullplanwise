@@ -50,7 +50,9 @@ const copyFiles = [
 const banned: [string, RegExp][] = [
   ["a never-re-teach promise", /never re-?teach|never re-?taught|never teach(es)? (it|them|these) again/i],
   ["a won't-teach promise", /won['’]?t (re-?)?teach/i],
-  ["a skips-the-words promise", /\bskips? (the [^.]{0,40}words|them)\b/i],
+  ["a skips-the-words promise", /\bskips? (the |those |these )?[^.]{0,40}words|\bskips? them\b/i],
+  ["a plans-every-lesson line", /\bplans every\b/i],
+  ["excluding known words", /\bexcludes? (words|them)\b/i],
   ["excluding known words outright", /exclude[sd]? [^.]{0,40}from being (re-taught|pre-taught)/i],
   ["a counted reuse in the reading", /\b(uses|appears)\b[^.]{0,30}two or three times/i],
   ["word tracking driving fluency", /drives? fluency/i],

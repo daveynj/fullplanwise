@@ -166,7 +166,7 @@ export const freelanceTeachersPage: MarketingPage = {
     {
       heading: 'Built by a solo freelance teacher who uses it six days a week',
       paragraphs: [
-        `PlanWise ESL was created by [Dave Jackson](/about)—an independent British ESL teacher with over 2,000 students taught since 2015 who still plans every one-to-one lesson with it. There is no enterprise bloat and no generic filler: just a flat **${priceText}** Unlimited plan (after a **${trialText}**, no credit card needed) so you keep your prep hours and your teaching standards high.`,
+        `PlanWise ESL was created by [Dave Jackson](/about)—an independent British ESL teacher with over 2,000 students taught since 2015 who uses it for every one-to-one lesson he teaches. There is no enterprise bloat and no generic filler: just a flat **${priceText}** Unlimited plan (after a **${trialText}**, no credit card needed) so you keep your prep hours and your teaching standards high.`,
       ],
     },
   ],
@@ -177,7 +177,7 @@ export const freelanceTeachersPage: MarketingPage = {
     },
     {
       question: 'How does PlanWise ESL track and reuse each student’s vocabulary across weeks?',
-      answer: 'When you generate a lesson for a student, PlanWise excludes words they have already learned or have planned, and reuses previously taught words naturally in new readings and questions to aid long-term recall. Pressing "We did this" after class adds the new words to their record and flashcards.',
+      answer: 'When you generate a lesson for a student, PlanWise asks the AI to avoid words they have already met, and reuses previously taught words naturally in new readings and questions to aid long-term recall. Pressing "We did this" after class adds the new words to their record and flashcards.',
     },
     {
       question: 'Can my private students print lessons or study offline?',
@@ -575,7 +575,7 @@ export const experiencedEslTeachersPage: MarketingPage = {
     },
     {
       question: 'How does per-student vocabulary reuse work over months of 1-on-1 classes?',
-      answer: 'Marking a lesson "We did this" stores its words on that student’s profile. Future lessons ask the AI to skip already-taught target words, while passing earlier vocabulary to lesson generation so past words reappear in readings and questions only when they fit naturally.',
+      answer: 'Marking a lesson "We did this" stores its words on that student’s profile. Future lessons ask the AI to avoid already-taught target words, while passing earlier vocabulary to lesson generation so past words reappear in readings and questions only when they fit naturally.',
     },
   ],
   cta: {
