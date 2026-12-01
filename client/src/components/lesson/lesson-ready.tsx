@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Check, Copy } from "lucide-react";
@@ -11,6 +11,7 @@ import { topicIdeas } from "./topic-ideas";
 import { SendStudentPageButton } from "@/components/student/send-student-page-button";
 import { classLink as withClassRoute, stagesInLesson, suggestedRoute, CLASS_LENGTHS } from "@shared/teaching-guide";
 import { isLibraryCopy, SUBSCRIBE_PATH } from "@shared/library-teach";
+import { rememberReadyShown } from "@/components/coach/coach-memory";
 
 /**
  * The stages for the class link: the route the teacher last chose in the
@@ -124,6 +125,10 @@ export function LessonReady({ lesson, onMakeNext, canMakeNext, freeLessonsLeft, 
   const [ownTopic, setOwnTopic] = useState("");
   const [copyState, setCopyState] = useState<"idle" | "copying" | "copied" | "failed">("idle");
   const [classLink, setClassLink] = useState<string | null>(null);
+  // The coach won't repeat this screen's "Open the lesson" and "Send <Name> their page" (components/coach).
+  useEffect(() => {
+    if (forStudent) rememberReadyShown(lesson.id);
+  }, [forStudent, lesson.id]);
 
   const name = note?.studentName ?? studentName;
   const newWords = targetWordsOf(lesson.content);

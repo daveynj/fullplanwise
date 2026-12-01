@@ -50,6 +50,7 @@ import { buildLlmsFullTxt, getLlmsFullTxt } from "./llms-full";
 import { getConversationQuestionsPage, getConversationQuestionSitemapEntries } from "./conversation-questions";
 import { getKeepSummary } from "./keep-summary";
 import { getStudentProgress } from "./student-progress";
+import { registerCoachRoutes } from "./coach/coach-routes";
 import { dailyGenerationLimitFor, dailyLimitMessage, hoursUntilNextLesson } from "./daily-generation-limit";
 import {
   reserveGenerationJob,
@@ -1992,6 +1993,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     updateStudent: (id, updates) => storage.updateStudent(id, updates),
     getLesson: (id) => storage.getLesson(id),
     events: classEvents,
+  });
+  // The coach's next step for each of the teacher's students (server/coach/).
+  registerCoachRoutes(app, {
+    ensureAuthenticated,
+    getStudents: (teacherId) => storage.getStudents(teacherId),
+    getStudentLessons: (studentId) => storage.getStudentLessons(studentId),
+    getWordCounts: (teacherId) => getStudentProgress(teacherId),
   });
 
   // Admin lessons browser endpoint
