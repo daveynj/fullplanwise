@@ -97,7 +97,7 @@ describe("blog social previews using the real client template", () => {
       const doc = parse(html);
       for (const key of ["og:image", "twitter:image"]) {
         expect(doc.querySelector(`meta[property="${key}"],meta[name="${key}"]`)?.getAttribute("content"))
-          .toBe("https://planwiseesl.com/images/homepage-share-2026-10.png");
+          .toBe("https://planwiseesl.com/images/homepage-share-2026-12.png");
       }
       expect(html).not.toContain("/images/twitter-card-new-design.png");
     },
