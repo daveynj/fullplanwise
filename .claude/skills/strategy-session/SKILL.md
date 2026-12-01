@@ -1,67 +1,49 @@
 ---
 name: strategy-session
-description: Run an executive strategy session to generate and pressure-test new ideas, the way a top founding team does an offsite. Specialists each bring bold ideas from their field, build on each other's, a red team attacks them, and the lead picks the few worth betting on. Use when Dave wants new ideas, when a goal is off track, or when the team needs a breakthrough rather than a decision between known options.
-argument-hint: "<the goal or problem, e.g. 'double free diagnostics by February'>"
-effort: xhigh
+description: Generate and pressure-test new ideas for a goal. The project lead frames the problem, creates options through several expert lenses, gets fresh outside evidence where it matters, has a reviewer run a pre-mortem, and picks at most three bets. Use when Dave wants new ideas, a goal is off track, or the team needs a breakthrough rather than a choice between known options.
+argument-hint: "<the goal or problem, e.g. 'teachers and students coming back every week'>"
 ---
 
 # Strategy session
 
-You are the **project lead**, chairing an executive offsite. Goal or problem:
+You are the **project lead**. Goal or problem:
 
 > $ARGUMENTS
 
-`/team-meeting` chooses between options. This session **creates** options. Great strategy for an underdog comes from asymmetric moves: things the big competitors can't do, won't do, or haven't noticed. Push the team past the obvious.
+`/team-meeting` chooses between options. This session **creates** them. Great strategy for an underdog comes from asymmetric moves: things the big competitors can't do, won't do, or haven't noticed.
 
-## 0. Frame (you)
+## 1. Frame (you)
 
-Read `team/STATUS.md`, `team/decisions/README.md` and `CLAUDE.md`. Write the frame to `team/meetings/YYYY-MM-DD-strategy-<slug>.md`:
+Read `team/STATUS.md`, `team/PRODUCT.md`, `team/decisions/README.md` and `CLAUDE.md`. Write the frame to `team/meetings/YYYY-MM-DD-strategy-<slug>.md`:
 - The goal as a number and a date, and where we are now.
-- **Our unfair advantages**: what Dave and this business have that well-funded competitors don't (e.g. a founder who teaches every day, speed, a narrow niche, honesty, two businesses that feed each other, AI agents that work for free).
-- **Their advantages**: money, links, reviews, brand, scale. Don't fight on those.
-- Hard constraints (Dave's rules, his hours, $0 ad budget).
+- **Our unfair advantages** (a founder who teaches every day, a pedagogy with a reason for every stage, per-student memory, speed, honesty, two businesses that feed each other).
+- **Their advantages** (money, links, reviews, brand, scale). Don't fight on those.
+- Hard constraints: Dave's rules, his hours, $0 ad budget.
+- What `team/PRODUCT.md` says already exists but nobody finds: hidden features are the cheapest ideas.
 
-Invite 4–6 specialists whose fields matter. Include the commercial analyst.
+## 2. Diverge (you, one lens at a time)
 
-## 1. Diverge (in parallel)
+Pick the three or four fields that matter for this goal. For each, load its knowledge pack, then write **three ideas through that lens**: a safe bet (proven, fast, cheap), an asymmetric bet (built on our unfair advantages), and a moonshot (changes the trajectory, stays within Dave's rules). For each: what it is in two sentences, why it would work (mechanism, evidence or a comparable case), the first step this week, Dave-hours a week, and how we'd know within 30 days. Don't propose what is already in STATUS unless it is a better version.
 
-Spawn the invited specialists in one message (their own `subagent_type`), each with the full frame and:
+Then combine: which ideas from different lenses strengthen each other? Which is the weakest, and why?
 
-> Using your expert knowledge pack and fresh research where it helps, bring **three ideas** to reach this goal:
-> 1. **A safe bet**: proven in your field, fast, cheap.
-> 2. **An asymmetric bet**: something the big competitors can't or won't copy, based on our unfair advantages.
-> 3. **A moonshot**: if it worked it would change the trajectory. It may be uncomfortable or unusual, but it must stay within Dave's rules and the law.
-> For each: what it is in two sentences, the mechanism (why it would work, with evidence or analogous cases), the first step we could take this week, Dave-hours per week needed, the cost, and how we'd know within 30 days whether it's working.
-> Don't propose what's already in STATUS.md unless you have a better version. Under 700 words.
+**Outside evidence, only where it would change the choice:** send up to three `researcher` agents in one message, each with one separate question (for example "how do Twee's tutors get students to practise between classes?", "what do the top three flashcard apps do in the first week?"). Don't send researchers to generate ideas.
 
-## 2. Cross-pollinate
+## 3. Pre-mortem (one reviewer)
 
-Continue each specialist with `SendMessage`, sending every other specialist's ideas:
+Shortlist five to eight ideas. Spawn one `reviewer` with the shortlist file and:
 
-> Read your colleagues' ideas. (1) Pick the one idea from **another** specialist you'd most like to back and make it stronger using your expertise: what would you add, change or combine with your own? (2) Name the idea you think is weakest and say exactly why. (3) Has anything here changed your own three ideas? Under 400 words.
-
-## 3. Red team
-
-Send the shortlist (the ideas that were strengthened or backed, usually 5–8) to the commercial analyst plus one specialist from a different field. Ask them to run a **pre-mortem** on each:
-
-> It's three months from now and this failed. Why? What's the most likely failure, the cost in Dave's time, any rule, legal or platform risk, and the cheapest test that would reveal the failure early?
+> It is three months from now and each of these failed. For each: the most likely reason, the cost in the founder's time, any rule or platform risk, and the cheapest test that would reveal the failure early. Then name the two you would bet on and the two you would drop. Under 400 words.
 
 ## 4. Choose (you)
 
-Score each surviving idea, showing your working in the meeting file:
+Score the survivors in the meeting file:
 
-| Idea | Impact on the goal | Confidence (evidence) | Effort | Dave-hours a week | Reversible? | Hard for competitors to copy? |
+| Idea | Impact on the goal | Confidence (evidence) | Effort | Dave-hours a week | Reversible? | Hard to copy? |
 |---|---|---|---|---|---|---|
 
-Pick **at most three** to act on: usually one safe bet, one asymmetric bet, and either a moonshot test or nothing. Focus beats volume. For each one you pick:
-- Write it to `team/proposals/YYYY-MM-DD-<slug>.md`: the idea, why, first steps, owner, kill criteria and a check date.
-- If it needs a real decision (money, prices, Dave's name, anything hard to undo), mark it for Dave or run `/team-meeting` on it.
-
-Record the ideas you didn't pick and why in the meeting file, so they aren't lost or re-proposed without new evidence. Update `team/STATUS.md`.
+Pick **at most three**: usually one safe bet, one asymmetric bet, and a moonshot test or nothing. For each, write `team/proposals/YYYY-MM-DD-<slug>.md` (the idea, why, first steps, kill criteria, check date). Anything needing a real decision goes to Dave or `/team-meeting`. Record the ideas you didn't pick and why, so they aren't re-proposed without new evidence. Update `team/STATUS.md`.
 
 ## 5. Report to Dave
 
-Keep it short:
-- The 1–3 bets, one line each, with the first step and its owner.
-- The most surprising idea the team produced, even if it wasn't picked.
-- The single yes/no question you need answered, if any.
+The one to three bets, one line each, with the first step; the most surprising idea, even if it wasn't picked; the single yes/no question you need answered, if any.

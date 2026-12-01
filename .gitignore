@@ -99,3 +99,4 @@ team/drafts/
 
 # Local agent worktrees (Claude Code)
 .claude/worktrees/
+team/PRODUCT.md
