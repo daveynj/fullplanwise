@@ -396,7 +396,7 @@ export default function LandingPage() {
                       type="text"
                       value={heroTopic}
                       onChange={(e) => setHeroTopic(e.target.value)}
-                      placeholder="e.g. Job interviews, Football marketing, Travel..."
+                      placeholder="e.g. Advances in AI. She's 16 and studies computing at school"
                       className="flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-brand-navy placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-yellow focus:bg-white"
                     />
                     <Button

@@ -405,12 +405,12 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
               <div>
                 <FormLabel className="text-base font-semibold text-brand-navy">What will you talk about?</FormLabel>
                 <p className="text-sm font-normal text-gray-600">
-                  A real-world topic. Add anything that makes it theirs: a job, a trip, an exam.
+                  A real-world topic, plus anything about them: age, job or studies, interests. The lesson is written around it.
                 </p>
               </div>
               <FormControl>
                 <Textarea
-                  placeholder="e.g. her first week in a new job"
+                  placeholder="e.g. Advances in AI. She's 16 and studies computing at school"
                   rows={2}
                   {...field}
                   className="min-h-[4.5rem] resize-none bg-white text-base"

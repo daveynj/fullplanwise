@@ -96,7 +96,7 @@ const howItWorks: MarketingPage = {
     {
       heading: 'What you click',
       bullets: [
-        '**1. Name your student.** Type their first name, pick their level (A1–C2) and a topic they care about. A complete lesson is ready in 1–2 minutes.',
+        '**1. Name your student.** Type their first name, pick their level (A1–C2) and a topic they care about. Add anything about them to the topic, e.g. “Advances in AI. She’s 16 and studies computing at school”: the lesson is written around it. A complete lesson is ready in 1–2 minutes.',
         '**2. Teach it.** Screen-share the lesson on Zoom, Preply or italki, or open the presenter with 30-, 45- and 60-minute routes.',
         '**3. Press "We did this".** The lesson’s five words join that student’s word list.',
         '**4. Make their next lesson.** It uses that student’s word list: it avoids re-teaching those words, and can bring earlier ones back where they fit naturally.',
