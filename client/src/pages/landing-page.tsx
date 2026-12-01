@@ -16,6 +16,7 @@ import {
   founder, pricing, verifiableProof, finalCta, faq, footer, FeatureIcon, FaqAnswerPart,
 } from '@shared/homepage-content';
 import { publicNav } from '@shared/marketing-pages';
+import { siteFacts, trialLessonsText } from '@shared/site-facts';
 import { CookieSettingsLink } from '@/components/consent-bar';
 
 // The lesson renderer is large; load it separately so it isn't part of the
@@ -91,7 +92,7 @@ const FreeTrialBanner = () => {
 
   return (
     <div className="bg-brand-yellow text-brand-navy text-center py-3 px-4 font-semibold">
-      🎉 <span className="font-bold">Limited Time Offer:</span> Get unlimited lesson generations for FREE until {endDate}!
+      🎉 <span className="font-bold">Limited Time Offer:</span> Make up to {siteFacts.freeDailyLessons} lessons a day, free, until {endDate}!
     </div>
   );
 };
@@ -205,11 +206,11 @@ export default function LandingPage() {
   }, []);
 
   const trialNote = isFreeTrialActive
-    ? `Unlimited lessons until ${endDate} · ${hero.buttonNoteTail}`
+    ? `Free until ${endDate} (${trialLessonsText}) · ${hero.buttonNoteTail}`
     : hero.buttonNote;
 
   const finalTrialNote = isFreeTrialActive
-    ? `Unlimited lessons until ${endDate} · ${hero.buttonNoteTail}`
+    ? `Free until ${endDate} (${trialLessonsText}) · ${hero.buttonNoteTail}`
     : `${finalCta.freeLessonsNote} · ${hero.buttonNoteTail}`;
 
   return (
@@ -655,6 +656,12 @@ export default function LandingPage() {
                 </div>
               ))}
             </div>
+            <p className="mt-8 text-slate-600">
+              {steps.proofText}{' '}
+              <Link href={steps.proofHref} className="text-brand-navy font-semibold underline decoration-brand-yellow decoration-2 underline-offset-2 hover:text-brand-navy-light">
+                {steps.proofLinkLabel}
+              </Link>
+            </p>
             <div className="max-w-2xl mx-auto mt-12 rounded-2xl overflow-hidden shadow-xl shadow-amber-900/10 ring-1 ring-slate-900/5">
               <HeroVideo url={hero.videoUrl} />
             </div>

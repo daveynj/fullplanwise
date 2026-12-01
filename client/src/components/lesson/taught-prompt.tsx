@@ -47,7 +47,7 @@ export function TaughtPrompt({ studentId, studentName }: { studentId: number; st
         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
         <span>
           Done. {added > 0 ? `${added} words were added to ${studentName}’s list` : `${studentName}’s list is up to date`}, so this
-          lesson won’t teach them again.
+          lesson avoids re-teaching them.
         </span>
       </p>
     );

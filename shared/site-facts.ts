@@ -22,6 +22,8 @@ export const siteFacts = {
   pricePeriod: 'month',
   /** Length of the free trial new accounts get (server/storage.ts createUser). */
   trialDays: 14,
+  /** Lessons a trial or free account can make in 24 hours (server/daily-generation-limit.ts DEFAULT_FREE_DAILY_LIMIT). */
+  freeDailyLessons: 25,
   /** How long a lesson usually takes to generate. Pictures follow about a minute later, while the lesson is already open. */
   generationTime: '1–2 minutes',
   levels: 'A1–C2',
@@ -91,4 +93,6 @@ export const founderPerson = {
 } as const;
 
 export const trialText = `${siteFacts.trialDays}-day free trial`;
+/** What a trial or free account can make, for copy: never call the trial "unlimited". */
+export const trialLessonsText = `up to ${siteFacts.freeDailyLessons} lessons a day`;
 export const priceText = `${siteFacts.price}/${siteFacts.pricePeriod}`;

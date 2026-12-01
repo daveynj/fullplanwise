@@ -185,7 +185,7 @@ function StudentPanel({ student, progress }: { student: Student; progress: Stude
   const topicChoices = (ideas.length > 0 ? ideas.map((i) => i.topic) : topicIdeas).slice(0, 4);
 
   let nextTitle = `${name}'s next lesson`;
-  let nextLine = `Skips the ${words.length} words ${name} already knows, teaches 5 new ones at ${student.cefrLevel}, and brings a few known words back in the reading.`;
+  let nextLine = `Uses ${name}'s word list (${words.length} words) to avoid re-teaching them, teaches 5 new ones at ${student.cefrLevel}, and can bring a few known words back in the reading.`;
   let ctaLabel = `Make ${name}'s next lesson`;
   if (lessonCount === 0) {
     nextTitle = `${name}'s first lesson`;
@@ -217,8 +217,8 @@ function StudentPanel({ student, progress }: { student: Student; progress: Stude
           {words.length > 0 ? (
             <>
               <p className="text-[15px] text-brand-navy">
-                <strong className="font-nunito text-[22px]">{words.length}</strong> words {name} has learned with you. The next lesson
-                won't teach these again, and brings a few back in the reading.
+                <strong className="font-nunito text-[22px]">{words.length}</strong> words {name} has met in class with you. The next lesson
+                avoids re-teaching these, and can bring a few back in the reading.
               </p>
               <ul className="mt-3 flex flex-wrap gap-2" aria-label={`Words ${name} knows`}>
                 {shownWords.map((word, i) => (

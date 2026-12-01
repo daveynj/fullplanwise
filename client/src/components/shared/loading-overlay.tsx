@@ -109,7 +109,7 @@ export function LoadingOverlay({
             <p className="mb-1 text-sm font-semibold">How {studentName}’s lessons build on each other</p>
             <p className="text-sm font-normal">
               Teach this lesson, then press “We did this”. Its new words join {studentName}’s word list, so the next
-              lesson won’t teach them again and brings them back where they fit.
+              lesson avoids re-teaching them and can bring them back where they fit.
             </p>
           </div>
         )}

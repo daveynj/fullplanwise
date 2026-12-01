@@ -46,7 +46,7 @@ export default function StudentsPage() {
       toast({
         title: "Student added successfully!",
         description: known > 0
-          ? `Saved ${known} word${known === 1 ? "" : "s"} they already know. Their lessons won't teach ${known === 1 ? "it" : "them"} as new.`
+          ? `Saved ${known} word${known === 1 ? "" : "s"} they already know. Their lessons avoid teaching ${known === 1 ? "it" : "them"} as new.`
           : "The new student has been added to your list.",
       });
     },

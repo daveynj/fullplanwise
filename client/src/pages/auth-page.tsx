@@ -366,7 +366,7 @@ export default function AuthPage() {
           <div className="space-y-4 mb-10">
             {[
               "Full pedagogical sequence: warm-up recall, rich vocab (word families, collocations & usage notes), levelled reading, recall flashcards, semantic maps, exercises & deep discussion.",
-              "Remembers each student’s words: never re-teaches known words, and reuses earlier ones where they fit naturally.",
+              "Remembers each student’s words: uses their word list to avoid re-teaching known words, and reuses earlier ones where they fit naturally.",
               "Zero-login private learner dashboard with past lessons, flashcards, and student-created custom lessons.",
               "One-click printable Vocabulary Review study PDF to send straight after class.",
             ].map((point, i) => (

@@ -277,8 +277,8 @@ export function buildNextClassEmail(c: Candidate, token: string): MailMessage {
   const vocab =
     c.wordCount > 0
       ? c.wordCount === 1
-        ? `${siteFacts.brand} won't teach the 1 word ${student} already knows, and it can bring it back in the reading where it fits naturally.`
-        : `${siteFacts.brand} won't teach the ${c.wordCount} words ${student} already knows, and it can bring some back in the reading where they fit naturally.`
+        ? `${siteFacts.brand} avoids re-teaching the 1 word ${student} already knows, and it can bring it back in the reading where it fits naturally.`
+        : `${siteFacts.brand} avoids re-teaching the ${c.wordCount} words ${student} already knows, and it can bring some back in the reading where they fit naturally.`
       : null;
   const recent = c.wordCount > 0 && c.recentWords.length ? `Recent words: ${c.recentWords.join(", ")}.` : null;
   const buttonText = `Make ${student}'s next lesson`;

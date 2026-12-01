@@ -65,7 +65,7 @@ export function SkipKnownWordsLink({
         onClick={() => trackEvent("free_lesson_upgrade_clicked", { location, can_make_lessons: canMakeLessons })}
         className="font-semibold text-brand-navy underline underline-offset-2"
       >
-        Make a lesson on this topic that skips them
+        Make a lesson on this topic that avoids them
       </a>
       {!canMakeLessons && <span className="block text-gray-600">{madeForStudentReason(studentName)}</span>}
     </span>

@@ -452,8 +452,8 @@ export default function StudentDetailPage() {
                           <p>
                             <strong>{possessive(student.name)} next lesson can build on this.</strong>{" "}
                             {vocabulary.length > 0
-                              ? `It won’t re-teach the ${vocabulary.length} words now on ${possessive(student.name)} list, and can reuse them where they fit.`
-                              : "It won’t re-teach the words from this lesson."}
+                              ? `It avoids re-teaching the ${vocabulary.length} words now on ${possessive(student.name)} list, and can reuse them where they fit.`
+                              : "It avoids re-teaching the words from this lesson."}
                           </p>
                           <Link href={`/generate?studentId=${student.id}`}>
                             <Button size="sm" className="shrink-0 bg-primary hover:bg-primary/90">
