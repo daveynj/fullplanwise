@@ -7,6 +7,7 @@ import {
   type BlogPost, type InsertBlogPost, type UpdateBlogPost
 } from "@shared/schema";
 import { Store } from "express-session";
+import { randomBytes } from "node:crypto";
 import { db, pool } from "./db";
 import { createSessionStore } from "./session-store";
 import { extractLessonSummary, LESSON_SUMMARY_SOURCE_CHARS } from "@shared/lesson-content";
@@ -507,9 +508,12 @@ export class DatabaseStorage implements IStorage {
 
   async createStudent(insertStudent: InsertStudent): Promise<Student> {
     try {
+      // New students get their own page (/s/<code>) switched on, so the
+      // teacher can send it straight away; they can still switch it off.
+      // Students added before this keep whatever they had.
       const [student] = await db
         .insert(students)
-        .values(insertStudent)
+        .values({ ...insertStudent, pageToken: randomBytes(18).toString("base64url"), pageEnabled: true })
         .returning();
       return student;
     } catch (error) {

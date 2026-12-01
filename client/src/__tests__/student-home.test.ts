@@ -118,6 +118,25 @@ describe("student-first home", () => {
     expect(cta.getAttribute("href")).toBe("/generate?studentId=2&topic=Explaining+a+delay+to+a+client");
   });
 
+  it("shows how the student is practising on their card, only when their page is on", async () => {
+    const practised = [{ ...progress[0], practiceDaysThisWeek: 3, reviewsThisWeek: 24, lastPractisedAt: "2026-11-30T10:00:00Z", stillLearning: ["mitigate", "bottleneck"] }];
+    renderHome([{ ...maria, pageEnabled: true, pageToken: "abc" }], { "/api/students/progress": practised });
+    const panel = await screen.findByRole("region", { name: "Maria, selected student" });
+    expect(await within(panel).findByText("Practised on 3 days this week (24 cards) · still learning: mitigate, bottleneck")).toBeTruthy();
+    cleanup();
+
+    renderHome([{ ...maria, pageEnabled: true, pageToken: "abc" }]);
+    const fresh = await screen.findByRole("region", { name: "Maria, selected student" });
+    expect(await within(fresh).findByText("No practice yet.")).toBeTruthy();
+    expect(within(fresh).getByRole("button", { name: "Send Maria their page" })).toBeTruthy();
+    cleanup();
+
+    renderHome([{ ...maria, pageEnabled: false }], { "/api/students/progress": practised });
+    const off = await screen.findByRole("region", { name: "Maria, selected student" });
+    await within(off).findByText("shift");
+    expect(within(off).queryByTestId("student-practice-line")).toBeNull();
+  });
+
   it("gives a teacher with no students one clear first step", () => {
     renderHome([]);
     expect(screen.getByRole("heading", { name: "Make a lesson for a real student" })).toBeTruthy();

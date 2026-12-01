@@ -9,6 +9,7 @@ import { isLessonDone, LESSON_STATUS_DONE } from "@shared/student-page";
 import { topicIdeas } from "@/components/lesson/topic-ideas";
 import type { Student } from "@shared/schema";
 import { CoachPanel, COACH_QUERY_KEY } from "@/components/coach/CoachPanel";
+import { StudentPracticeLine } from "@/components/student/student-practice-line";
 
 /** One student's progress, from GET /api/students/progress (server/student-progress.ts). */
 export interface StudentProgress {
@@ -17,6 +18,10 @@ export interface StudentProgress {
   untaughtCount: number;
   wordCount: number;
   lastTaughtAt: string | null;
+  practiceDaysThisWeek?: number;
+  reviewsThisWeek?: number;
+  lastPractisedAt?: string | null;
+  stillLearning?: string[];
 }
 
 interface StudentLessonRow {
@@ -214,6 +219,7 @@ function StudentPanel({ student, progress }: { student: Student; progress: Stude
               {name} <span className="font-sans text-base font-medium text-[#5B6473]">{student.cefrLevel}</span>
             </h2>
             {student.notes?.trim() && <p className="mt-1 text-[15px] text-[#4B5563]">{student.notes.trim()}</p>}
+            <StudentPracticeLine student={student} progress={progress} location="home_student_card" className="mt-2" />
           </div>
           <Link
             href={`/students/${student.id}`}

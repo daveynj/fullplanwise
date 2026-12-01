@@ -1,4 +1,6 @@
+import { useEffect, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { trackStudentPageOpened } from "@/lib/student-page-analytics";
 import { Link, useParams } from "wouter";
 import { BookOpen, ChevronRight, Layers, Lightbulb, Loader2, Star } from "lucide-react";
 import { studentPagePath, type StudentPageHome, type StudentPageLessonSummary } from "@shared/student-page";
@@ -38,6 +40,14 @@ export default function StudentPageHomePage() {
     refetchInterval: (query) => (query.state.data?.making ? 5000 : false),
   });
   useStudentPageTitle(data ? `${possessive(data.student.name)} page` : null);
+  // Counted once per visit, only when the page really opened (no personal data).
+  const opened = !!data;
+  const counted = useRef(false);
+  useEffect(() => {
+    if (!opened || counted.current) return;
+    counted.current = true;
+    trackStudentPageOpened();
+  }, [opened]);
   const choose = useMutation({
     mutationFn: (lessonId: number) => chooseNextLesson(token, lessonId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [urls.home] }),

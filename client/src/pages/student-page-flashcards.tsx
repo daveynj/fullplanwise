@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { trackFlashcardsSessionDone } from "@/lib/student-page-analytics";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "wouter";
 import { Check, Volume2 } from "lucide-react";
@@ -75,6 +76,16 @@ export default function StudentPageFlashcardsPage() {
     queryClient.invalidateQueries({ queryKey: [urls.home] });
     queryClient.invalidateQueries({ queryKey: [urls.words] });
   }, [queryClient, urls.home, urls.words]);
+
+  // One count per finished deck ("Practise those again" starts a new one).
+  // Only the number of cards is sent: never the student or their words.
+  const finishedDeck = deck !== null && deck.length > 0 && position >= deck.length ? deck : null;
+  const countedDeck = useRef<StudentFlashcard[] | null>(null);
+  useEffect(() => {
+    if (!finishedDeck || countedDeck.current === finishedDeck) return;
+    countedDeck.current = finishedDeck;
+    trackFlashcardsSessionDone(finishedDeck.length);
+  }, [finishedDeck]);
 
   if (isLoading || (data && deck === null)) return <StudentPageLoading />;
   if (error || !data || !deck) return <StudentPageProblem error={error} backHref={page} />;

@@ -4,6 +4,7 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { StudentForm } from "@/components/student/student-form";
 import { StudentCard } from "@/components/student/student-card";
+import { StudentAddedStep } from "@/components/student/student-added-step";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -18,6 +19,12 @@ import type { StudentRequestCounts } from "@shared/student-page";
 export default function StudentsPage() {
   const { toast } = useToast();
   const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
+  // The student just added, while the dialog offers to send them their page.
+  const [added, setAdded] = useState<{ id: number; name: string; knownWordsAdded: number } | null>(null);
+  const setAddDialogOpen = (open: boolean) => {
+    setIsAddStudentOpen(open);
+    if (!open) setAdded(null);
+  };
   const [searchQuery, setSearchQuery] = useState("");
   
   // Fetch students
@@ -38,11 +45,16 @@ export default function StudentsPage() {
       const res = await apiRequest("POST", "/api/students", studentData);
       return await res.json();
     },
-    onSuccess: (student: { knownWordsAdded?: number }) => {
+    onSuccess: (student: { id?: number; name?: string; pageEnabled?: boolean; knownWordsAdded?: number }) => {
       queryClient.invalidateQueries({ queryKey: ["/api/students"] });
       trackEvent("student_created");
-      setIsAddStudentOpen(false);
       const known = student?.knownWordsAdded ?? 0;
+      // New students' pages are on: offer the message with the link straight away.
+      if (typeof student?.id === "number" && student.name && student.pageEnabled) {
+        setAdded({ id: student.id, name: student.name, knownWordsAdded: known });
+        return;
+      }
+      setIsAddStudentOpen(false);
       toast({
         title: "Student added successfully!",
         description: known > 0
@@ -111,17 +123,23 @@ export default function StudentsPage() {
                 <p className="text-gray-600">Manage your student profiles and track progress</p>
               </div>
               <div className="mt-4 md:mt-0">
-                <Dialog open={isAddStudentOpen} onOpenChange={setIsAddStudentOpen}>
+                <Dialog open={isAddStudentOpen} onOpenChange={setAddDialogOpen}>
                   <DialogTrigger asChild>
                     <Button className="bg-primary hover:bg-primary/90">
                       <Plus className="mr-2 h-4 w-4" /> Add Student
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="sm:max-w-[425px]">
-                    <DialogHeader>
-                      <DialogTitle className="font-nunito text-xl">Add New Student</DialogTitle>
-                    </DialogHeader>
-                    <StudentForm onSubmit={handleAddStudent} isSubmitting={addStudentMutation.isPending} />
+                    {added ? (
+                      <StudentAddedStep student={added} onDone={() => setAddDialogOpen(false)} />
+                    ) : (
+                      <>
+                        <DialogHeader>
+                          <DialogTitle className="font-nunito text-xl">Add New Student</DialogTitle>
+                        </DialogHeader>
+                        <StudentForm onSubmit={handleAddStudent} isSubmitting={addStudentMutation.isPending} />
+                      </>
+                    )}
                   </DialogContent>
                 </Dialog>
               </div>
