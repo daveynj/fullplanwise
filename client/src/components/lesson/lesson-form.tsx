@@ -62,12 +62,15 @@ interface LessonFormProps {
   /** Filled in when making a lesson from a student's idea. */
   initialTopic?: string;
   initialCefrLevel?: string;
+  /** A new student's first name typed before sign-up: the form opens on "a new student" with it filled in. */
+  initialNewStudentName?: string;
 }
 
 export { topicIdeas } from "./topic-ideas";
 import { topicIdeas } from "./topic-ideas";
 
-export function LessonForm({ students, onSubmit, initialStudentId, initialTopic, initialCefrLevel }: LessonFormProps) {
+export function LessonForm({ students, onSubmit, initialStudentId, initialTopic, initialCefrLevel, initialNewStudentName }: LessonFormProps) {
+  const presetName = initialStudentId ? "" : (initialNewStudentName ?? "").trim().slice(0, 60);
   const levelFromLink = isLevel(initialCefrLevel) ? initialCefrLevel : "";
   // The level follows the chosen student until the teacher picks one.
   const [levelChosenByTeacher, setLevelChosenByTeacher] = useState(!!levelFromLink);
@@ -112,12 +115,14 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
   // "Who is this lesson for?" Teachers with students pick one; teachers
   // without any type a first name, which creates the student on the spot.
   // A lesson for a named student is what makes PlanWise remember their words.
-  const [studentModeState, setStudentMode] = useState<StudentMode>(() => initialStudentMode(students.length, initialStudentId));
+  const [studentModeState, setStudentMode] = useState<StudentMode>(() =>
+    presetName ? "new" : initialStudentMode(students.length, initialStudentId),
+  );
   // A teacher with no students must name one: "just exploring" (even from a
   // ?studentId=none link) is only available once they have at least one.
   const noStudents = students.length === 0;
   const studentMode: StudentMode = noStudents && studentModeState === "none" ? "new" : studentModeState;
-  const [newStudentName, setNewStudentName] = useState("");
+  const [newStudentName, setNewStudentName] = useState(presetName);
   const [newStudentAbout, setNewStudentAbout] = useState("");
   const [askedForName, setAskedForName] = useState(false);
   const [creatingStudent, setCreatingStudent] = useState(false);
@@ -400,12 +405,12 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
               <div>
                 <FormLabel className="text-base font-semibold text-brand-navy">What will you talk about?</FormLabel>
                 <p className="text-sm font-normal text-gray-600">
-                  A real-world topic. Add anything that makes it theirs: a job, a trip, an exam.
+                  A real-world topic, plus anything about them: age, job or studies, interests. The lesson is written around it.
                 </p>
               </div>
               <FormControl>
                 <Textarea
-                  placeholder="e.g. her first week in a new job"
+                  placeholder="e.g. Advances in AI. She's 16 and studies computing at school"
                   rows={2}
                   {...field}
                   className="min-h-[4.5rem] resize-none bg-white text-base"

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation, Link } from "wouter";
 import { afterSignInPath } from "@shared/auth-redirect";
+import { afterSignupPath, cleanStudentName, clearSignupHandoff, readSignupHandoff, updateSignupHandoff } from "@/lib/signup-handoff";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -23,24 +24,42 @@ const registerSchema = z.object({
   fullName: z.string().trim().min(1, "Please enter your name"),
   email: z.string().trim().email("Please enter a valid email address"),
   password: z.string().min(8, "Password must be at least 8 characters"),
+  // Optional, and never sent to the server here: it goes to the lesson maker
+  // through sessionStorage (lib/signup-handoff).
+  studentName: z.string().max(40, "Use their first name only").optional(),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 type RegisterFormValues = z.infer<typeof registerSchema>;
+type AuthTab = "login" | "register";
+
+// Tab colours come from the page's own tab state (the data-state variants
+// repeat them so the base component's styles can't override them).
+const tabOn = "bg-brand-yellow text-brand-navy shadow-sm data-[state=active]:bg-brand-yellow data-[state=active]:text-brand-navy";
+const tabOff = "bg-transparent text-slate-600 data-[state=active]:bg-transparent data-[state=active]:text-slate-600 data-[state=active]:shadow-none";
+
+/** The tab the page opens on, read from the address before the first paint. */
+export function initialAuthTab(search: string): AuthTab {
+  return new URLSearchParams(search).get("register") === "true" ? "register" : "login";
+}
 
 export default function AuthPage() {
-  const [activeTab, setActiveTab] = useState<string>("login");
+  const [activeTab, setActiveTab] = useState<AuthTab>(() => initialAuthTab(window.location.search));
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showRegisterPassword, setShowRegisterPassword] = useState(false);
   const [, navigate] = useLocation();
   const { user, loginMutation, registerMutation } = useAuth();
+  // What the visitor chose before sign-up (a student, a topic or a library lesson).
+  const [handoff, setHandoff] = useState(() => readSignupHandoff());
 
   // Once signed in (or already signed in), go to the page the teacher was
-  // trying to open, e.g. /generate from an email link; otherwise the dashboard.
-  const [afterSignIn] = useState(() => afterSignInPath(window.location.search));
+  // trying to open, e.g. /generate from an email link; otherwise the lesson
+  // or student chosen before sign-up; otherwise the dashboard.
+  const [requested] = useState(() => afterSignInPath(window.location.search));
+  const afterSignIn = requested !== "/dashboard" ? requested : afterSignupPath(handoff) ?? requested;
   const [pendingLesson] = useState<{ topic: string; level: string } | null>(() => {
     try {
-      const target = new URL(afterSignIn, "https://planwiseesl.com");
+      const target = new URL(requested, "https://planwiseesl.com");
       if (target.pathname !== "/generate") return null;
       const topic = target.searchParams.get("topic")?.trim();
       const level = target.searchParams.get("level")?.trim();
@@ -51,17 +70,16 @@ export default function AuthPage() {
   });
   useEffect(() => {
     if (user) {
+      // A library lesson's hand-off is used up here (the address now carries
+      // it). A student's name is kept: the lesson maker reads it, then clears it.
+      if (handoff?.lesson) clearSignupHandoff();
       navigate(afterSignIn);
     }
-  }, [user, navigate, afterSignIn]);
-
-  // Set active tab from URL query param
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("register") === "true") {
-      setActiveTab("register");
-    }
-  }, []);
+  }, [user, navigate, afterSignIn, handoff]);
+  // The heading names what was chosen when the page opened (it doesn't change while typing).
+  const [opened] = useState(handoff);
+  const chosenLesson = opened?.lesson ?? null;
+  const chosenStudent = opened?.student?.name ?? null;
 
   // Login form
   const loginForm = useForm<LoginFormValues>({
@@ -79,6 +97,7 @@ export default function AuthPage() {
       fullName: "",
       email: "",
       password: "",
+      studentName: handoff?.student?.name ?? "",
     },
   });
 
@@ -87,6 +106,11 @@ export default function AuthPage() {
   };
 
   const onRegisterSubmit = (data: RegisterFormValues) => {
+    const studentName = cleanStudentName(data.studentName);
+    if (studentName && !handoff?.lesson) {
+      updateSignupHandoff({ student: { name: studentName } });
+      setHandoff(readSignupHandoff());
+    }
     registerMutation.mutate({
       fullName: data.fullName,
       email: data.email,
@@ -124,17 +148,20 @@ export default function AuthPage() {
             </span>
           </Link>
 
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as AuthTab)} className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-6">
+              {/* The highlight follows the same state as the form shown, never a second source. */}
               <TabsTrigger
                 value="login"
-                className="data-[state=active]:bg-brand-yellow data-[state=active]:text-brand-navy font-semibold"
+                data-testid="auth-tab-login"
+                className={`font-semibold ${activeTab === "login" ? tabOn : tabOff}`}
               >
                 Log In
               </TabsTrigger>
               <TabsTrigger
                 value="register"
-                className="data-[state=active]:bg-brand-yellow data-[state=active]:text-brand-navy font-semibold"
+                data-testid="auth-tab-register"
+                className={`font-semibold ${activeTab === "register" ? tabOn : tabOff}`}
               >
                 Start Free Trial
               </TabsTrigger>
@@ -237,18 +264,31 @@ export default function AuthPage() {
                     <Sparkles className="h-3.5 w-3.5" />
                     {trialText} · No credit card
                   </div>
-                  <CardTitle className="font-nunito text-2xl text-brand-navy">
-                    {pendingLesson
-                      ? `Ready to build your ${pendingLesson.level} lesson`
-                      : "Make your first student’s lesson (two minutes)"}
+                  <CardTitle className="font-nunito text-2xl text-brand-navy" data-testid="register-title">
+                    {chosenLesson
+                      ? `Teach “${chosenLesson.title}” to your student`
+                      : chosenStudent
+                        ? `Make ${chosenStudent}’s first lesson`
+                        : pendingLesson
+                          ? `Ready to build your ${pendingLesson.level} lesson`
+                          : "Make your first student’s lesson (two minutes)"}
                   </CardTitle>
                   <CardDescription>
-                    {pendingLesson ? (
+                    {chosenLesson ? (
+                      <>
+                        Create your free account and we’ll take you back to this {chosenLesson.level ? `${chosenLesson.level} ` : ""}lesson to add it for your student. After class, press “We did this”: its words join their list, and their next lesson builds on it.
+                      </>
+                    ) : chosenStudent ? (
+                      <>
+                        {handoff?.topic ? <>Topic: <span className="font-semibold text-brand-navy">“{handoff.topic}”</span>. </> : null}
+                        Create your free account and the lesson maker opens with {chosenStudent} filled in.
+                      </>
+                    ) : pendingLesson ? (
                       <>
                         Topic: <span className="font-semibold text-brand-navy">“{pendingLesson.topic}”</span>. Create your free account and we’ll open the generator pre-filled.
                       </>
                     ) : (
-                      <>Type your student’s first name, pick their level and a topic. {trialText}, no card, and you keep every lesson you make.</>
+                      <>Create your account, then pick your student’s level and a topic. {trialText}, no card, and you keep every lesson you make.</>
                     )}
                   </CardDescription>
                 </CardHeader>
@@ -260,7 +300,7 @@ export default function AuthPage() {
                         name="fullName"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-brand-navy">Your Name</FormLabel>
+                            <FormLabel className="text-brand-navy">Your name (the teacher)</FormLabel>
                             <FormControl>
                               <Input
                                 autoComplete="name"
@@ -319,6 +359,24 @@ export default function AuthPage() {
                           </FormItem>
                         )}
                       />
+                      {!chosenLesson && (
+                        <FormField
+                          control={registerForm.control}
+                          name="studentName"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-brand-navy">
+                                Your student’s first name <span className="font-normal text-slate-500">(optional)</span>
+                              </FormLabel>
+                              <FormControl>
+                                <Input autoComplete="off" maxLength={40} placeholder="e.g. Maria" data-testid="register-student-name" {...field} />
+                              </FormControl>
+                              <p className="text-xs text-slate-500">Their first lesson opens ready for them. First names only.</p>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      )}
                       <Button
                         type="submit"
                         variant="brand"

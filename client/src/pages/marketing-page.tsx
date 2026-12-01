@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Link, useLocation } from 'wouter';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,11 @@ import {
   type MarketingSection,
 } from '@shared/marketing-pages';
 import { siteFacts } from '@shared/site-facts';
+
+// Only /student-experience shows it, so other pages don't load the student page code.
+const SampleStudentPage = lazy(() =>
+  import('@/components/student-page/sample-student-page').then((m) => ({ default: m.SampleStudentPage })),
+);
 
 /** Inline-marked text (**bold**, [link](/path)) from shared/marketing-pages.ts; the text is ours and escaped. */
 function Inline({ text, as: Tag = 'span', className }: { text: string; as?: 'span' | 'p' | 'li' | 'h1' | 'h2' | 'h3' | 'td' | 'th'; className?: string }) {
@@ -155,6 +161,13 @@ export default function MarketingPage() {
         </div>
 
         <article className={`container mx-auto ${containerWidth} px-6 pb-16`}>
+          {page.path === '/student-experience' && (
+            <section id="sample" aria-label="A student page, with sample data">
+              <Suspense fallback={<div className="mx-auto my-8 h-[640px] w-full max-w-sm rounded-[2rem] bg-slate-100" />}>
+                <SampleStudentPage />
+              </Suspense>
+            </section>
+          )}
           {page.verdict && (
             <section className="mt-8 rounded-2xl border-l-4 border-brand-yellow bg-slate-50 p-6 shadow-sm ring-1 ring-slate-900/5">
               <Inline as="h2" text={page.verdict.heading} className="text-xl font-nunito font-bold text-brand-navy mb-2" />
