@@ -44,12 +44,13 @@ const copyFiles = [
   "client/src/components/shared/loading-overlay.tsx",
   "client/src/components/getting-started-checklist.tsx",
   "client/src/pages/student-detail-page.tsx",
+  "shared/library-teach.ts",
 ].filter((file) => existsSync(file));
 
 const banned: [string, RegExp][] = [
   ["a never-re-teach promise", /never re-?teach|never re-?taught|never teach(es)? (it|them|these) again/i],
   ["a won't-teach promise", /won['’]?t (re-?)?teach/i],
-  ["a skips-the-words promise", /skips (the [^.]{0,40}words|them)\b/i],
+  ["a skips-the-words promise", /\bskips? (the [^.]{0,40}words|them)\b/i],
   ["excluding known words outright", /exclude[sd]? [^.]{0,40}from being (re-taught|pre-taught)/i],
   ["a counted reuse in the reading", /\b(uses|appears)\b[^.]{0,30}two or three times/i],
   ["word tracking driving fluency", /drives? fluency/i],

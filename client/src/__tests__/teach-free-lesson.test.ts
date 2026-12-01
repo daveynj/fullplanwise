@@ -81,7 +81,7 @@ describe("known words", () => {
     expect(knownWordsLine("Maria", 2)).toBe("Maria already knows 2 of these words.");
     expect(knownWordsLine("Maria", 1)).toBe("Maria already knows 1 of these words.");
     expect(skipKnownWordsHref(5, "Robots at Work", "B1")).toBe("/generate?studentId=5&topic=Robots%20at%20Work&level=B1");
-    expect(madeForStudentReason("Maria")).toBe("Lessons made for Maria skip the words they already know and bring earlier ones back where they fit.");
+    expect(madeForStudentReason("Maria")).toBe("Lessons made for Maria use their word list: they avoid re-teaching words they already know and can bring earlier ones back where they fit.");
   });
 });
 
