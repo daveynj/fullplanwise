@@ -56,7 +56,7 @@
  <path d="M782 487h314" stroke="#e7dfce" stroke-width="1.5"/>
  <circle cx="795" cy="511" r="5" fill="#edc437"/><text x="810" y="516" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#051d40">Built for your student. Ready to teach.</text>
 </g>
-<!-- seconds seal bridges brand yellow and lesson card -->
+<!-- time seal bridges brand yellow and lesson card -->
 <g transform="translate(1140 474)">
  <circle r="49" fill="#edc437" stroke="#fff9eb" stroke-width="7"/>
  <text x="0" y="-1" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="900" fill="#051d40">1–2</text>
