@@ -32,7 +32,7 @@ This project is run by **one project lead with three helper agents** (`team/TEAM
 
 ## Customers
 
-One-to-one online English tutors and freelance conversation teachers (many teach or taught on Preply, italki and similar), and small schools. Mainly adult students, B1–C1, conversation rather than grammar.
+One-to-one online English tutors and freelance conversation teachers (many teach or taught on Cambly, Preply, italki and similar), and small schools. Mainly adult students, B1–C1, conversation rather than grammar.
 
 ## Pricing (Dave's decisions; never change without him)
 
@@ -47,7 +47,7 @@ One-to-one online English tutors and freelance conversation teachers (many teach
 - Selling point is **progress, not price**: "we are not Twee, we're better and cost is not our selling point, its actual progress." No price-based arguments against competitors.
 - First competitor to beat (29 Nov 2026): **Twee's one-to-one tutors**; then teachers who make lessons by hand with ChatGPT, Off2Class. Libraries (ESL Brains, Linguahouse, Fluentize): "keep your library, add PlanWise". Ignore MagicSchool.
 - Fair comparison only: no bashing, no "why tutors switch" headings; every competitor fact sourced and dated.
-- **Cambly:** Dave, 26 Nov 2026: "remove it everywhere" (`server/no-cambly.test.ts` enforces it). ⚠️ Later chats treated Cambly tutors as an audience again: unresolved, see `team/STATUS.md`. Until Dave decides, do not mention Cambly.
+- **Cambly:** Dave, 1 Dec 2026: Cambly tutors are **a core teaching audience**, alongside Preply and italki tutors; mention them where the audience is described. Dave's own story and credentials still name no platform.
 - CEFR levels come from the AI's judgement ("there is no exact measure"): don't claim exact CEFR measurement.
 - Never invent reviews, testimonials, users, numbers or quotes. No fake or AI-written reviews, ever. Teacher quotes without written consent to a name are shown anonymously.
 - Never show a lesson's `topic` field or teacher notes publicly (they describe real students).
