@@ -73,7 +73,7 @@ const toIso = (value: Date | string | null | undefined): string | null => {
 
 /**
  * Each student's practice in the 7 days up to `now`: the days with at least
- * one answer (by UTC date), the number of answers, and up to 3 words still
+ * one answer (24-hour days counted back from `now`), the number of answers, and up to 3 words still
  * being learned. A still-learning word is one due again that the student has
  * marked "Not yet" at least once: most "Not yet" answers first, then the
  * lowest flashcard level. Rows for students not in `studentIds` are ignored.
@@ -98,7 +98,8 @@ export function summarisePractice(
     const id = Number(row.student_id);
     const when = new Date(row.practised_at).getTime();
     if (!days.has(id) || isNaN(when) || when < since || when > now.getTime()) continue;
-    days.get(id)!.add(new Date(when).toISOString().slice(0, 10));
+    // Days counted from the start of the window, so 7 x 24 hours is never 8 days.
+    days.get(id)!.add(String(Math.min(PRACTICE_WINDOW_DAYS - 1, Math.floor((when - since) / DAY_MS))));
     reviews.set(id, reviews.get(id)! + 1);
   }
 

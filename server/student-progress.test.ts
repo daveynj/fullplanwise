@@ -68,6 +68,16 @@ describe("practice summary", () => {
     expect(summarisePractice([7], log, [], NOW).get(7)).toMatchObject({ practiceDaysThisWeek: 1, reviewsThisWeek: 1 });
   });
 
+  it("never counts more than 7 days, even when answers fall on 8 calendar dates", () => {
+    const log = [
+      { student_id: 7, practised_at: new Date("2026-11-24T13:00:00Z") },
+      ...[25, 26, 27, 28, 29, 30].map((day) => ({ student_id: 7, practised_at: new Date(`2026-11-${day}T11:00:00Z`) })),
+      { student_id: 7, practised_at: new Date("2026-12-01T11:00:00Z") },
+      { student_id: 7, practised_at: NOW },
+    ];
+    expect(summarisePractice([7], log, [], NOW).get(7)).toMatchObject({ practiceDaysThisWeek: 7, reviewsThisWeek: 9 });
+  });
+
   it("chooses up to 3 still-learning words: most 'Not yet' answers, then the lowest level", () => {
     const due = [
       { student_id: 7, word: "deadline", practice_level: 2, again_count: 0 },
