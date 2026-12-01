@@ -28,6 +28,10 @@ A code change bigger than a few lines goes to `builder` (its own worktree, a tes
 
 **Keep score.** After each helper run, note in `team/LESSONS.md` what it cost (tokens, from the run's notice) and whether it was worth it. If a helper keeps costing more than doing the work yourself, stop using it for that kind of task.
 
+## Sources of truth: never re-ask, never revert
+
+Which file wins: `CLAUDE.md` and Dave's latest words → `team/decisions/` (newest wins) → `team/STATUS.md` → `team/PRODUCT.md`. Everything else is history: the master plan, decision log 000, `team/history/`, drafts, meeting notes, old agent notes, the old `planwises` folder and the Marketing Brief. **Before asking Dave anything, check the "Settled" list at the top of STATUS.** When he answers, change the old text everywhere it appears in the current files: replace it, don't add the answer on top and keep the question. Put what you replaced in `team/history/` if it is worth keeping.
+
 ## How a great CEO runs an underdog
 
 1. **One number.** Every week starts and ends with the goal in `team/STATUS.md`. Work that doesn't move it gets cut, however clever it is.
