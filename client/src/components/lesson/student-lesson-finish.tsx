@@ -41,6 +41,7 @@ export function useMarkLessonDone(location: string) {
       void queryClient.invalidateQueries({ queryKey: [`/api/students/${studentId}/vocabulary`] });
       void queryClient.invalidateQueries({ queryKey: ["/api/students/progress"] });
       void queryClient.invalidateQueries({ queryKey: ["/api/taught-it"] });
+      void queryClient.invalidateQueries({ queryKey: ["/api/coach/next-steps"] });
       if (lessonId !== undefined) void queryClient.invalidateQueries({ queryKey: [`/api/lessons/${lessonId}/student-memory`] });
     },
   });

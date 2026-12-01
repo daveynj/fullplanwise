@@ -8,6 +8,7 @@ import { trackEvent } from "@/lib/analytics";
 import { isLessonDone, LESSON_STATUS_DONE } from "@shared/student-page";
 import { topicIdeas } from "@/components/lesson/topic-ideas";
 import type { Student } from "@shared/schema";
+import { CoachPanel, COACH_QUERY_KEY } from "@/components/coach/CoachPanel";
 
 /** One student's progress, from GET /api/students/progress (server/student-progress.ts). */
 export interface StudentProgress {
@@ -99,7 +100,14 @@ export function StudentHome({ students, userId }: { students: Student[]; userId:
     }
   }, [userId]);
 
-  if (students.length === 0) return <FirstStudentCard />;
+  if (students.length === 0) {
+    return (
+      <div className="flex flex-col gap-6">
+        <CoachPanel studentId={null} />
+        <FirstStudentCard />
+      </div>
+    );
+  }
 
   const picked = pickedId !== null ? students.find((s) => s.id === pickedId) : undefined;
   const defaultId = initialStudentId(students, progress, remembered);
@@ -168,6 +176,7 @@ function StudentPanel({ student, progress }: { student: Student; progress: Stude
       void queryClient.invalidateQueries({ queryKey: [`/api/students/${student.id}/lessons`] });
       void queryClient.invalidateQueries({ queryKey: [`/api/students/${student.id}/vocabulary`] });
       void queryClient.invalidateQueries({ queryKey: ["/api/students/progress"] });
+      void queryClient.invalidateQueries({ queryKey: [COACH_QUERY_KEY] });
     },
   });
 
@@ -197,6 +206,7 @@ function StudentPanel({ student, progress }: { student: Student; progress: Stude
 
   return (
     <section aria-label={`${name}, selected student`} className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-4">
+      <CoachPanel studentId={student.id} studentName={name} />
       <div className="flex flex-col gap-4 rounded-2xl border border-[#E4E2DB] bg-white px-7 py-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">

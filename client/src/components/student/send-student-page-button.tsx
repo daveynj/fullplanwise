@@ -42,6 +42,7 @@ export function SendStudentPageButton({
       trackEvent("student_page_sent", { location, page_created: !!created });
       void queryClient.invalidateQueries({ queryKey: [`/api/students/${studentId}`] });
       void queryClient.invalidateQueries({ queryKey: ["/api/students"] });
+      void queryClient.invalidateQueries({ queryKey: ["/api/coach/next-steps"] });
     } catch {
       setState("failed");
       return;

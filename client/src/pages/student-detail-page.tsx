@@ -26,6 +26,7 @@ import { StudentForm } from "@/components/student/student-form";
 import { StudentPageLinkCard } from "@/components/student/student-page-link-card";
 import { StudentPracticeCard } from "@/components/student/student-practice-card";
 import { StudentIdeasCard } from "@/components/student/student-ideas-card";
+import { CoachPanel } from "@/components/coach/CoachPanel";
 import { possessive } from "@/components/student-page/student-page-layout";
 import { Badge } from "@/components/ui/badge";
 import { ToastAction } from "@/components/ui/toast";
@@ -356,6 +357,13 @@ export default function StudentDetailPage() {
               ) : null}
             </div>
             
+            {/* The coach's next step for this student */}
+            {student && (
+              <div className="mb-6">
+                <CoachPanel studentId={student.id} studentName={student.name} />
+              </div>
+            )}
+
             {/* The student's own page (private link) */}
             {student && (
               <div className="mb-6">
