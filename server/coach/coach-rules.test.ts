@@ -107,9 +107,30 @@ describe("coach rules", () => {
       expect(suggestionForStudent(student(lessons), at)!.rule).toBe("mark_taught");
     });
 
-    it("3 beats 4: with nothing waiting, the next lesson comes before the page", () => {
+    it("4 beats 3: two taught, nothing waiting, page off: the page first, next lesson as the second button", () => {
       const lessons = [lesson({ done: true, hoursOld: 300 }), lesson({ done: true, hoursOld: 200 })];
-      expect(suggestionForStudent(student(lessons), at)!.rule).toBe("make_next");
+      const s = suggestionForStudent(student(lessons), at)!;
+      expect(s.rule).toBe("turn_on_page");
+      expect(s.message).toBe("Give Maria their flashcards between classes.");
+      expect(s.button).toBe("Turn on their page");
+      expect(s.action).toEqual({ kind: "turn_on_page" });
+      expect(s.secondary).toEqual({ button: "Make Maria’s next lesson", action: { kind: "link", href: "/generate?studentId=7" } });
+    });
+
+    it("3 once the page is on, with no second button", () => {
+      const lessons = [lesson({ done: true, hoursOld: 300 }), lesson({ done: true, hoursOld: 200 })];
+      const s = suggestionForStudent(student(lessons, { pageEnabled: true }), at)!;
+      expect(s.rule).toBe("make_next");
+      expect(s.secondary).toBeUndefined();
+    });
+
+    it("3 with only one lesson taught, even with the page off", () => {
+      expect(suggestionForStudent(student([lesson({ done: true, hoursOld: 50 })]), at)!.rule).toBe("make_next");
+    });
+
+    it("4 with a next lesson waiting has no second button", () => {
+      const lessons = [lesson({ done: true, hoursOld: 300 }), lesson({ done: true, hoursOld: 200 }), lesson({ hoursOld: 1 })];
+      expect(suggestionForStudent(student(lessons), at)!.secondary).toBeUndefined();
     });
 
     it("4 beats 5", () => {

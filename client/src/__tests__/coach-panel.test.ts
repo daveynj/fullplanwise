@@ -29,7 +29,14 @@ const suggestions: CoachSuggestion[] = [
     button: "We did this",
     action: { kind: "mark_taught", assignmentId: 13, lessonId: 103 },
   },
-  { rule: "turn_on_page", studentId: 2, message: "Give Kenji their flashcards between classes.", button: "Turn on their page", action: { kind: "turn_on_page" } },
+  {
+    rule: "turn_on_page",
+    studentId: 2,
+    message: "Give Kenji their flashcards between classes.",
+    button: "Turn on their page",
+    action: { kind: "turn_on_page" },
+    secondary: { button: "Make Kenji’s next lesson", action: { kind: "link", href: "/generate?studentId=2" } },
+  },
   { rule: "make_next", studentId: 3, message: "Tom’s next lesson uses their word list (4 words).", button: "Make Tom’s next lesson", action: { kind: "link", href: "/generate?studentId=3" } },
 ];
 
@@ -79,6 +86,23 @@ describe("coach panel", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Turn on their page" }));
     await waitFor(() => expect(api.apiRequest).toHaveBeenCalledWith("POST", "/api/students/2/page/send", {}));
     await waitFor(() => expect(screen.getByText(/Kenji’s page is on/)).toBeTruthy());
+  });
+
+  it("shows the second button and counts its click as make_next", async () => {
+    renderPanel(2, "Kenji");
+    const link = await screen.findByRole("link", { name: "Make Kenji’s next lesson" });
+    expect(link.getAttribute("href")).toBe("/generate?studentId=2");
+    expect(screen.getByRole("button", { name: "Turn on their page" })).toBeTruthy();
+    expect(api.trackEvent).toHaveBeenCalledWith("coach_next_step_shown", { rule: "turn_on_page" });
+    fireEvent.click(link);
+    expect(api.trackEvent).toHaveBeenCalledWith("coach_next_step_clicked", { rule: "make_next" });
+    expect(api.apiRequest).not.toHaveBeenCalled();
+  });
+
+  it("has no second button when the step has none", async () => {
+    renderPanel(1, "Maria");
+    await screen.findByRole("button", { name: "We did this" });
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
   });
 
   it("shows nothing when there is no step for this student", async () => {

@@ -19,6 +19,8 @@ export interface CoachSuggestion {
     | { kind: "link"; href: string }
     | { kind: "mark_taught"; assignmentId: number; lessonId: number }
     | { kind: "turn_on_page" };
+  /** A quieter second button; only links are used. Its clicks count as "make_next". */
+  secondary?: { button: string; action: CoachSuggestion["action"] };
 }
 
 export const COACH_QUERY_KEY = "/api/coach/next-steps";
@@ -109,6 +111,8 @@ export function CoachPanel({ studentId, studentName }: { studentId: number | nul
   };
 
   const action = suggestion.action;
+  const secondary = suggestion.secondary;
+  const secondaryHref = secondary?.action.kind === "link" ? secondary.action.href : null;
   const pending = busy || mark.isPending;
   const buttonClass = "min-h-11 shrink-0 px-4 text-[15px] font-semibold";
 
@@ -125,23 +129,32 @@ export function CoachPanel({ studentId, studentName }: { studentId: number | nul
           <p className="mt-0.5 text-[15px] text-brand-navy">{suggestion.message}</p>
           {failed && <p role="alert" className="mt-1 text-sm text-red-700">That didn’t save. Try again in a moment.</p>}
         </div>
-        {action.kind === "link" && (
-          <Button asChild variant="brand" className={buttonClass}>
-            <Link href={action.href} onClick={clicked}>
-              {suggestion.button} <ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
-        )}
-        {action.kind === "mark_taught" && (
-          <Button type="button" variant="brand" className={buttonClass} disabled={pending} onClick={() => markTaught(action.assignmentId, action.lessonId)}>
-            {mark.isPending ? "Saving…" : suggestion.button}
-          </Button>
-        )}
-        {action.kind === "turn_on_page" && (
-          <Button type="button" variant="brand" className={buttonClass} disabled={pending} onClick={turnOnPage}>
-            {busy ? "Turning on…" : suggestion.button}
-          </Button>
-        )}
+        <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
+          {secondary && secondaryHref && (
+            <Button asChild variant="outline" className={`${buttonClass} border-brand-navy bg-white text-brand-navy`}>
+              <Link href={secondaryHref} onClick={() => trackEvent("coach_next_step_clicked", { rule: "make_next" })}>
+                {secondary.button}
+              </Link>
+            </Button>
+          )}
+          {action.kind === "link" && (
+            <Button asChild variant="brand" className={buttonClass}>
+              <Link href={action.href} onClick={clicked}>
+                {suggestion.button} <ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          )}
+          {action.kind === "mark_taught" && (
+            <Button type="button" variant="brand" className={buttonClass} disabled={pending} onClick={() => markTaught(action.assignmentId, action.lessonId)}>
+              {mark.isPending ? "Saving…" : suggestion.button}
+            </Button>
+          )}
+          {action.kind === "turn_on_page" && (
+            <Button type="button" variant="brand" className={buttonClass} disabled={pending} onClick={turnOnPage}>
+              {busy ? "Turning on…" : suggestion.button}
+            </Button>
+          )}
+        </div>
       </section>
     </div>
   );

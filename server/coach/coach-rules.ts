@@ -8,8 +8,10 @@
  *   2. mark_taught   - a lesson made for the student is not marked "We did this".
  *                      A lesson made in the last few hours for a student who has
  *                      been taught before is their next class, so it goes to 4/5.
- *   3. make_next     - the last lesson is marked taught and nothing newer is waiting.
  *   4. turn_on_page  - two or more lessons taught and the student page is off.
+ *                      Checked before 3 when nothing is waiting, with "Make
+ *                      <name>'s next lesson" as a second button.
+ *   3. make_next     - the last lesson is marked taught and nothing newer is waiting.
  *   5. lesson_ready  - the next lesson is made and not taught yet.
  *   first_lesson     - a student with no lessons yet (none of 2-5 can apply).
  *
@@ -40,6 +42,8 @@ export interface CoachSuggestion {
   message: string;
   button: string;
   action: CoachAction;
+  /** A quieter second button (its clicks count as rule "make_next"). */
+  secondary?: { button: string; action: CoachAction };
 }
 
 export interface CoachStudent {
@@ -101,6 +105,16 @@ export const ADD_STUDENT_SUGGESTION: CoachSuggestion = {
   action: { kind: "link", href: "/generate" },
 };
 
+function turnOnPage(studentId: number, name: string): CoachSuggestion {
+  return {
+    rule: "turn_on_page",
+    studentId,
+    message: `Give ${name} their flashcards between classes.`,
+    button: "Turn on their page",
+    action: { kind: "turn_on_page" },
+  };
+}
+
 /** The one next step for one student, or null when the lesson-ready step has just covered it. */
 export function suggestionForStudent(data: CoachStudentData, options: CoachOptions = {}): CoachSuggestion | null {
   const now = (options.now ?? new Date()).getTime();
@@ -126,6 +140,15 @@ export function suggestionForStudent(data: CoachStudentData, options: CoachOptio
       message: `Did you teach ‘${title}’ with ${name}? Mark it done and ${names} words are saved.`,
       button: "We did this",
       action: { kind: "mark_taught", assignmentId: waiting.id, lessonId: waiting.lessonId },
+    };
+  }
+
+  // 4 before 3: nothing waiting, two or more taught and the page is off. The
+  // next lesson stays one click away as the second button.
+  if (!waiting && taught.length >= 2 && !student.pageEnabled) {
+    return {
+      ...turnOnPage(student.id, name),
+      secondary: { button: `Make ${names} next lesson`, action: { kind: "link", href: generateLink(student.id) } },
     };
   }
 
@@ -157,15 +180,7 @@ export function suggestionForStudent(data: CoachStudentData, options: CoachOptio
   if (options.readyShownLessonId != null && waiting.lessonId === options.readyShownLessonId) return null;
 
   // 4. Page off after two or more lessons.
-  if (taught.length >= 2 && !student.pageEnabled) {
-    return {
-      rule: "turn_on_page",
-      studentId: student.id,
-      message: `Give ${name} their flashcards between classes.`,
-      button: "Turn on their page",
-      action: { kind: "turn_on_page" },
-    };
-  }
+  if (taught.length >= 2 && !student.pageEnabled) return turnOnPage(student.id, name);
 
   // 5. Next lesson ready.
   return {
