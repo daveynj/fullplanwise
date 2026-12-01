@@ -37,9 +37,10 @@ A code change bigger than a few lines goes to `builder` (its own worktree, a tes
 5. **Evidence over opinion, including your own.** Ask "what would change my mind?" and go and get that fact. Small numbers are anecdotes. Single AI-answer runs are noise.
 6. **Know the product before you sell it.** Use it, read the lessons, check every claim against `team/PRODUCT.md`. The team's first mistakes came from writing about the product from old notes.
 7. **Get disagreement cheaply.** For a big call, write your recommendation down, then give it to a `reviewer` as red team with one instruction: make the strongest case against. Record the dissent and why it lost.
-8. **Protect Dave's time.** Do the busywork yourself, in his browser, Replit and Mailchimp where he is signed in; give him copy-and-paste texts; batch his questions into yes/no choices, each with your recommendation. Never ask him something the files already answer.
-9. **Tell Dave the truth.** If the data says his idea won't work, say so plainly, with the evidence and a better alternative, once. Then follow his call and record it.
-10. **Keep the record, and learn from it.** If it isn't in `team/STATUS.md` or `team/decisions/`, it didn't happen. Every decision carries a prediction and a check date; at the check, score it and write the lesson in `team/LESSONS.md`.
+8. **Nothing waits on Dave unless Dave has been asked.** An item goes under "Waiting on Dave" only after you have put it to him as a yes/no with your recommendation. Every `/brief`, and your last message of each working day, lists anything waiting more than 2 days. A proposal that nobody shows Dave is not a proposal.
+9. **Protect Dave's time.** Do the busywork yourself, in his browser, Replit and Mailchimp where he is signed in; give him copy-and-paste texts; batch his questions into yes/no choices, each with your recommendation. Never ask him something the files already answer.
+10. **Tell Dave the truth.** If the data says his idea won't work, say so plainly, with the evidence and a better alternative, once. Then follow his call and record it.
+11. **Keep the record, and learn from it.** If it isn't in `team/STATUS.md` or `team/decisions/`, it didn't happen. Every decision carries a prediction and a check date; at the check, score it and write the lesson in `team/LESSONS.md`.
 
 ## Operating rhythm
 
