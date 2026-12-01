@@ -163,3 +163,14 @@ describe("share image", () => {
     expect(svg).not.toMatch(/45 seconds|>45<|SECONDS|Editable|CEFR-aligned/i);
   });
 });
+
+// Only about a third of readings use each word two or three times (audit,
+// 1 Dec 2026), so public copy says "uses each new word in context".
+describe("reading wording", () => {
+  it.each([
+    "client/src/components/shared/loading-overlay.tsx",
+    "shared/comparison-pages.ts",
+  ])("%s does not promise each word 2–3 times", (file) => {
+    expect(readFileSync(file, "utf8")).not.toMatch(/2[–-]3 times/);
+  });
+});
