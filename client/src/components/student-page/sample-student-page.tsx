@@ -34,8 +34,15 @@ const SAMPLE_TOKEN = "sample";
  */
 export function SampleStudentPage() {
   // React 18 doesn't know the `inert` attribute, so set it on the element directly.
+  // Its links point at /s/sample/..., which isn't a real page: crawlers mustn't follow them.
   const makeInert = useCallback((el: HTMLDivElement | null) => {
-    el?.setAttribute("inert", "");
+    if (!el) return;
+    el.setAttribute("inert", "");
+    el.querySelectorAll("a").forEach((a) => {
+      const rel = new Set((a.getAttribute("rel") ?? "").split(/\s+/).filter(Boolean));
+      rel.add("nofollow");
+      a.setAttribute("rel", [...rel].join(" "));
+    });
   }, []);
   return (
     <figure className="mx-auto my-8 w-full max-w-sm" data-testid="sample-student-page">

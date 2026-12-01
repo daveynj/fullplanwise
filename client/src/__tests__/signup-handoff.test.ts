@@ -208,13 +208,39 @@ describe("sign-up page", () => {
     await waitFor(() => expect(here()).toBe(`${LESSON.path}?teach=1`));
     // The lesson travelled in sessionStorage: the sign-up address never named it.
     expect(addresses.filter((a) => a.startsWith("/auth")).every((a) => !a.includes("robots-at-work"))).toBe(true);
+    // Used up: a later visit to the sign-up page doesn't name this lesson again.
+    expect(window.sessionStorage.getItem(SIGNUP_HANDOFF_KEY)).toBeNull();
+  });
+
+  it("keeps a student's name after sign-up until the lesson maker has read it", async () => {
+    saveSignupHandoff({ student: { name: "Kenji" }, level: "B2" });
+    go("/auth?register=true");
+    const view = render(withQueries(h(AuthPage)));
+    auth.user = { id: 5, isAdmin: false };
+    view.rerender(withQueries(h(AuthPage)));
+    await waitFor(() => expect(window.location.pathname).toBe("/generate"));
+    expect(readSignupHandoff()?.student).toEqual({ name: "Kenji" });
+  });
+});
+
+describe("back on the library lesson after sign-up", () => {
+  it("clears the hand-off when the picker opens by itself", async () => {
+    saveSignupHandoff({ lesson: LESSON });
+    render(withQueries(h(TeachFreeLesson, { lessonId: 900, lessonPath: LESSON.path, title: LESSON.title, level: "B1", signedIn: true, autoOpen: true })));
+    await waitFor(() => expect(window.sessionStorage.getItem(SIGNUP_HANDOFF_KEY)).toBeNull());
+  });
+
+  it("leaves it alone when the picker wasn't opened from sign-up", () => {
+    saveSignupHandoff({ lesson: LESSON });
+    render(withQueries(h(TeachFreeLesson, { lessonId: 900, lessonPath: LESSON.path, title: LESSON.title, level: "B1", signedIn: true, autoOpen: false })));
+    expect(readSignupHandoff()?.lesson).toEqual(LESSON);
   });
 });
 
 describe("library lesson", () => {
   it("has one main action that saves the lesson for sign-up instead of putting it in the address", () => {
     render(withQueries(h(TeachFreeLesson, { lessonId: 900, lessonPath: LESSON.path, title: LESSON.title, level: "B1", signedIn: false })));
-    const link = screen.getByRole("link", { name: /Make “Robots at Work” for your student/ });
+    const link = screen.getByRole("link", { name: /Teach “Robots at Work” to your student/ });
     expect(link.textContent).toContain("Their next lesson builds on it");
     expect(link.getAttribute("href")).toBe(TEACH_SIGNUP_PATH);
     expect(link.getAttribute("href")).not.toContain("robots-at-work");

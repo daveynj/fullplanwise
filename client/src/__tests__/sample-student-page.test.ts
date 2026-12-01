@@ -42,6 +42,9 @@ describe("sample student page", () => {
     const picture = screen.getByTestId("sample-student-page").querySelector("[inert]");
     expect(picture).not.toBeNull();
     expect(picture!.getAttribute("aria-hidden")).toBe("true");
+    const links = [...picture!.querySelectorAll("a")];
+    expect(links.some((a) => a.getAttribute("href")?.startsWith("/s/sample/"))).toBe(true);
+    for (const a of links) expect(a.getAttribute("rel"), a.getAttribute("href") ?? "").toContain("nofollow");
   });
 
   it("uses a made-up student, not a real one", () => {

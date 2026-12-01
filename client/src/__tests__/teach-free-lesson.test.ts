@@ -55,9 +55,9 @@ describe("signed-out visitor", () => {
     expect(wantsTeachPicker("?class=1")).toBe(false);
   });
 
-  it("shows “Make … for your student” linking to sign-up (the lesson itself goes in sessionStorage)", () => {
+  it("shows “Teach … to your student” linking to sign-up (the lesson itself goes in sessionStorage)", () => {
     render(withQueries(h(TeachFreeLesson, { lessonId: 900, lessonPath: LESSON_PATH, title: "Robots at Work", level: "B1", signedIn: false })));
-    const link = screen.getByRole("link", { name: /Make “Robots at Work” for your student/ });
+    const link = screen.getByRole("link", { name: /Teach “Robots at Work” to your student/ });
     expect(link.getAttribute("href")).toBe("/auth?register=true&source=library-teach");
   });
 });

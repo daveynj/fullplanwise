@@ -70,9 +70,9 @@ describe("PublicLessonStart", () => {
   });
 
   it("with the teach action, shows it as the one main button and making a new lesson as a text link", () => {
-    render(h(PublicLessonStart, { ...props, teach: h("a", { href: "/auth?register=true&source=library-teach" }, "Make “Robots at Work” for your student") }));
+    render(h(PublicLessonStart, { ...props, teach: h("a", { href: "/auth?register=true&source=library-teach" }, "Teach “Robots at Work” to your student") }));
     expect(screen.queryByText("Make it for my student")).toBeNull();
-    expect(screen.getByText("Make “Robots at Work” for your student")).toBeTruthy();
+    expect(screen.getByText("Teach “Robots at Work” to your student")).toBeTruthy();
     const remix = screen.getByTestId("public-lesson-remix-link");
     expect(remix.getAttribute("href")).toBe(props.remixHref);
     expect(remix.textContent).toBe("Or make a new lesson on this topic");

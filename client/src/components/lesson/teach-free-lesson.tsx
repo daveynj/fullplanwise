@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { UserPlus, Users } from "lucide-react";
@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { queryClient } from "@/lib/queryClient";
 import { trackEvent } from "@/lib/analytics";
 import { useTrialStatus } from "@/hooks/use-trial-status";
-import { saveSignupHandoff } from "@/lib/signup-handoff";
+import { clearSignupHandoff, saveSignupHandoff } from "@/lib/signup-handoff";
 import {
   LIBRARY_TEACH_SOURCE,
   SUBSCRIBE_PATH,
@@ -104,7 +104,7 @@ export function TeachFreeLesson({ lessonId, lessonPath, title, level, signedIn, 
       >
         <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span>
-          Make “{title}” for your student
+          Teach “{title}” to your student
           <span className="block text-xs font-semibold text-brand-navy/80">Their next lesson builds on it</span>
         </span>
       </a>
@@ -115,6 +115,10 @@ export function TeachFreeLesson({ lessonId, lessonPath, title, level, signedIn, 
 
 function TeachFreeLessonPicker({ lessonId, title, level, autoOpen }: { lessonId: number; title: string; level: string; autoOpen: boolean }) {
   const [open, setOpen] = useState(autoOpen);
+  // Back from sign-up with the picker open: the hand-off has done its job.
+  useEffect(() => {
+    if (autoOpen) clearSignupHandoff();
+  }, [autoOpen]);
   const [, setLocation] = useLocation();
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState("");

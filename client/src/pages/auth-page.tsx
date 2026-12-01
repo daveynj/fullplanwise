@@ -5,7 +5,7 @@ import { z } from "zod";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation, Link } from "wouter";
 import { afterSignInPath } from "@shared/auth-redirect";
-import { afterSignupPath, cleanStudentName, readSignupHandoff, updateSignupHandoff } from "@/lib/signup-handoff";
+import { afterSignupPath, cleanStudentName, clearSignupHandoff, readSignupHandoff, updateSignupHandoff } from "@/lib/signup-handoff";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -70,9 +70,12 @@ export default function AuthPage() {
   });
   useEffect(() => {
     if (user) {
+      // A library lesson's hand-off is used up here (the address now carries
+      // it). A student's name is kept: the lesson maker reads it, then clears it.
+      if (handoff?.lesson) clearSignupHandoff();
       navigate(afterSignIn);
     }
-  }, [user, navigate, afterSignIn]);
+  }, [user, navigate, afterSignIn, handoff]);
   // The heading names what was chosen when the page opened (it doesn't change while typing).
   const [opened] = useState(handoff);
   const chosenLesson = opened?.lesson ?? null;
