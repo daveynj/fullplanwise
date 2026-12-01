@@ -204,14 +204,14 @@ describe("the email", () => {
     const words = ["shift", "patient", "schedule"];
     const mail = buildNextClassEmail(candidate({ wordCount: 42, recentWords: words }), token);
     for (const body of [mail.text, mail.html!]) {
-      expect(body).toContain("PlanWise ESL won't teach the 42 words Ken already knows, and it can bring some back in the reading where they fit naturally.");
+      expect(body).toContain("PlanWise ESL avoids re-teaching the 42 words Ken already knows, and it can bring some back in the reading where they fit naturally.");
       expect(body).toContain("Recent words: shift, patient, schedule.");
     }
   });
 
   it("uses the singular for one word", () => {
     const mail = buildNextClassEmail(candidate({ wordCount: 1, recentWords: ["shift"] }), token);
-    expect(mail.text).toContain("won't teach the 1 word Ken already knows");
+    expect(mail.text).toContain("avoids re-teaching the 1 word Ken already knows");
   });
 
   it("never uses banned wording", () => {

@@ -172,6 +172,7 @@ export function buildLandingPrerenderHtml(): string {
   <section class="lp-section">
     <h2>${e(steps.heading)}</h2>
     <div class="lp-grid-3">${stepsHtml}</div>
+    <p>${e(steps.proofText)} <a href="${e(steps.proofHref)}">${e(steps.proofLinkLabel)}</a></p>
   </section>
 
   <section id="features" class="lp-section">

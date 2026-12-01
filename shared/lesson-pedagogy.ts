@@ -51,7 +51,7 @@ function stageFor(section: any): LessonStage | null {
     }
     case 'reading':
       if (!arr(section.paragraphs).some((p) => str(p))) return null;
-      return { type: 'reading', name: 'Reading', purpose: 'A text written for this CEFR level that uses each new word two or three times in context, giving the student something meaningful to react to.' };
+      return { type: 'reading', name: 'Reading', purpose: 'A text written for this CEFR level that uses each new word in context, giving the student something meaningful to react to.' };
     case 'comprehension': {
       const n = arr(section.questions).length;
       return { type: 'comprehension', name: 'Comprehension', purpose: n ? `${plural(n, 'question', 'questions')} that check the new words: retrieval practice, not rereading.` : 'Questions that check the new words: retrieval practice, not rereading.' };
@@ -120,7 +120,7 @@ export const lessonDesign = {
   intro:
     'This is a complete conversation lesson built on a pedagogical formula, not a generic worksheet: recall prior topic vocabulary, pre-teach the new words in depth, read in context, practise active recall with flashcards and synonyms/antonyms, build accuracy with exercises, and finish with deep discussion.',
   tracking:
-    'Teachers who use PlanWise ESL also get per-student vocabulary tracking (never re-teaching known words, and reusing earlier ones where they fit naturally), a private learner dashboard with flashcards and custom lesson creation, and a downloadable study PDF.',
+    'Teachers who use PlanWise ESL also get per-student vocabulary tracking (avoiding re-teaching known words, and reusing earlier ones where they fit naturally), a private learner dashboard with flashcards and custom lesson creation, and a downloadable study PDF.',
   linkLabel: 'The research behind each step',
   href: '/how-it-works',
 };
@@ -170,7 +170,7 @@ export const freeLibraryTeachingGuide = {
       min30: '6–7 mins',
       min60: '10–12 mins',
       howToTeach:
-        'Read the short CEFR-calibrated passage aloud or together—where each target word appears two or three times in context—then run the comprehension questions.',
+        'Read the short CEFR-calibrated passage aloud or together—where each target word appears in context—then run the comprehension questions.',
     },
     {
       stage: '4. Recall & guided practice',

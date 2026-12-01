@@ -54,7 +54,7 @@ describe("the memory-first homepage", () => {
     expect(hero.badge).toBe("For Preply, italki and Cambly tutors, and freelance teachers");
     expect(hero.heading).toBe("Your student's next lesson, ready in 2 minutes, built on the words they already know.");
     expect(hero.subheading).toContain("Type your student's first name, pick their level and a topic.");
-    expect(hero.subheading).toContain("Next week's lesson never re-teaches them, and brings earlier ones back where they fit naturally.");
+    expect(hero.subheading).toContain("Next week's lesson avoids re-teaching them, and can bring earlier ones back where they fit naturally.");
     expect(hero.primaryCta).toBe("Make my first student's lesson free");
     expect(hero.buttonNote).toBe("14-day free trial · No card · You keep every lesson you make");
   });

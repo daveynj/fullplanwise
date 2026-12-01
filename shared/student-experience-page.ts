@@ -70,13 +70,13 @@ export const studentExperiencePage: MarketingPage = {
         'Each time you mark a lesson "We did this", its target words join that student’s personal vocabulary record. When you generate their next lesson:',
       ],
       bullets: [
-        '**No accidental repeats:** PlanWise ESL excludes words the student has already learned or has planned in upcoming lessons from being pre-taught again.',
+        '**Fewer accidental repeats:** PlanWise ESL asks the AI to avoid pre-teaching words the student has already met in class or has planned in upcoming lessons.',
         '**Relevant, natural reuse only:** The student’s previous vocabulary is passed into lesson generation so earlier words can reappear in future readings and questions—**only when they fit the new subject naturally and relevantly**. Words are never awkwardly shoehorned into an unrelated topic just to tick a box.',
         '**Long-term recall across channels:** Between classes, the student’s flashcards and Vocabulary Review PDFs keep every word active, and earlier words can reappear naturally in future lessons where they fit. Inspect [our live 4-lesson student memory case study](/compare/student-memory-proof) with zero login.',
       ],
     },
     {
-      heading: 'Why students stay longer with teachers who use it',
+      heading: 'Why it makes your classes feel personal',
       paragraphs: [
         `For [Preply and italki tutors](/for/online-tutors), [freelance teachers](/for/freelance-esl-teachers), and [small to medium language schools](/for/language-schools), student retention is everything. Giving a learner a custom lesson built around their own life, a zero-login dashboard with their full history and flashcards, and a rich color-coded Vocabulary Review PDF after every call makes your classes feel unmistakably personal—and takes **${generationTime}** to prepare on a flat **${priceText}** Unlimited plan (after a **${trialText}**, no credit card needed).`,
       ],
@@ -89,7 +89,7 @@ export const studentExperiencePage: MarketingPage = {
     },
     {
       question: 'Do my students need to create an account to use their learner dashboard?',
-      answer: 'No. Every student gets a private share link that opens their dashboard straight away—showing completed lessons, next-lesson previews, their cumulative word list, spaced flashcards, topic suggestions, and (on Unlimited) custom lesson creation.',
+      answer: 'No. Send each student their own page in one tap: a private link that opens their dashboard straight away—showing completed lessons, next-lesson previews, their cumulative word list, spaced flashcards, topic suggestions, and (on Unlimited) custom lesson creation.',
     },
     {
       question: 'Does PlanWise ESL force old vocabulary into unrelated lessons?',

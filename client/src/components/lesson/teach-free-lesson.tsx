@@ -53,7 +53,7 @@ interface TeachFreeLessonProps {
 const buttonClass =
   "inline-flex items-center gap-2 rounded-full border-2 border-brand-navy bg-white px-4 py-2 text-sm sm:px-5 sm:py-2.5 sm:text-base font-bold text-brand-navy hover:bg-slate-50";
 
-/** Shared with the "lesson ready" step: the paid way to a lesson that skips known words. */
+/** Shared with the "lesson ready" step: the paid way to a lesson that avoids known words. */
 export function SkipKnownWordsLink({
   studentId, studentName, topic, level, canMakeLessons, location,
 }: { studentId: number; studentName: string; topic: string; level: string; canMakeLessons: boolean; location: string }) {
@@ -65,7 +65,7 @@ export function SkipKnownWordsLink({
         onClick={() => trackEvent("free_lesson_upgrade_clicked", { location, can_make_lessons: canMakeLessons })}
         className="font-semibold text-brand-navy underline underline-offset-2"
       >
-        Make a lesson on this topic that skips them
+        Make a lesson on this topic that avoids them
       </a>
       {!canMakeLessons && <span className="block text-gray-600">{madeForStudentReason(studentName)}</span>}
     </span>

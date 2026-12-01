@@ -114,7 +114,7 @@ export function StudentLessonFinish({
               <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
               {savedLine}
             </p>
-            <p className="text-sm text-gray-700">{name}’s next lesson skips the words they already know.</p>
+            <p className="text-sm text-gray-700">{name}’s next lesson uses their word list and avoids re-teaching words they already know.</p>
             <div className="flex flex-col items-start gap-3">
               <SendStudentPageButton studentId={studentId} studentName={name} lessonId={lessonId} when="after_class" location="presenter_class_end" />
               {nextLink}
@@ -133,7 +133,7 @@ export function StudentLessonFinish({
               <span className="text-2xl font-bold">{mark.isPending ? "Saving…" : "We did this"}</span>
             </Button>
             <p className="text-sm text-gray-700">
-              One tap saves this lesson’s words to {name}’s list and flashcards, so the next lesson won’t teach them again.
+              One tap saves this lesson’s words to {name}’s list and flashcards, so the next lesson avoids re-teaching them.
             </p>
             {mark.isError && (
               <p className="text-sm text-red-700" role="alert">
@@ -164,7 +164,7 @@ export function StudentLessonFinish({
             {savedLine}
           </p>
           <p className="mt-1 text-sm text-gray-700">
-            {name}’s next lesson skips the words they already know and can bring some back in the reading.
+            {name}’s next lesson uses their word list: it avoids re-teaching words they already know and can bring some back in the reading.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
             {nextLink}

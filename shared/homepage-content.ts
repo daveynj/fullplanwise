@@ -9,7 +9,7 @@
  * leave PlanWise out. Shared facts (price, trial, generation time) come from
  * shared/site-facts.ts.
  */
-import { siteFacts, trialText, priceText, freeLessonsText } from './site-facts';
+import { siteFacts, trialText, trialLessonsText, priceText, freeLessonsText } from './site-facts';
 
 export interface FaqLinkPart {
   type: 'link';
@@ -23,6 +23,7 @@ export interface FaqTextPart {
 export type FaqAnswerPart = FaqTextPart | FaqLinkPart;
 
 const { brand, generationTime } = siteFacts;
+const trialLessonsCapitalised = `Up to ${siteFacts.freeDailyLessons} lessons a day`;
 
 export const homepageMeta = {
   title: `${brand} – Ready-to-teach ESL lessons in ${generationTime}`,
@@ -57,7 +58,7 @@ export const hero = {
   badge: 'For Preply, italki and Cambly tutors, and freelance teachers',
   heading: "Your student's next lesson, ready in 2 minutes, built on the words they already know.",
   subheading:
-    `Type your student's first name, pick their level and a topic. ${brand} writes a finished lesson to screen-share and remembers the words each student has learned. Next week's lesson never re-teaches them, and brings earlier ones back where they fit naturally.`,
+    `Type your student's first name, pick their level and a topic. ${brand} writes a finished lesson to screen-share and remembers the words each student has learned. Next week's lesson avoids re-teaching them, and can bring earlier ones back where they fit naturally.`,
   /** The three proof points under the headline. */
   proofs: heroProofs,
   /** The line under the button. */
@@ -220,7 +221,7 @@ export const science = {
   points: [
     { title: 'Warm-up recall', text: 'Opening discussion questions activate the vocabulary and ideas the student already knows about the subject.' },
     { title: 'Pre-teach with depth', text: 'Five key words taught with pronunciation guides, levelled definitions, examples, word families, usage notes and pictures, so the reading holds fewer surprises.' },
-    { title: 'Read in context', text: 'A CEFR-levelled reading uses each target word two or three times in natural context, paired with comprehension questions.' },
+    { title: 'Read in context', text: 'A CEFR-levelled reading uses each target word in natural context, followed by a quick check of the five words.' },
     { title: 'Recall flashcards', text: 'In-lesson flashcards prompt the student to recall each word’s meaning from memory and create their own original sentence.' },
     { title: 'Synonyms & semantic maps', text: 'Exploring synonyms, antonyms, related concepts and contexts deepens lexical understanding beyond a single definition.' },
     { title: 'Guided practice', text: 'A quiz, tiered sentence frames (especially supportive for beginners), fill-in-the-blanks and sentence unscramble lock in accuracy and word order.' },
@@ -250,25 +251,29 @@ export const founder = {
   learnerHref: siteFacts.founderSite,
 };
 
+/** The three steps. The memory is a step of its own, not a feature further down. */
 export const steps = {
-  heading: 'Your next lesson in 3 steps',
+  heading: 'Three steps, and each lesson builds on the last',
   items: [
     {
       number: 1,
-      title: 'Type the student’s first name and pick their level',
-      text: 'Add your student by first name and choose their CEFR level, from A1 to C2.',
+      title: 'Name your student',
+      text: `Type their first name, pick their level (A1–C2) and a topic they care about. A complete lesson is ready to screen-share in ${generationTime}.`,
     },
     {
       number: 2,
-      title: 'Give it a topic',
-      text: 'Anything your student cares about: job interviews, football, their favourite series. Add target words if you like, or let them create a custom lesson from their dashboard.',
+      title: 'Teach it, then press “We did this”',
+      text: 'Teach the lesson on Zoom, Preply or italki. Press “We did this” afterwards and its five words join that student’s word list.',
     },
     {
       number: 3,
-      title: 'Teach and share',
-      text: `In ${generationTime} you have a complete lesson to screen-share, export as a full study PDF, or send straight to your student's learner dashboard.`,
+      title: 'Their next lesson builds on it',
+      text: 'Their next lesson is made from their word list: new words, with earlier ones brought back where they fit. Between classes they practise the words with flashcards on their own page.',
     },
   ],
+  proofText: 'Follow one sample student through four lessons, no sign-up needed.',
+  proofLinkLabel: 'See the four lessons',
+  proofHref: '/compare/student-memory-proof',
 };
 
 export const pricing = {
@@ -276,12 +281,13 @@ export const pricing = {
   plans: [
     {
       name: 'Free',
-      description: 'Try everything, then keep what you made.',
+      description: 'Try every teaching feature, then keep what you made.',
       price: '$0',
       priceSuffix: '',
       features: [
-        `Unlimited lessons during your ${trialText}`,
+        `${trialLessonsCapitalised} during your ${trialText}`,
         'Keep and reuse every lesson you have made',
+        'Student pages and word lists stay on every plan',
         'Private learner dashboards with flashcards',
         'Downloadable lesson & vocabulary study PDFs',
         'Browse the free ESL lesson library',
@@ -346,7 +352,7 @@ export const finalCta = {
     { value: '1 page', label: 'For each of your students' },
     { value: '5', label: 'New words per lesson, with pictures and pronunciation' },
   ],
-  lead: `Try ${brand} free for ${siteFacts.trialDays} days and make as many lessons as you like.`,
+  lead: `Try ${brand} free for ${siteFacts.trialDays} days and make ${trialLessonsText}.`,
   leadEmphasis: `free for ${siteFacts.trialDays} days`,
   cta: 'Make your first lesson free',
   freeLessonsNote: `${trialText} included`,
@@ -482,7 +488,7 @@ export const faq = {
       answer: [
         {
           type: 'text',
-          text: `Yes. Every new account gets a ${trialText} with unlimited lesson generation, and no credit card is needed. When the trial ends, every lesson you made stays in your account.`,
+          text: `Yes. Every new account gets a ${trialText}: ${trialLessonsText}, and no credit card is needed. When the trial ends, every lesson you made stays in your account, and your students keep their pages and word lists.`,
         },
       ] as FaqAnswerPart[],
     },

@@ -61,7 +61,7 @@ export function skipKnownWordsHref(studentId: number, topic: string, level: stri
 
 /** Shown under the link when the teacher can't make lessons now (it goes to the subscribe page). */
 export function madeForStudentReason(name: string): string {
-  return `Lessons made for ${name} skip the words they already know and bring earlier ones back where they fit.`;
+  return `Lessons made for ${name} use their word list: they avoid re-teaching words they already know and can bring earlier ones back where they fit.`;
 }
 
 export const SUBSCRIBE_PATH = "/buy-credits";

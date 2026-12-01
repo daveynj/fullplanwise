@@ -193,7 +193,7 @@ export const planConversationLessonGuide: MarketingPage = {
     {
       heading: 'Doing this in two minutes instead of two hours',
       paragraphs: [
-        `Planning every stage by hand for every student takes time. ${brand} writes the whole structure above for any topic and level in 1–2 minutes, never re-teaches words the student already knows, and reuses earlier words where they fit naturally. [See a real lesson](/lessons/1768) or read [how a PlanWise lesson is built](/how-it-works).`,
+        `Planning every stage by hand for every student takes time. ${brand} writes the whole structure above for any topic and level in 1–2 minutes, avoids re-teaching words the student already knows, and reuses earlier words where they fit naturally. [See a real lesson](/lessons/1768) or read [how a PlanWise lesson is built](/how-it-works).`,
       ],
     },
   ],
@@ -366,7 +366,7 @@ export const personaliseGuide: MarketingPage = {
   ],
   verdict: {
     heading: 'The short version: personalise in five steps',
-    text: '**1.** Use the first lesson to learn who the student is. **2.** Keep a two-minute profile: level, job, goal, interests, topics covered and words learned. **3.** Choose topics from their job and life. **4.** Track the words they learn, never re-teach them, and bring them back in later lessons. **5.** Let the student pick the next topic. Steps 2 and 4 are the ones most tutors skip, and they are what makes a student feel the lessons were made for them.',
+    text: '**1.** Use the first lesson to learn who the student is. **2.** Keep a two-minute profile: level, job, goal, interests, topics covered and words learned. **3.** Choose topics from their job and life. **4.** Track the words they learn, avoid re-teaching them, and bring them back in later lessons. **5.** Let the student pick the next topic. Steps 2 and 4 are the ones most tutors skip, and they are what makes a student feel the lessons were made for them.',
   },
   sections: [
     {

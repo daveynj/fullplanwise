@@ -230,7 +230,7 @@ export function LessonReady({ lesson, onMakeNext, canMakeNext, freeLessonsLeft, 
             <div>
               <h3 className="text-base font-semibold text-brand-navy">Do you see {name} every week?</h3>
               <p className="text-sm font-normal text-gray-600">
-                Make next week’s lesson now. It won’t teach {newWords.length > 0 ? `these ${newWords.length} words` : "this lesson’s words"} again,
+                Make next week’s lesson now. It avoids re-teaching {newWords.length > 0 ? `these ${newWords.length} words` : "this lesson’s words"},
                 and you’ll see how {name}’s lessons build on each other.
                 {freeLessonsLeft != null && freeLessonsLeft > 0 && <> It uses 1 of your {freeLessonsLeft} free lesson{freeLessonsLeft === 1 ? "" : "s"}.</>}
               </p>
@@ -326,7 +326,7 @@ export function LessonReady({ lesson, onMakeNext, canMakeNext, freeLessonsLeft, 
 
         {forStudent && name && !buildsOnEarlier && (
           <p className="text-sm font-normal text-gray-600">
-            Kept under {name}’s name, so the next lesson won’t teach them again. After class, press “We did this” at the end of the
+            Kept under {name}’s name, so the next lesson avoids re-teaching them. After class, press “We did this” at the end of the
             lesson and they join {name}’s flashcards.
           </p>
         )}

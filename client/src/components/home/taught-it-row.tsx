@@ -20,8 +20,8 @@ export function taughtItWhy(lessons: Pick<TaughtItLesson, "studentId" | "student
   const ids = new Set(lessons.map((l) => l.studentId));
   const name = lessons[0]?.studentName?.trim();
   return ids.size === 1 && name
-    ? `Marking it saves ${name}’s new words, so the next lesson won’t teach them again.`
-    : "Marking it saves your student’s new words, so the next lesson won’t teach them again.";
+    ? `Marking it saves ${name}’s new words, so the next lesson avoids re-teaching them.`
+    : "Marking it saves your student’s new words, so the next lesson avoids re-teaching them.";
 }
 
 const shortDate = (value: string | null) => {

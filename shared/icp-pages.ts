@@ -9,7 +9,7 @@
  * (React page + crawler-readable SSR HTML + JSON-LD + /sitemap.xml + /llms-full.txt).
  */
 import type { MarketingPage } from './marketing-pages';
-import { siteFacts, trialText, priceText } from './site-facts';
+import { siteFacts, trialText, trialLessonsText, priceText } from './site-facts';
 
 const { brand, generationTime } = siteFacts;
 const updated = '2026-11-26';
@@ -48,7 +48,7 @@ export const onlineTutorsPage: MarketingPage = {
         '**Warm-up & deep vocabulary grounding:** Open with warm-up questions that activate prior vocabulary, then pre-teach five target words with pronunciation guides, levelled definitions, example sentences, **word families, usage notes** and pictures.',
         '**Levelled reading, recall flashcards & semantic maps:** Read a CEFR-calibrated text (levelled for the CEFR level) with comprehension checks, then flip in-lesson **flashcards** (student recalls the meaning and builds an original sentence) and explore **synonyms, antonyms and related concepts**.',
         '**Guided practice & deep discussion:** Lock in accuracy with a quiz, **tiered sentence frames** (especially helpful for beginners and nervous speakers), fill-in-the-blanks and sentence unscramble, finishing with deep discussion questions using the target vocabulary.',
-        '**One-click follow-up:** Mark the lesson "We did this" to save its words to the student’s record. Later lessons never re-teach those words and reuse earlier ones where they fit naturally, while the student revises on their private **learner dashboard** or with the **downloadable study PDF**.',
+        '**One-click follow-up:** Mark the lesson "We did this" to save its words to the student’s record. Later lessons avoid re-teaching those words and reuse earlier ones where they fit naturally, while the student revises on their private **learner dashboard** or with the **downloadable study PDF**.',
       ],
     },
     {
@@ -59,7 +59,7 @@ export const onlineTutorsPage: MarketingPage = {
           ['Custom niche student topics', 'Limited to pre-made catalogue', 'Yes, with manual prompting', `Any topic in ${generationTime}—or student creates their own (Unlimited)`],
           ['CEFR A1–C2 calibration', 'Varies by library', 'Level depends on the prompt; no built-in level check', 'Level set by the AI’s judgement, guided by CEFR descriptors'],
           ['Pedagogical structure', 'Often worksheet- or article-only', 'Raw text to copy and format', 'Full sequence: vocab depth, reading, flashcards, semantic maps, exercises & deep discussion'],
-          ['Per-student vocabulary memory', 'No per-student word list', 'Starts fresh unless you paste context in', 'Tracks learned words, never re-teaches them, reuses them where they fit'],
+          ['Per-student vocabulary memory', 'No per-student word list', 'Starts fresh unless you paste context in', 'Keeps a word list per student, avoids re-teaching those words, reuses them where they fit'],
           ['Between-class student review', 'Usually none or paid add-on', 'None', 'Private learner dashboard (lessons + flashcards) + downloadable study PDF'],
           ['Screen-sharing readiness', 'Mixed', 'Requires reformatting', 'Built-in full-screen teaching view'],
         ],
@@ -98,7 +98,7 @@ export const onlineTutorsPage: MarketingPage = {
     },
     {
       question: 'Is there a free trial to test it with my own students?',
-      answer: `Yes. Every new account includes a ${trialText} with unlimited lesson generation and no credit card needed, and you keep every lesson you create.`,
+      answer: `Yes. Every new account includes a ${trialText} (${trialLessonsText}), with no credit card needed, and you keep every lesson you create.`,
     },
   ],
   disclaimer: 'PlanWise ESL is not affiliated with or endorsed by Preply or italki. Those names belong to their respective owners.',
@@ -131,7 +131,7 @@ export const freelanceTeachersPage: MarketingPage = {
       ],
       bullets: [
         '**Lesson 1 — The Rise of Luxury Chinese Fashion Brands:** Introduces five level-appropriate target words with pronunciation, word families, usage notes, reading in context, recall flashcards, semantic maps (synonyms/antonyms), guided exercises and deep discussion. Teacher clicks "We did this" to log the words.',
-        '**Lesson 2 — Swipe, Stream, Sell: Live Commerce vs Traditional Retail:** Never re-teaches Lesson 1’s words, and reuses earlier vocabulary in the new reading and questions where it fits naturally.',
+        '**Lesson 2 — Swipe, Stream, Sell: Live Commerce vs Traditional Retail:** Avoids re-teaching Lesson 1’s words, and reuses earlier vocabulary in the new reading and questions where it fits naturally.',
         '**Lesson 3 — The "Guochao" Phenomenon Beyond Fashion:** Builds on the student’s growing lexicon; the student previews the reading and practises cumulative flashcards on their private learner dashboard beforehand.',
         '**Lesson 4 — Chinese Workplace Culture: "Quiet Quitting" vs Extreme Ambition:** The student requests or creates their own custom lesson from their dashboard (Unlimited), and receives a downloadable study PDF with all vocabulary, examples, synonyms/antonyms and usage notes.',
       ],
@@ -156,7 +156,7 @@ export const freelanceTeachersPage: MarketingPage = {
         headers: ['Client experience', 'DIY / ChatGPT docs', 'Pre-made PDF library', brand],
         rows: [
           ['Tailored to client’s job & niche', 'High effort (30–60 min/lesson)', 'Limited to library topics', `Any subject in ${generationTime}`],
-          ['Multi-week vocabulary continuity', 'Manual spreadsheets', 'No per-student word list', 'Tracks learned words, never re-teaches them, reuses them where they fit'],
+          ['Multi-week vocabulary continuity', 'Manual spreadsheets', 'No per-student word list', 'Keeps a word list per student, avoids re-teaching those words, reuses them where they fit'],
           ['Between-class learner portal', 'None', 'Rare or static decks only', 'Private learner dashboard (no login): past lessons, word list, flashcards & topic ideas'],
           ['Student-created custom lessons', 'None', 'None', 'Included on Unlimited (teacher can toggle per student)'],
           ['Take-home study guide', 'Manual formatting', 'Static worksheet only', 'Downloadable study PDF with vocab, examples, word families, synonyms/antonyms & usage notes'],
@@ -166,7 +166,7 @@ export const freelanceTeachersPage: MarketingPage = {
     {
       heading: 'Built by a solo freelance teacher who uses it six days a week',
       paragraphs: [
-        `PlanWise ESL was created by [Dave Jackson](/about)—an independent British ESL teacher with over 2,000 students taught since 2015 who still plans every one-to-one lesson with it. There is no enterprise bloat and no generic filler: just a flat **${priceText}** Unlimited plan (after a **${trialText}**, no credit card needed) so you keep your prep hours and your teaching standards high.`,
+        `PlanWise ESL was created by [Dave Jackson](/about)—an independent British ESL teacher with over 2,000 students taught since 2015 who uses it for every one-to-one lesson he teaches. There is no enterprise bloat and no generic filler: just a flat **${priceText}** Unlimited plan (after a **${trialText}**, no credit card needed) so you keep your prep hours and your teaching standards high.`,
       ],
     },
   ],
@@ -177,7 +177,7 @@ export const freelanceTeachersPage: MarketingPage = {
     },
     {
       question: 'How does PlanWise ESL track and reuse each student’s vocabulary across weeks?',
-      answer: 'When you generate a lesson for a student, PlanWise excludes words they have already learned or have planned, and reuses previously taught words naturally in new readings and questions to aid long-term recall. Pressing "We did this" after class adds the new words to their record and flashcards.',
+      answer: 'When you generate a lesson for a student, PlanWise asks the AI to avoid words they have already met, and reuses previously taught words naturally in new readings and questions to aid long-term recall. Pressing "We did this" after class adds the new words to their record and flashcards.',
     },
     {
       question: 'Can my private students print lessons or study offline?',
@@ -194,7 +194,7 @@ export const freelanceTeachersPage: MarketingPage = {
   ],
   cta: {
     heading: 'Plan your next private student’s course in minutes',
-    text: `Test ${brand} with your toughest niche student topic. Your ${trialText} includes unlimited lessons with no credit card required.`,
+    text: `Test ${brand} with your toughest niche student topic. Your ${trialText} includes ${trialLessonsText}, with no credit card required.`,
     ...trialCta,
   },
   schemaType: 'WebPage',
@@ -231,7 +231,7 @@ export const languageSchoolsPage: MarketingPage = {
     {
       heading: 'Tailored to corporate contracts, ESP cohorts and adult conversation classes',
       paragraphs: [
-        'Pre-made curriculum libraries lock schools into generic topics that rarely match a corporate client’s real industry. With PlanWise ESL, teachers can generate bespoke CEFR-levelled lessons across **12 subject areas** (including business, finance, healthcare, medical, legal, technology, academic and tourism English), add custom target vocabulary lists, and build multi-week progression where earlier vocabulary is never re-taught and is reused only where it fits naturally.',
+        'Pre-made curriculum libraries lock schools into generic topics that rarely match a corporate client’s real industry. With PlanWise ESL, teachers can generate bespoke CEFR-levelled lessons across **12 subject areas** (including business, finance, healthcare, medical, legal, technology, academic and tourism English), add custom target vocabulary lists, and build multi-week progression where earlier vocabulary is avoided as new words and reused only where it fits naturally.',
       ],
     },
     {
@@ -274,7 +274,7 @@ export const languageSchoolsPage: MarketingPage = {
   ],
   cta: {
     heading: 'Test PlanWise ESL with your teaching team',
-    text: `Try unlimited lessons free for ${siteFacts.trialDays} days (no credit card), or email dave@planwiseesl.com for a small-to-medium school setup.`,
+    text: `Try it free for ${siteFacts.trialDays} days (${trialLessonsText}, no credit card), or email dave@planwiseesl.com for a small-to-medium school setup.`,
     ...trialCta,
   },
   schemaType: 'WebPage',
@@ -347,7 +347,7 @@ export const preplyTutorsPage: MarketingPage = {
     },
     {
       question: 'Does PlanWise ESL limit how many Preply students I can track?',
-      answer: `No. Your ${trialText} (no credit card) and the flat ${priceText} Unlimited plan include unlimited lessons and unlimited students, cancel anytime.`,
+      answer: `No. Your ${trialText} (no credit card) gives you ${trialLessonsText}, and the flat ${priceText} Unlimited plan covers unlimited lessons and unlimited students, cancel anytime.`,
     },
     {
       question: 'Can I also use PlanWise ESL if I teach another language on Preply?',
@@ -439,7 +439,7 @@ export const italkiTutorsPage: MarketingPage = {
     },
     {
       question: 'Can I test PlanWise ESL with my current italki students before paying?',
-      answer: `Yes. Every new account gets a ${trialText} with unlimited lesson generation and no credit card needed, followed by ${priceText} Unlimited, cancel anytime.`,
+      answer: `Yes. Every new account gets a ${trialText} (${trialLessonsText}), with no credit card needed, followed by ${priceText} Unlimited, cancel anytime.`,
     },
     {
       question: 'My italki student just wants to talk, not study. Does PlanWise still help?',
@@ -501,7 +501,7 @@ export const newEslTeachersPage: MarketingPage = {
       bullets: [
         '**Open & teach free A1–C2 lessons:** Browse [190+ ready-to-teach lessons](/esl-lessons), seasonal [Holidays & Celebrations](/esl-lessons/topics/holidays), or [Culture](/esl-lessons/topics/culture)—including [First Day at a New Job (A1)](/esl-lessons/a1/first-day-at-a-new-job-meeting-your-team) and [Making Small Talk with New People (A2)](/esl-lessons/a2/making-small-talk-with-new-people).',
         '**Learn the method in 5 minutes:** Read [How to plan an ESL conversation lesson](/guides/how-to-plan-an-esl-conversation-lesson), [CEFR levels A1–C2 explained](/guides/cefr-levels-explained), and [How PlanWise ESL works](/how-it-works).',
-        '**Try custom lessons free:** When you’re ready to build bespoke lessons for a specific student, start a ${trialText} (unlimited lessons, no credit card required).',
+        `**Try custom lessons free:** When you’re ready to build bespoke lessons for a specific student, start a ${trialText} (${trialLessonsText}, no credit card required).`,
       ],
     },
   ],
@@ -549,7 +549,7 @@ export const experiencedEslTeachersPage: MarketingPage = {
       heading: 'Why veteran tutors outgrow static libraries and manual prompting',
       bullets: [
         '**Stop hunting through 500 unsorted Drive PDFs:** Generate the exact lesson your C1 product manager or B2 hospitality director needs today in 1–2 minutes—or bring in your own 5 target words for the class.',
-        '**True cross-lesson memory (not one-off worksheets):** When you click *"We did this"*, PlanWise records taught vocabulary on that student’s profile, excludes learned words from being re-taught as new, and passes earlier words back so they can resurface in future readings and quizzes where they fit naturally.',
+        '**True cross-lesson memory (not one-off worksheets):** When you click "We did this", PlanWise records taught vocabulary on that student’s profile, asks the AI to avoid teaching learned words as new, and passes earlier words back so they can resurface in future readings and quizzes where they fit naturally.',
         '**Depth worthy of advanced learners (B2, C1, C2):** Words include phonetic pronunciation, 4 nuanced examples, word families, collocations, register/usage notes, 5-part semantic maps, and reading-sourced idioms with right-vs.-wrong comparisons.',
         '**Checked by code before you open the tab:** Every lesson’s cloze, comprehension, quiz, flashcards, semantic maps and 3-tier speaking frames are checked for structure and answers before saving, so you are less likely to meet a broken gap-fill mid-class.',
         '**Stronger student retention & perceived value:** Giving every regular student their own zero-login dashboard (past lessons, next-lesson preview, spaced flashcards, topic ideas & custom lesson creation on Unlimited) plus colour-coded Vocabulary Review PDFs makes private packages feel like a tailored executive course.',
@@ -575,12 +575,12 @@ export const experiencedEslTeachersPage: MarketingPage = {
     },
     {
       question: 'How does per-student vocabulary reuse work over months of 1-on-1 classes?',
-      answer: 'Marking a lesson "We did this" stores its words on that student’s profile. Future lessons ask the AI to skip already-taught target words, while passing earlier vocabulary to lesson generation so past words reappear in readings and questions only when they fit naturally.',
+      answer: 'Marking a lesson "We did this" stores its words on that student’s profile. Future lessons ask the AI to avoid already-taught target words, while passing earlier vocabulary to lesson generation so past words reappear in readings and questions only when they fit naturally.',
     },
   ],
   cta: {
     heading: 'Keep your teaching craft—reclaim 10+ hours of prep a month',
-    text: `Test PlanWise ESL on your toughest returning B2 or C1 student with a ${trialText} (unlimited lessons, no credit card), then ${priceText} Unlimited.`,
+    text: `Test PlanWise ESL on your toughest returning B2 or C1 student with a ${trialText} (${trialLessonsText}, no credit card), then ${priceText} Unlimited.`,
     ...trialCta,
   },
   schemaType: 'WebPage',

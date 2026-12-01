@@ -156,7 +156,7 @@ export function StudentForm({
                 />
               </FormControl>
               <FormDescription>
-                From your own notes or earlier lessons. Their lessons won't teach these as new words, and may reuse them where they fit.
+                From your own notes or earlier lessons. Their lessons avoid teaching these as new words, and may reuse them where they fit.
               </FormDescription>
               <FormMessage />
             </FormItem>

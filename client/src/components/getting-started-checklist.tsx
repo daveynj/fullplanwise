@@ -37,7 +37,7 @@ export const checklistSteps = [
   {
     key: 'hasSecondLessonForStudent' as const,
     title: 'Make their second lesson',
-    text: 'After you teach the first one, press “We did this” on their page and make their next lesson. It won’t re-teach the words they met, and a note at the top shows what it built on.',
+    text: 'After you teach the first one, press “We did this” on their page and make their next lesson. It avoids re-teaching the words they met, and a note at the top shows what it built on.',
     href: '/students',
     cta: 'Open my students',
   },

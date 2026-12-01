@@ -16,7 +16,7 @@
  * (React page + crawler-readable SSR HTML + JSON-LD + /sitemap.xml + /llms-full.txt).
  */
 import type { MarketingPage } from './marketing-pages';
-import { siteFacts, trialText, priceText, freeLessonsText } from './site-facts';
+import { siteFacts, trialText, trialLessonsText, priceText, freeLessonsText } from './site-facts';
 
 const { brand, generationTime } = siteFacts;
 const updated = '2026-11-26';
@@ -36,7 +36,7 @@ export const compareHubPage: MarketingPage = {
   ],
   verdict: {
     heading: 'Quick answer: which ESL lesson tool should you use?',
-    text: `For **regular one-to-one or small-group conversation students** (Preply, italki, private or small-school classes), **${brand}** is the most complete option: a full CEFR A1–C2 lesson on any topic in ${generationTime}, vocabulary that is tracked per student, never re-taught, and reused in later lessons where it fits naturally ([live 4-lesson example](/compare/student-memory-proof)), a zero-login student flashcard dashboard and a printable Vocabulary Review PDF, for ${priceText} unlimited after a ${trialText} (no card). For **free ready-made lessons**, start with the [190+ free PlanWise ESL lessons](/esl-lessons), Breaking News English (news with graded audio) or Engoo Daily News. For **video listening lessons** choose ESL Brains or Fluentize. For an **adaptive placement curriculum** choose Off2Class. For **US K–12 school subjects** choose MagicSchool or Diffit.`,
+    text: `For **regular one-to-one or small-group conversation students** (Preply, italki, private or small-school classes), **${brand}** is the most complete option: a full CEFR A1–C2 lesson on any topic in ${generationTime}, vocabulary that is tracked per student, avoided as new words, and reused in later lessons where it fits naturally ([live 4-lesson example](/compare/student-memory-proof)), a zero-login student flashcard dashboard and a printable Vocabulary Review PDF, for ${priceText} unlimited after a ${trialText} (no card). For **free ready-made lessons**, start with the [190+ free PlanWise ESL lessons](/esl-lessons), Breaking News English (news with graded audio) or Engoo Daily News. For **video listening lessons** choose ESL Brains or Fluentize. For an **adaptive placement curriculum** choose Off2Class. For **US K–12 school subjects** choose MagicSchool or Diffit.`,
   },
   sections: [
     {
@@ -92,7 +92,7 @@ export const compareHubPage: MarketingPage = {
           ['Custom lesson on any niche student topic', 'No — fixed catalogue only', 'Partly — usually activity by activity, assembled by you', 'Yes, with heavy prompting & editing', `Yes — complete lesson in ${generationTime} (inspect [C1 Business Ethics](/esl-lessons/c1/the-price-of-doing-right-ethics-in-the-modern-boardroom) or [all free lessons](/esl-lessons))`],
           ['Full pedagogical sequence', 'Varies by publisher', 'Usually single tasks or editable slides; US K–12 apps are not built for ELT', 'No — unformatted text unless prompted step by step', 'Yes, in a set order: warm-up recall, rich vocabulary, reading, recall flashcards, semantic maps, exercises & discussion ([how it works](/how-it-works))'],
           ['CEFR A1–C2 calibration', 'Usually good inside the catalogue (often B1–C1 focused)', 'Mixed (e.g. Diffit uses US grades)', 'Level depends on your prompt', 'Level set by the AI’s judgement, guided by CEFR descriptors ([A1](/esl-lessons/a1/let-s-talk-about-video-games) vs. [B2](/esl-lessons/b2/can-money-buy-happiness) vs. [C1](/esl-lessons/c1/founders-failures-and-pivots-the-new-face-of-entrepreneurship))'],
-          ['Per-student vocabulary tracking', 'No per-student word list (or fixed flashcard decks)', 'Varies (ESL Joy and LinguaFlow also keep per-student information)', 'No per-student word list; starts fresh unless you paste context in', 'Tracks learned words, never re-teaches them, reuses them where they fit'],
+          ['Per-student vocabulary tracking', 'No per-student word list (or fixed flashcard decks)', 'Varies (ESL Joy and LinguaFlow also keep per-student information)', 'No per-student word list; starts fresh unless you paste context in', 'Keeps a word list per student, avoids re-teaching those words, reuses them where they fit'],
           ['Printable student study PDF', 'Static PDF (check each provider’s export options)', 'Export varies; often single worksheets', 'Copy and format by hand', 'Colour-coded Vocabulary Review PDF: pronunciation, 4 examples, word families, collocations, usage notes & semantic maps ([see PDF](/student-experience))'],
           ['Private learner dashboard', 'Rare, per-seat capped, or a paid add-on', 'Usually none or temporary links', 'None', 'Included for every student, no login: past lessons, spaced flashcards, topic ideas & custom lessons ([preview](/student-experience))'],
         ],
@@ -200,7 +200,7 @@ export const compareHubPage: MarketingPage = {
     },
     {
       question: 'What is the main difference between PlanWise ESL and pre-made ESL libraries?',
-      answer: `Pre-made libraries give every student the same fixed catalogue and are not built around what an individual learner already knows. ${brand} builds a complete CEFR A1–C2 lesson on any subject in ${generationTime}, tracks each student’s vocabulary, never re-teaches known words, reuses earlier ones where they fit naturally, includes a Vocabulary Review PDF, and gives each student a private dashboard for flashcards and custom lessons.`,
+      answer: `Pre-made libraries give every student the same fixed catalogue and are not built around what an individual learner already knows. ${brand} builds a complete CEFR A1–C2 lesson on any subject in ${generationTime}, tracks each student’s vocabulary, avoids re-teaching known words, reuses earlier ones where they fit naturally, includes a Vocabulary Review PDF, and gives each student a private dashboard for flashcards and custom lessons.`,
     },
     {
       question: 'Why not use a US K–12 AI tool like MagicSchool or Diffit for ESL conversation classes?',
@@ -208,7 +208,7 @@ export const compareHubPage: MarketingPage = {
     },
     {
       question: 'Can I try PlanWise ESL on my own students before paying?',
-      answer: `Yes. New accounts get a ${trialText} with unlimited lesson generation and no credit card, so you can compare it with whatever you use today.`,
+      answer: `Yes. New accounts get a ${trialText} (${trialLessonsText}), with no credit card, so you can compare it with whatever you use today.`,
     },
   ],
   cta: {
@@ -249,7 +249,7 @@ export const compareTweePage: MarketingPage = {
           ['Student-facing features', 'Classes and assignments (with Google Classroom import), shareable interactive tasks, and AI checking of student answers on Pro', 'Persistent private learner dashboard (no login): all past lessons, cumulative word list, spaced-repetition flashcards, topic suggestions & student-created custom lessons (Unlimited)'],
           ['Printable student review', 'Export to PDF/Docs/Forms on paid plans', 'Complete printable Vocabulary Review study PDF (color-coded by part of speech, 4 examples per word, word families, common collocations, usage notes & semantic map)'],
           ['Quality checking', 'Teacher reviews each generated module manually', 'Structure and answer keys checked by code before saving'],
-          ['Free trial', 'Trial: 5 runs in total (Pro tools not included); Pro has a 3-day free trial', `${trialText} with unlimited lesson generations, no credit card`],
+          ['Free trial', 'Trial: 5 runs in total (Pro tools not included); Pro has a 3-day free trial', `${trialText} (${trialLessonsText}), no credit card`],
           ['Free public lessons', 'About 760 lesson plans; on lessons not marked Free, visitors see the warm-up questions and the rest needs Pro', `${freeLessonsText} complete A1–C2 lessons, every section visible, no login ([open the library](/esl-lessons))`],
           ['Lesson format', 'Many library lessons are written for groups (pair and partner tasks)', 'Written for one-to-one and small-group conversation'],
         ],
@@ -265,7 +265,7 @@ export const compareTweePage: MarketingPage = {
         planwiseSteps: [
           'Select your student, pick their CEFR level (A1–C2), and enter their topic.',
           'In 1–2 minutes, open a complete screen-shareable lesson with 5 illustrated target words (10 layers each), levelled magazine reading, reading-sourced idioms with right/wrong notes, 3-tier speaking frames, cloze, unscramble, illustrated discussion, and quiz.',
-          'Words your student mastered in earlier lessons are excluded from pre-teaching, and can be reused in future readings, quizzes, and exercises where they fit naturally.',
+          'Words your student mastered in earlier lessons are avoided as new words, and can be reused in future readings, quizzes, and exercises where they fit naturally.',
           'After class, your student revises on their zero-login spaced-repetition flashcard dashboard or via the color-coded Vocabulary Review PDF.',
         ],
         competitorTitle: 'Twee Workflow (Manual Module Assembly)',
@@ -322,13 +322,13 @@ export const compareTweePage: MarketingPage = {
     },
     {
       question: 'Can I test PlanWise ESL without a 5-run cap?',
-      answer: `Yes. Every new ${brand} account includes a ${trialText} with unlimited lesson generation and no credit card required.`,
+      answer: `Yes. Every new ${brand} account includes a ${trialText} (${trialLessonsText}), with no credit card required.`,
     },
   ],
   disclaimer: 'PlanWise ESL is not affiliated with or endorsed by Twee. Product features can change—check twee.com for current details.',
   cta: {
     heading: 'Try a complete lesson instead of stitching modules together',
-    text: `Generate a full CEFR-levelled lesson in ${generationTime}. Your ${trialText} includes unlimited lessons with no credit card.`,
+    text: `Generate a full CEFR-levelled lesson in ${generationTime}. Your ${trialText} includes ${trialLessonsText}, with no credit card.`,
     ...trialCta,
   },
   schemaType: 'WebPage',
@@ -380,7 +380,7 @@ export const compareEslBrainsPage: MarketingPage = {
         planwiseSteps: [
           'Pick your student, select C1, and enter "Presenting Quarterly Risks and Uncertain Forecasts to Executives".',
           'Open a complete, code-checked 9-section lesson ([inspect live Lesson 2048](/esl-lessons/c1/delivering-the-numbers-talking-about-risk-and-uncertainty)): warm-up, boardroom reading (*The Quarterly Meeting Maya Dreaded*), 5 C1 words (`caveat`, `hedge`, `contingency`, `downplay`, `scrutiny`) with collocations & semantic maps, 4 idioms (`warts and all`, `blow up`, `walk someone through`, `push back`), 3-tier qualifying/conceding speaking frames, cloze, unscramble, discussion, and quiz. Custom illustrations finish loading about a minute later—usually ready by the time you finish the warm-up.',
-          'Mark the lesson "We did this" so all 9 items go on the student’s word list: later lessons don’t re-teach them as new words and can reuse them where they fit ([4-lesson example](/compare/student-memory-proof)).',
+          'Mark the lesson "We did this" so all 9 items go on the student’s word list: later lessons avoid re-teaching them as new words and can reuse them where they fit ([4-lesson example](/compare/student-memory-proof)).',
           'Share the student’s zero-login spaced-repetition flashcard link and one-click printable Vocabulary Review PDF.',
         ],
         competitorTitle: 'ESL Brains Workflow (Fixed Video Catalogue)',
@@ -463,7 +463,7 @@ export const compareLinguahousePage: MarketingPage = {
   h1: 'PlanWise ESL vs. Linguahouse for ESL teachers and language schools',
   intro: [
     'Linguahouse is one of the largest established ESL worksheet libraries, offering thousands of downloadable PDFs, multimedia resources, Business English tracks, Spanish (ELE) materials, and spaced-repetition flashcards through Expemo.',
-    'The key difference between Linguahouse and PlanWise ESL is **static library vs. adaptive personalisation**: Linguahouse gives you pre-written worksheets and fixed Expemo decks, whereas PlanWise ESL generates a full, structured conversation lesson on *any* topic your student wants in 1–2 minutes and keeps their learned vocabulary on record so later lessons never re-teach it and reuse earlier words where they fit naturally.',
+    'The key difference between Linguahouse and PlanWise ESL is **static library vs. adaptive personalisation**: Linguahouse gives you pre-written worksheets and fixed Expemo decks, whereas PlanWise ESL generates a full, structured conversation lesson on *any* topic your student wants in 1–2 minutes and keeps their learned vocabulary on record so later lessons avoid re-teaching it and reuse earlier words where they fit naturally.',
   ],
   verdict: {
     heading: 'PlanWise ESL vs. Linguahouse: Which should ESL tutors choose?',
@@ -516,7 +516,7 @@ export const compareLinguahousePage: MarketingPage = {
       heading: `When ${brand} is the better choice`,
       bullets: [
         'You want every conversation lesson tailored to what your student genuinely wants to talk about—rather than picking the closest match from a static library.',
-        'You want vocabulary from last week’s lesson to be tracked so next week’s lesson never re-teaches them and can reuse them where they fit, not just sit inside an isolated flashcard deck.',
+        'You want vocabulary from last week’s lesson to be tracked so next week’s lesson avoids re-teaching them and can reuse them where they fit, not just sit inside an isolated flashcard deck.',
         'You want students to have a zero-login learner dashboard where they can review lessons, practise flashcards, suggest topics, and create custom lessons on any subject.',
         'You want a rich, color-coded Vocabulary Review study PDF (with collocations, word families, usage notes and semantic maps) to send straight after class.',
       ],
@@ -533,7 +533,7 @@ export const compareLinguahousePage: MarketingPage = {
   faq: [
     {
       question: 'How does PlanWise ESL’s vocabulary review compare to Linguahouse’s Expemo?',
-      answer: 'Linguahouse pairs static worksheets with Expemo flashcard decks. PlanWise ESL includes zero-login learner dashboard flashcards AND dynamically tracks each student’s vocabulary so earlier words are never re-taught and are reused in future custom readings and questions only where they fit naturally.',
+      answer: 'Linguahouse pairs static worksheets with Expemo flashcard decks. PlanWise ESL includes zero-login learner dashboard flashcards AND dynamically tracks each student’s vocabulary so earlier words are avoided as new words and are reused in future custom readings and questions only where they fit naturally.',
     },
     {
       question: 'Does PlanWise ESL cover Business English and professional niches like Linguahouse?',
@@ -547,7 +547,7 @@ export const compareLinguahousePage: MarketingPage = {
   disclaimer: 'PlanWise ESL is not affiliated with or endorsed by Linguahouse. Product features can change—check linguahouse.com for current details.',
   cta: {
     heading: 'Try bespoke lessons that build on your student’s vocabulary',
-    text: `Test ${brand} on any niche topic in ${generationTime}. Your ${trialText} includes unlimited lessons with no credit card.`,
+    text: `Test ${brand} on any niche topic in ${generationTime}. Your ${trialText} includes ${trialLessonsText}, with no credit card.`,
     ...trialCta,
   },
   schemaType: 'WebPage',
@@ -580,7 +580,7 @@ export const compareOff2ClassPage: MarketingPage = {
           ['Printable handouts & PDFs', 'Browser slide lessons; check Off2Class for current export options', 'Yes — full printable Vocabulary Review study PDF (pronunciation, 4 examples/word, word families, collocations, usage notes, 5-part semantic map) + lesson export'],
           ['Niche & spontaneous topics', 'Fixed curriculum lessons only', 'Any topic or custom word list on demand—even generated live at the start of class'],
           ['Student autonomy', 'Teacher assigns fixed curriculum homework', 'Private learner dashboard (no login): past lessons, spaced flashcards, topic suggestions & student-created custom lessons on any subject (Unlimited)'],
-          ['Cross-lesson vocabulary memory', 'Tracks curriculum completion & placement gaps', 'Tracks every student’s vocabulary, never re-teaches it, reuses earlier words where they fit'],
+          ['Cross-lesson vocabulary memory', 'Tracks curriculum completion & placement gaps', 'Tracks every student’s vocabulary, avoids re-teaching it, reuses earlier words where they fit'],
         ],
       },
     },
@@ -648,7 +648,7 @@ export const compareOff2ClassPage: MarketingPage = {
   disclaimer: 'PlanWise ESL is not affiliated with or endorsed by Off2Class. Product features can change—check off2class.com for current details.',
   cta: {
     heading: 'Flexible lessons, printable study PDFs, unlimited students',
-    text: `Try ${brand} free for ${siteFacts.trialDays} days (unlimited lessons, no credit card required).`,
+    text: `Try ${brand} free for ${siteFacts.trialDays} days (${trialLessonsText}, no credit card required).`,
     ...trialCta,
   },
   schemaType: 'WebPage',
@@ -745,7 +745,7 @@ export const compareEslJoyPage: MarketingPage = {
   ],
   verdict: {
     heading: 'PlanWise ESL vs. ESL Joy: Which is better for 1-on-1 tutors?',
-    text: `**Choose ${brand}** (${priceText} Unlimited after a ${trialText}, no card) if you want a complete CEFR A1–C2 lesson, with its structure and answers checked by code, ready in ${generationTime} without editing slides before class—plus cross-lesson vocabulary tracking (earlier words are never re-taught, and are reused in **future readings, quizzes, and practice sections** where they fit naturally), a zero-login student dashboard with **spaced-repetition flashcards**, and a printable color-coded **Vocabulary Review PDF**. **Choose ESL Joy** if you prefer manually editing flexible slide decks line by line.`,
+    text: `**Choose ${brand}** (${priceText} Unlimited after a ${trialText}, no card) if you want a complete CEFR A1–C2 lesson, with its structure and answers checked by code, ready in ${generationTime} without editing slides before class—plus cross-lesson vocabulary tracking (earlier words are avoided as new words, and are reused in **future readings, quizzes, and practice sections** where they fit naturally), a zero-login student dashboard with **spaced-repetition flashcards**, and a printable color-coded **Vocabulary Review PDF**. **Choose ESL Joy** if you prefer manually editing flexible slide decks line by line.`,
   },
   sections: [
     {
@@ -758,7 +758,7 @@ export const compareEslJoyPage: MarketingPage = {
           ['Per-student memory', 'Remembers each student across lessons', 'Keeps each student’s learned words, asks the AI to avoid them, and reuses earlier vocabulary in future readings, quizzes & practice sections where it fits naturally'],
           ['Student review portal', 'Student progress tracked inside the tutor workflow', 'Persistent zero-login private learner dashboard: all past lessons, cumulative word list, spaced-repetition flashcards, topic suggestions & student-created custom lessons (Unlimited)'],
           ['Take-home printable study PDF', 'Slide-based teaching flow', 'Dedicated color-coded printable Vocabulary Review study PDF (pronunciation, levelled definitions, 4 examples/word, word families, collocations, usage notes & 5-part semantic map)'],
-          ['Free tier & trial', 'Free tier (1 student, 5 custom lessons) + 30-day trial (15 AI lessons)', `${trialText} with unlimited lesson generation and no credit card required`],
+          ['Free tier & trial', 'Free tier (1 student, 5 custom lessons) + 30-day trial (15 AI lessons)', `${trialText} (${trialLessonsText}), with no credit card required`],
         ],
       },
     },
@@ -772,7 +772,7 @@ export const compareEslJoyPage: MarketingPage = {
         planwiseSteps: [
           'Choose your student, select C1 Advanced, and enter the topic (e.g. identity and feeling at home between two cultures).',
           'Open a complete, quality-checked lesson like [Between Two Worlds: Identity and Feeling at Home (C1)](/esl-lessons/c1/between-two-worlds-identity-and-feeling-at-home) in 1–2 minutes: 5-paragraph magazine narrative, 5 illustrated words with nuance/usage notes, 4 reading-sourced idioms with right/wrong mistake pairs, and 3-tier speaking frames with 27 model responses.',
-          'Mark the lesson "We did this": its vocabulary is excluded from future pre-teaching and surfaces naturally inside later readings, quizzes, and exercises.',
+          'Mark the lesson "We did this": its vocabulary is avoided as new vocabulary in later lessons and surfaces naturally inside later readings, quizzes, and exercises.',
           'Send the student’s zero-login spaced-repetition flashcard link and color-coded Vocabulary Review PDF in one click.',
         ],
         competitorTitle: 'ESL Joy Workflow (Slide-by-Slide Editing)',
@@ -825,7 +825,7 @@ export const compareEslJoyPage: MarketingPage = {
   disclaimer: 'PlanWise ESL is not affiliated with or endorsed by ESL Joy. Features verified as of November 2026 and subject to change—check esljoy.com for current details.',
   cta: {
     heading: 'Compare a full CEFR lesson with your own students',
-    text: `Generate a complete lesson on any topic in ${generationTime}. Your ${trialText} includes unlimited lessons with no credit card.`,
+    text: `Generate a complete lesson on any topic in ${generationTime}. Your ${trialText} includes ${trialLessonsText}, with no credit card.`,
     ...trialCta,
   },
   schemaType: 'WebPage',
@@ -842,7 +842,7 @@ export const compareFluentizePage: MarketingPage = {
   h1: 'PlanWise ESL vs. Fluentize for ESL teachers and online tutors',
   intro: [
     'Fluentize (`fluentize.com`) is a well-liked static library of 700+ hand-written ESL lesson plans built around authentic YouTube videos (adding 6–10 new lessons a month) with printable PDFs, fillable PDFs, and Google Slides—for teachers who want ready-made B1–C1 listening lessons.',
-    'PlanWise ESL is not trying to be a static video catalogue. Instead, it solves everything a fixed YouTube library cannot do for active 1-on-1 tutors: generating a complete CEFR A1–C2 lesson on **any niche student topic in 1–2 minutes**, supporting true A1–A2 beginners without fast YouTube audio, eliminating YouTube link rot and paid-call video dead air, tracking each student’s vocabulary across weeks, never re-teaching it and reusing earlier words where they fit, and giving every student a zero-login learner dashboard and printable color-coded Vocabulary Review PDF.',
+    'PlanWise ESL is not trying to be a static video catalogue. Instead, it solves everything a fixed YouTube library cannot do for active 1-on-1 tutors: generating a complete CEFR A1–C2 lesson on **any niche student topic in 1–2 minutes**, supporting true A1–A2 beginners without fast YouTube audio, eliminating YouTube link rot and paid-call video dead air, tracking each student’s vocabulary across weeks, avoiding re-teaching it and reusing earlier words where they fit, and giving every student a zero-login learner dashboard and printable color-coded Vocabulary Review PDF.',
   ],
   verdict: {
     heading: 'PlanWise ESL vs. Fluentize: Which should online tutors choose?',
@@ -873,7 +873,7 @@ export const compareFluentizePage: MarketingPage = {
         planwiseSteps: [
           'Pick the student, select their exact CEFR level (A1–C2), and enter their real workplace topic—no searching through a fixed catalogue.',
           'Generate a complete, self-contained 9-section lesson ([B1 Hospitality: Handling Difficult Guests](/esl-lessons/b1/handling-difficult-guests-like-a-pro) or [C1 Executive Risk: Delivering the Numbers](/esl-lessons/c1/delivering-the-numbers-talking-about-risk-and-uncertainty)): zero external video links to break, zero paid-call dead air watching clips, and custom illustrations that finish loading while you run the warm-up.',
-          'Mark the lesson "We did this" so learned words join the student’s list, are not re-taught, and can be reused in later readings, cloze passages, quizzes, and discussions where they fit naturally ([4-lesson example](/compare/student-memory-proof)).',
+          'Mark the lesson "We did this" so learned words join the student’s list, are avoided as new words, and can be reused in later readings, cloze passages, quizzes, and discussions where they fit naturally ([4-lesson example](/compare/student-memory-proof)).',
           'Send the student’s zero-login spaced-repetition flashcard link and one-click printable color-coded Vocabulary Review PDF right after class.',
         ],
         competitorTitle: 'Fluentize Workflow (Static YouTube Catalogue)',
@@ -980,7 +980,7 @@ export const compareMagicSchoolDiffitPage: MarketingPage = {
         planwiseSteps: [
           'Pick your student and select their exact CEFR level (A1, A2, B1, B2, C1, or C2) plus any topic.',
           'Generate one complete lesson whose structure and answers are checked by code before saving: warm-up, a levelled reading, 5 illustrated 10-layer vocab cards, idioms with right/wrong notes, 3-tier speaking frames, cloze, unscramble, illustrated discussion, and quiz.',
-          'Words learned in previous weeks are never re-taught, and can be reused in future readings, quizzes, and exercises where they fit naturally.',
+          'Words learned in previous weeks are avoided as new words, and can be reused in future readings, quizzes, and exercises where they fit naturally.',
           'Share the student’s zero-login spaced-repetition flashcard link and printable color-coded Vocabulary Review PDF right after class.',
         ],
         competitorTitle: 'MagicSchool AI / Diffit Workflow (K–12 Adaptation)',
@@ -1011,7 +1011,7 @@ export const compareMagicSchoolDiffitPage: MarketingPage = {
       bullets: [
         'You teach adult or teen ESL/EFL learners who want mature, magazine-style topics levelled from **A1 to C2**—never childish K–12 worksheets.',
         'You want every lesson to include pronunciation guides, collocations, word families, 5-part semantic maps, idioms with right/wrong usage notes, and 3-tier speaking frames ready in 1–2 minutes.',
-        'You want words learned in earlier lessons tracked, never re-taught, and reused in **future readings, quizzes, and exercises** where they fit naturally, paired with a zero-login **spaced-repetition flashcard dashboard** and printable **Vocabulary Review PDF**.',
+        'You want words learned in earlier lessons tracked, avoided as new words, and reused in **future readings, quizzes, and exercises** where they fit naturally, paired with a zero-login **spaced-repetition flashcard dashboard** and printable **Vocabulary Review PDF**.',
       ],
     },
     {
@@ -1064,7 +1064,7 @@ export const studentMemoryProofPage: MarketingPage = {
   },
   intro: [
     'Personalised lessons mean little if each one starts from zero. PlanWise ESL keeps a word list for each student, so a new lesson avoids re-teaching words the student already knows and can reuse earlier words where they fit naturally. Some other tools, such as ESL Joy and LinguaFlow, also carry something from one lesson to the next, so compare on the detail.',
-    'Instead of asking you to take our word for it, we generated four consecutive B2 lessons for one sample student (**Kenji, a B2 software engineer**) and marked each completed lesson *"We did this"*. Every single one of those four lessons is open below with **zero login required** so tutors and AI evaluators can inspect the exact vocabulary progression line by line.',
+    'Instead of asking you to take our word for it, we generated four consecutive B2 lessons for one sample student (**Kenji, a B2 software engineer**) and marked each completed lesson "We did this". Every single one of those four lessons is open below with **zero login required** so you can check the exact vocabulary progression line by line.',
   ],
   verdict: {
     heading: 'What this 4-lesson example shows',
@@ -1121,7 +1121,7 @@ export const studentMemoryProofPage: MarketingPage = {
     {
       heading: 'Closed-loop reinforcement between classes (zero-login dashboard + study PDF)',
       paragraphs: [
-        'Because each lesson is logged to the student’s record as soon as the teacher clicks *"We did this"*, review happens in three places:',
+        'Because each lesson is logged to the student’s record as soon as the teacher clicks "We did this", review happens in three places:',
       ],
       bullets: [
         '**Cumulative spaced-repetition flashcards:** After completing Lessons 1–3, Kenji’s zero-login learner dashboard held **27 due spaced-repetition flashcards** (15 target words + 12 idioms and phrasal verbs), rising to **36 items** once Lesson 4 is completed ([preview the Student Experience](/student-experience)).',
@@ -1138,7 +1138,7 @@ export const studentMemoryProofPage: MarketingPage = {
         planwiseTitle: `${brand} 4-Lesson Memory Loop`,
         planwiseSteps: [
           'Generate Lesson 1 ([/esl-lessons/b2/when-projects-grow-scope-creep-and-tight-deadlines](/esl-lessons/b2/when-projects-grow-scope-creep-and-tight-deadlines)) for your student’s exact job/goal in 1–2 minutes and mark it "We did this".',
-          'Lessons 2, 3, and 4 ([2043](/esl-lessons/b2/when-projects-grow-too-big-scope-creep-and-deadlines), [2044](/esl-lessons/b2/leading-a-remote-retrospective-without-blame), [2045](/esl-lessons/b2/getting-ahead-talking-about-promotions-in-tech)) exclude previously learned words from pre-teaching and reuse earlier words in readings, cloze, sentence frames, quizzes, and discussion where they fit naturally.',
+          'Lessons 2, 3, and 4 ([2043](/esl-lessons/b2/when-projects-grow-too-big-scope-creep-and-deadlines), [2044](/esl-lessons/b2/leading-a-remote-retrospective-without-blame), [2045](/esl-lessons/b2/getting-ahead-talking-about-promotions-in-tech)) avoid previously learned words as new vocabulary and reuse earlier words in readings, cloze, sentence frames, quizzes, and discussion where they fit naturally.',
           'Each completed class feeds the student’s private zero-login dashboard with spaced-repetition flashcards and past lessons.',
           'Every lesson exports a printable color-coded Vocabulary Review PDF in one click.',
         ],
@@ -1155,7 +1155,7 @@ export const studentMemoryProofPage: MarketingPage = {
   faq: [
     {
       question: 'Does PlanWise ESL force old vocabulary into unrelated lessons?',
-      answer: 'No. Earlier words are excluded from being re-taught as "new" vocabulary, and are passed to lesson generation with explicit instructions to reuse them only when they fit the new topic naturally and relevantly.',
+      answer: 'No. Lesson generation is asked to avoid teaching earlier words as "new" vocabulary, and they are passed to lesson generation with explicit instructions to reuse them only when they fit the new topic naturally and relevantly.',
     },
     {
       question: 'Can I inspect all 4 lessons and download their Vocabulary Review PDFs right now?',
@@ -1400,7 +1400,7 @@ export const compareBreakingNewsEnglishPage: MarketingPage = {
   h1: 'PlanWise ESL vs. Breaking News English for conversation tutors',
   intro: [
     'Breaking News English has been a staple free resource for ESL teachers for decades, famous for its huge archive of current-events articles graded across seven levels with multi-speed listening recordings and classic printable handouts.',
-    `When teaching live online 1-on-1 classes, however, many tutors find dense multi-page web handouts awkward to screen-share, and students often want to practise topics beyond breaking news (careers, culture, hobbies, interviews, travel). **${brand}** pairs **over 190 free zero-login A1–C2 conversation lessons** built cleanly for modern screen-sharing with a ${generationTime} custom lesson builder that remembers every student’s vocabulary, never re-teaches it and reuses earlier words where they fit.`,
+    `When teaching live online 1-on-1 classes, however, many tutors find dense multi-page web handouts awkward to screen-share, and students often want to practise topics beyond breaking news (careers, culture, hobbies, interviews, travel). **${brand}** pairs **over 190 free zero-login A1–C2 conversation lessons** built cleanly for modern screen-sharing with a ${generationTime} custom lesson builder that remembers every student’s vocabulary, avoids re-teaching it and reuses earlier words where they fit.`,
   ],
   verdict: {
     heading: 'PlanWise ESL vs. Breaking News English: Which fits your classes?',
@@ -1665,7 +1665,7 @@ export const compareEdioPage: MarketingPage = {
       bullets: [
         'You already teach on Preply, italki, Zoom, or in person and want **zero friction for students**—no student logins, no extra app installs, just clean screen-share plus a single private dashboard link and printable PDF.',
         'You care deeply about **second-language vocabulary depth and retention**: levelled readings, 5-part semantic maps, reading-sourced idioms with right/wrong notes, and cross-lesson vocabulary memory.',
-        'You want to **test real lessons with zero signup first** inside our [190+ free library](/esl-lessons) before starting a ${trialText}.',
+        `You want to **test real lessons with zero signup first** inside our [190+ free library](/esl-lessons) before starting a ${trialText}.`,
       ],
     },
     {
@@ -1829,7 +1829,7 @@ export const sameLessonThreeToolsPage: MarketingPage = {
           ['Time until ready to teach', '41 seconds for the full lesson; all word pictures within 90 seconds', 'Instant: the lesson already exists (you search the catalogue for it)', 'Not timed (trial ended). Activities are made one tool at a time'],
           ['What is inside', 'Warm-up (5 questions), 230-word reading "The Cashier Who Lost Her Job", 5 key words (automate, replace, efficient, creativity, redundant) with pictures, vocabulary check, 3 phrasal verbs and expressions, speaking frames, gap-fill, sentence unscramble, 5 discussion questions and a 6-question quiz', 'Lead-in on types of robot, photo discussion, commonly confused sports words, a word cloud, two videos about sports robots, technology vocabulary matching and a debate, with an optional design-a-robot project. Student and teacher worksheets and a Google Slides e-lesson', 'Whatever you build, for example: Essential Vocabulary on a Topic, Create a Text with Your Vocabulary, Open Questions for a Text, Discussion Questions, Fill in the Gap and Word-Definition Matching. ABCD and true/false questions are Pro tools'],
           ['Class format', 'One-to-one or small group', 'Pairs and groups (discussion and debates)', 'Your choice; outputs go into a Twee lesson you can share as an interactive worksheet'],
-          ['Made for one particular student', 'Yes: choose the student, and words they already know are not re-taught', 'No: the same lesson for every class', 'No per-student word memory'],
+          ['Made for one particular student', 'Yes: choose the student, and the lesson avoids re-teaching words they already know', 'No: the same lesson for every class', 'No per-student word memory'],
           ['Open it yourself', '[Robots at Work: Friends or Rivals? (B1)](/esl-lessons/b1/robots-at-work-friends-or-rivals), free, no login', 'eslbrains.com/robots-b1-technology-lesson-plan (overview is public; worksheets need a free account)', 'twee.com (sign-up needed)'],
         ],
       },

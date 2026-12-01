@@ -134,9 +134,9 @@ describe("Taught it? on the teacher home", () => {
   ];
 
   it("explains why, naming the student when there is one", () => {
-    expect(taughtItWhy(lessons)).toBe("Marking it saves Maria’s new words, so the next lesson won’t teach them again.");
+    expect(taughtItWhy(lessons)).toBe("Marking it saves Maria’s new words, so the next lesson avoids re-teaching them.");
     expect(taughtItWhy([...lessons, { studentId: 8, studentName: "Shingo" }])).toBe(
-      "Marking it saves your student’s new words, so the next lesson won’t teach them again.",
+      "Marking it saves your student’s new words, so the next lesson avoids re-teaching them.",
     );
   });
 
