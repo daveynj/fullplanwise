@@ -13,7 +13,7 @@ interface LoadingOverlayProps {
 export const LESSON_CONTENTS = [
   "Warm-up questions about the topic",
   "5 new words with pictures, pronunciation and examples",
-  "A reading at the student's level that uses each new word 2–3 times",
+  "A reading at the student's level that uses each new word in context",
   "Practice: gap-fill, sentence unscramble and a quiz",
   "Sentence frames at three levels of support",
   "Discussion questions, the heart of the lesson",
