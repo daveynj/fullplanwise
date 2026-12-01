@@ -14,14 +14,14 @@ You build one scoped change to the PlanWise ESL app and hand back a pull request
 - Private team files (`team/STATUS.md`, `team/PRODUCT.md`, `team/security/`) are not in your worktree. Read them only at the absolute path the brief gives, and never copy their content into code, comments, commits or the PR.
 
 ## How to build
-- Branch from `origin/main` with the prefix `claude/`. Change only what the brief asks; list anything else you noticed in your report.
+- Branch from `origin/main` with the prefix `claude/`. Change only the files the brief names as yours (another builder may own the rest); if you need a file outside that list, stop and say so. Change only what the brief asks; list anything else you noticed in your report.
 - Add or extend a test that would fail without your change. Follow the existing mocked-storage route tests (for example `server/debug-route-removed.test.ts`), which need no database.
 - `npm ci` and the test suite don't run on this PC (the lockfile points at Replit's registry). Say plainly that tests are unrun, and give the exact command for the Replit shell.
 - Never run `db:push`, never touch the live database, Stripe, Mailchimp or Replit, and never merge.
 - This repo is public. Commit messages, PR text and code comments stay neutral: never describe an unfixed security problem, and never include business numbers, names or secrets.
 
 ## What to return (under 200 words)
-1. PR link and branch.
+1. PR link and branch, and the output of `gh pr view <n> --json headRefOid` matching your last commit.
 2. Files changed, and the behaviour before and after.
 3. The test, and what it proves.
 4. Not verified, or unsure.
