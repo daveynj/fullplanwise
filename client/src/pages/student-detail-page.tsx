@@ -25,6 +25,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StudentForm } from "@/components/student/student-form";
 import { StudentPageLinkCard } from "@/components/student/student-page-link-card";
 import { StudentPracticeCard } from "@/components/student/student-practice-card";
+import { StudentPracticeLine, type PracticeProgress } from "@/components/student/student-practice-line";
 import { StudentIdeasCard } from "@/components/student/student-ideas-card";
 import { CoachPanel } from "@/components/coach/CoachPanel";
 import { possessive } from "@/components/student-page/student-page-layout";
@@ -100,7 +101,14 @@ export default function StudentDetailPage() {
     enabled: !!studentId,
     retry: false,
   });
-  
+
+  // How the student is practising (the same per-teacher data as the home)
+  const { data: progress = [] } = useQuery<Array<PracticeProgress & { studentId: number }>>({
+    queryKey: ["/api/students/progress"],
+    retry: false,
+  });
+  const practice = progress.find((p) => p.studentId === student?.id);
+
   // Update student mutation
   const updateStudentMutation = useMutation({
     mutationFn: async (studentData: Partial<Student>) => {
@@ -318,6 +326,7 @@ export default function StudentDetailPage() {
                           <span className="text-gray-500">{student.email}</span>
                         )}
                       </div>
+                      <StudentPracticeLine student={student} progress={practice} location="student_detail" className="mt-2" />
                     </div>
                   </div>
                   
