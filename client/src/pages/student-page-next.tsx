@@ -291,7 +291,7 @@ export default function StudentPageNextPage() {
   else if (data.dailyLimitReached) makeNote = "You've made a lot of lessons today. You can make more tomorrow.";
   const sendNote = ideasFull
     ? `You have ${MAX_WAITING_IDEAS} ideas waiting. Remove one below to send another.`
-    : `${Teacher} sees your ideas straight away.`;
+    : `${Teacher} can see your ideas next time they open PlanWise.`;
 
   return (
     <StudentPageFrame>
