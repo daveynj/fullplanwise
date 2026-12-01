@@ -23,6 +23,13 @@ import { CoachPanel, pickSuggestion, type CoachSuggestion } from "@/components/c
 
 const suggestions: CoachSuggestion[] = [
   {
+    rule: "add_student",
+    studentId: null,
+    message: "Who are you teaching this week? Add them and their first lesson builds around them.",
+    button: "Add a student",
+    action: { kind: "link", href: "/generate" },
+  },
+  {
     rule: "mark_taught",
     studentId: 1,
     message: "Did you teach ‘Job interviews’ with Maria? Mark it done and Maria’s words are saved.",
@@ -58,7 +65,7 @@ describe("coach panel", () => {
   it("picks the chosen student's suggestion", () => {
     expect(pickSuggestion(suggestions, 2)?.rule).toBe("turn_on_page");
     expect(pickSuggestion(suggestions, 99)).toBeNull();
-    expect(pickSuggestion(suggestions, null)).toBeNull();
+    expect(pickSuggestion(suggestions, null)?.rule).toBe("add_student");
   });
 
   it("shows the step and sends only the rule id", async () => {
@@ -103,6 +110,16 @@ describe("coach panel", () => {
     renderPanel(1, "Maria");
     await screen.findByRole("button", { name: "We did this" });
     expect(screen.queryAllByRole("link")).toHaveLength(0);
+  });
+
+  it("with no student chosen, shows 'Add a student'", async () => {
+    renderPanel(null);
+    const link = await screen.findByRole("link", { name: /Add a student/ });
+    expect(link.getAttribute("href")).toBe("/generate");
+    expect(screen.getByText(/Who are you teaching this week\?/)).toBeTruthy();
+    expect(api.trackEvent).toHaveBeenCalledWith("coach_next_step_shown", { rule: "add_student" });
+    fireEvent.click(link);
+    expect(api.trackEvent).toHaveBeenCalledWith("coach_next_step_clicked", { rule: "add_student" });
   });
 
   it("shows nothing when there is no step for this student", async () => {

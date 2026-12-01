@@ -56,8 +56,25 @@ describe("coach rules", () => {
     expect(s.action).toEqual({ kind: "mark_taught", assignmentId: waiting.id, lessonId: waiting.lessonId });
   });
 
-  it("2. a first lesson is asked about even when it is new", () => {
-    expect(suggestionForStudent(student([lesson({ hoursOld: 1 })]), at)!.rule).toBe("mark_taught");
+  it("5. a new first lesson is never asked about: it is ready", () => {
+    const first = lesson({ hoursOld: 1 });
+    const s = suggestionForStudent(student([first]), at)!;
+    expect(s.rule).toBe("lesson_ready");
+    expect(s.message).toBe("Maria’s lesson is ready.");
+    expect(s.button).toBe("Open it");
+    expect(s.action).toEqual({ kind: "link", href: `/lessons/${first.lessonId}` });
+  });
+
+  describe("the 12-hour line", () => {
+    it("11.9 hours old: ready, not asked about (first lesson or not)", () => {
+      expect(suggestionForStudent(student([lesson({ hoursOld: 11.9 })]), at)!.rule).toBe("lesson_ready");
+      expect(suggestionForStudent(student([lesson({ done: true, hoursOld: 100 }), lesson({ hoursOld: 11.9 })]), at)!.rule).toBe("lesson_ready");
+    });
+
+    it("12.1 hours old: asked about (first lesson or not)", () => {
+      expect(suggestionForStudent(student([lesson({ hoursOld: 12.1 })]), at)!.rule).toBe("mark_taught");
+      expect(suggestionForStudent(student([lesson({ done: true, hoursOld: 100 }), lesson({ hoursOld: 12.1 })]), at)!.rule).toBe("mark_taught");
+    });
   });
 
   it("3. last lesson taught, nothing newer: make the next lesson with the student chosen", () => {
@@ -84,7 +101,7 @@ describe("coach rules", () => {
     const next = lesson({ hoursOld: 2 });
     const s = suggestionForStudent(student([lesson({ done: true, hoursOld: 100 }), next]), at)!;
     expect(s.rule).toBe("lesson_ready");
-    expect(s.message).toBe("Maria’s next lesson is ready");
+    expect(s.message).toBe("Maria’s next lesson is ready.");
     expect(s.button).toBe("Open it");
     expect(s.action).toEqual({ kind: "link", href: `/lessons/${next.lessonId}` });
   });
@@ -159,6 +176,8 @@ describe("coach rules", () => {
     // A different lesson does not hide it.
     expect(suggestionForStudent(student(withPage), { ...at, readyShownLessonId: 9 })!.rule).toBe("turn_on_page");
     expect(coachNextSteps([student(withPage)], { ...at, readyShownLessonId: 555 })).toEqual([]);
+    // A first lesson just shown on the lesson-ready step, too.
+    expect(suggestionForStudent(student([lesson({ hoursOld: 0.1, lessonId: 556 })]), { ...at, readyShownLessonId: 556 })).toBeNull();
   });
 
   it("uses the first name only and never says the banned words", () => {

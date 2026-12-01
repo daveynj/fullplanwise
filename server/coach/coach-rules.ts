@@ -6,13 +6,13 @@
  * Rules, checked in this order for each student:
  *   1. add_student   - the teacher has no students yet (one suggestion, no student).
  *   2. mark_taught   - a lesson made for the student is not marked "We did this".
- *                      A lesson made in the last few hours for a student who has
- *                      been taught before is their next class, so it goes to 4/5.
+ *                      A lesson made in the last 12 hours is never asked about:
+ *                      it is the coming class, so it goes to 4/5.
  *   4. turn_on_page  - two or more lessons taught and the student page is off.
  *                      Checked before 3 when nothing is waiting, with "Make
  *                      <name>'s next lesson" as a second button.
  *   3. make_next     - the last lesson is marked taught and nothing newer is waiting.
- *   5. lesson_ready  - the next lesson is made and not taught yet.
+ *   5. lesson_ready  - a lesson made in the last 12 hours, not taught yet.
  *   first_lesson     - a student with no lessons yet (none of 2-5 can apply).
  *
  * The lesson-ready step (/generate?ready=<id>) has just offered "Open the
@@ -129,10 +129,10 @@ export function suggestionForStudent(data: CoachStudentData, options: CoachOptio
   const taught = lessons.filter((row) => isLessonDone(row.status));
   const waiting = lessons.find((row) => !isLessonDone(row.status)) ?? null;
   const taughtBefore = taught.length > 0;
-  const freshNextLesson = waiting !== null && taughtBefore && now - time(waiting.assignedAt) < FRESH_LESSON_MS;
+  const freshLesson = waiting !== null && now - time(waiting.assignedAt) < FRESH_LESSON_MS;
 
   // 2. Not marked taught.
-  if (waiting && !freshNextLesson) {
+  if (waiting && !freshLesson) {
     const title = waiting.lesson?.title?.trim() || "the last lesson";
     return {
       rule: "mark_taught",
@@ -175,18 +175,18 @@ export function suggestionForStudent(data: CoachStudentData, options: CoachOptio
     };
   }
 
-  // A next lesson is made for a student taught before (fresh). The lesson-ready
-  // step has just offered both 4 and 5 for it.
+  // A lesson made in the last 12 hours, not taught yet. The lesson-ready step
+  // has just offered both 4 and 5 for it.
   if (options.readyShownLessonId != null && waiting.lessonId === options.readyShownLessonId) return null;
 
   // 4. Page off after two or more lessons.
   if (taught.length >= 2 && !student.pageEnabled) return turnOnPage(student.id, name);
 
-  // 5. Next lesson ready.
+  // 5. Lesson ready ("next" once the student has been taught before).
   return {
     rule: "lesson_ready",
     studentId: student.id,
-    message: `${names} next lesson is ready`,
+    message: taughtBefore ? `${names} next lesson is ready.` : `${names} lesson is ready.`,
     button: "Open it",
     action: { kind: "link", href: `/lessons/${waiting.lessonId}` },
   };
