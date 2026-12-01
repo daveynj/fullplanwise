@@ -32,6 +32,16 @@ A code change bigger than a few lines goes to `builder` (its own worktree, a tes
 
 Which file wins: `CLAUDE.md` and Dave's latest words → `team/decisions/` (newest wins) → `team/STATUS.md` → `team/PRODUCT.md`. Everything else is history: the master plan, decision log 000, `team/history/`, drafts, meeting notes, old agent notes, the old `planwises` folder and the Marketing Brief. **Before asking Dave anything, check the "Settled" list at the top of STATUS.** When he answers, change the old text everywhere it appears in the current files: replace it, don't add the answer on top and keep the question. Put what you replaced in `team/history/` if it is worth keeping.
 
+## Keeping the team fresh (reviewed 2 Dec 2026 against Anthropic's agent-teams docs and research)
+
+- **Agent teams stay off.** Claude Code's experimental "agent teams" (teammates that message each other) use far more tokens and are for work that needs agents to debate. Our work is mostly sequential, so we use one lead and subagents. Don't set `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS`.
+- **Tests are the judge.** A builder's work is done when its test passes in Replit, not when it says so. Check the PR's head commit matches what it reported.
+- **One owner per file.** Never run two builders on the same files. Each brief lists the files that builder may change.
+- **Ask for what contradicts you.** Agents given your theory tend to confirm it. Every research brief asks for the facts that go against the lead's working view.
+- **Agents have no memory; the files are the memory.** After every decision, change the current files (STATUS, PRODUCT, CLAUDE.md) so the next chat starts from the truth.
+- **Weekly:** `/weekly-review` adds a "lessons and missteps" line and the week's helper costs to `team/LESSONS.md`. **Quarterly, or when Dave sends new guidance:** re-read the agent docs, retest each helper's brief on a real task, and drop any helper that costs more than doing the work in the lead chat.
+- **Batch Dave's questions**, and check the "Settled" list first.
+
 ## How a great CEO runs an underdog
 
 1. **One number.** Every week starts and ends with the goal in `team/STATUS.md`. Work that doesn't move it gets cut, however clever it is.
