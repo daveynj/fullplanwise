@@ -254,8 +254,9 @@ export default function FullScreenLessonPage() {
       <div className="min-h-screen flex flex-col bg-white print:bg-white">
       {/* Header - hidden when printing */}
       <header className="bg-white border-b border-gray-200 print:hidden">
-        <div className="flex justify-between items-center px-5 py-3">
-          <div className="flex items-center">
+        {/* Wraps on phones, so every button (the word sheet especially) stays on screen. */}
+        <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-2 px-3 sm:px-5 py-3" data-testid="lesson-header-bar">
+          <div className="flex min-w-0 flex-1 items-center">
             {showExit && (
             <Button
               variant="ghost"
@@ -279,12 +280,12 @@ export default function FullScreenLessonPage() {
               <span className="font-medium">Exit</span>
             </Button>
             )}
-            <h1 className="text-xl font-nunito font-bold text-gray-800 truncate max-w-md">
+            <h1 className="min-w-0 text-lg sm:text-xl font-nunito font-bold text-gray-800 truncate max-w-md">
               {lesson.title}
             </h1>
           </div>
-          
-          <div className="flex items-center gap-3">
+
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3" data-testid="lesson-header-actions">
             {/* Download JSON button - Admin only */}
             {user?.isAdmin && !isFullScreen && showExtras && (
               <Button
@@ -322,8 +323,7 @@ export default function FullScreenLessonPage() {
                 className="inline-flex items-center"
               >
                 <Download className="h-4 w-4 mr-2" />
-                <span className="hidden sm:inline">Word sheet (PDF)</span>
-                <span className="sm:hidden">PDF</span>
+                <span>Word sheet (PDF)</span>
               </a>
             </Button>
             )}

@@ -17,6 +17,7 @@ import { Link, useLocation, useSearch } from "wouter";
 import { useTrialStatus } from "@/hooks/use-trial-status";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { KeepBuildingCard, useKeepSummary } from "@/components/keep-building-card";
+import { clearSignupHandoff, newStudentDraft, readSignupHandoff } from "@/lib/signup-handoff";
 
 export default function LessonGeneratorPage() {
   const { user } = useAuth();
@@ -41,6 +42,14 @@ export default function LessonGeneratorPage() {
   const ideaIdFromUrl = Number(urlParams.get('ideaId')) || undefined;
   const topicFromUrl = urlParams.get('topic') ?? undefined;
   const levelFromUrl = urlParams.get('level') ?? undefined;
+  // A student named (with a level and topic) before sign-up, carried in
+  // sessionStorage so the name is never in the address. Used once; a link's
+  // own studentId, topic or level always wins.
+  const linkChoosesLesson = !!(studentIdFromUrl || topicFromUrl || levelFromUrl || readyLessonId);
+  const [draft] = useState(() => (linkChoosesLesson ? null : newStudentDraft(readSignupHandoff())));
+  useEffect(() => {
+    if (draft) clearSignupHandoff();
+  }, [draft]);
 
   useEffect(() => {
     setGeneratingLesson(false);
@@ -299,8 +308,9 @@ export default function LessonGeneratorPage() {
                 students={students}
                 onSubmit={handleGenerateLesson}
                 initialStudentId={studentIdFromUrl || undefined}
-                initialTopic={topicFromUrl}
-                initialCefrLevel={levelFromUrl}
+                initialTopic={topicFromUrl ?? draft?.topic}
+                initialCefrLevel={levelFromUrl ?? draft?.level}
+                initialNewStudentName={draft?.name || undefined}
               />
             </div>
           )}

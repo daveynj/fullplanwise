@@ -33,7 +33,7 @@ interface PublicLessonStartProps {
   onStart: () => void;
   /** The lesson's main theme on the "conversation questions" pages, e.g. /conversation-questions/travel. */
   topicQuestions?: TopicQuestionsLink | null;
-  /** "Teach this to a student" (components/lesson/teach-free-lesson.tsx), next to "Make it for my student". */
+  /** The main action: give this lesson to a student (components/lesson/teach-free-lesson.tsx). "Make it for my student" becomes a text link. */
   teach?: ReactNode;
 }
 
@@ -98,14 +98,16 @@ export function PublicLessonStart({ lessonId, level, content, remixHref, questio
         >
           <Play className="h-4 w-4" aria-hidden="true" /> Start the lesson
         </button>
-        <a
-          href={remixHref}
-          onClick={() => trackEvent('public_lesson_remix_clicked', { ...params, location: 'start' })}
-          className="inline-flex items-center gap-2 rounded-full bg-brand-yellow px-4 py-2 text-sm sm:px-5 sm:py-2.5 sm:text-base font-bold text-brand-navy shadow hover:bg-amber-300"
-        >
-          <Sparkles className="h-4 w-4" aria-hidden="true" /> Make it for my student
-        </a>
-        {teach}
+        {/* One main action: give this lesson to a student (their next lesson builds on it). */}
+        {teach ?? (
+          <a
+            href={remixHref}
+            onClick={() => trackEvent('public_lesson_remix_clicked', { ...params, location: 'start' })}
+            className="inline-flex items-center gap-2 rounded-full bg-brand-yellow px-4 py-2 text-sm sm:px-5 sm:py-2.5 sm:text-base font-bold text-brand-navy shadow hover:bg-amber-300"
+          >
+            <Sparkles className="h-4 w-4" aria-hidden="true" /> Make it for my student
+          </a>
+        )}
         {questionsHref && (
           <a
             href={questionsHref}
@@ -120,9 +122,24 @@ export function PublicLessonStart({ lessonId, level, content, remixHref, questio
         {topicQuestions && <TopicQuestionsAnchor link={topicQuestions} params={params} location="start" />}
       </div>
 
-      <p className="mt-3 hidden text-sm text-slate-600 sm:block">
-        Make a lesson like this for your own student: type their first name, pick their level and a topic. PlanWise ESL remembers the words they learn.
-      </p>
+      {teach ? (
+        <p className="mt-3 text-sm text-slate-600">
+          After class, press “We did this”: the lesson’s words join your student’s list and their next lesson builds on them.{' '}
+          <a
+            href={remixHref}
+            onClick={() => trackEvent('public_lesson_remix_clicked', { ...params, location: 'start' })}
+            className="font-semibold text-brand-navy underline decoration-brand-yellow decoration-2 underline-offset-2"
+            data-testid="public-lesson-remix-link"
+          >
+            Or make a new lesson on this topic
+          </a>
+          <span className="hidden sm:inline">: type their first name, pick their level and a topic.</span>
+        </p>
+      ) : (
+        <p className="mt-3 hidden text-sm text-slate-600 sm:block">
+          Make a lesson like this for your own student: type their first name, pick their level and a topic. PlanWise ESL remembers the words they learn.
+        </p>
+      )}
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-slate-600">
         {stages.length >= 3 ? (

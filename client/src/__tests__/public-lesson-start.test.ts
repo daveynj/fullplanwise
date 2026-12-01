@@ -69,6 +69,15 @@ describe("PublicLessonStart", () => {
     expect(screen.getByText("Print the questions").closest("a")?.getAttribute("href")).toBe(props.questionsHref);
   });
 
+  it("with the teach action, shows it as the one main button and making a new lesson as a text link", () => {
+    render(h(PublicLessonStart, { ...props, teach: h("a", { href: "/auth?register=true&source=library-teach" }, "Make “Robots at Work” for your student") }));
+    expect(screen.queryByText("Make it for my student")).toBeNull();
+    expect(screen.getByText("Make “Robots at Work” for your student")).toBeTruthy();
+    const remix = screen.getByTestId("public-lesson-remix-link");
+    expect(remix.getAttribute("href")).toBe(props.remixHref);
+    expect(remix.textContent).toBe("Or make a new lesson on this topic");
+  });
+
   it("leaves out the print link when the lesson has no public address", () => {
     render(h(PublicLessonStart, { ...props, questionsHref: null }));
     expect(screen.queryByText("Print the questions")).toBeNull();

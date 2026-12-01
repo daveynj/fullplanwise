@@ -17,6 +17,7 @@ import {
 } from '@shared/homepage-content';
 import { publicNav } from '@shared/marketing-pages';
 import { siteFacts, trialLessonsText } from '@shared/site-facts';
+import { cleanStudentName, saveSignupHandoff } from '@/lib/signup-handoff';
 import { CookieSettingsLink } from '@/components/consent-bar';
 
 // The lesson renderer is large; load it separately so it isn't part of the
@@ -153,19 +154,25 @@ export default function LandingPage() {
   const [parsedLessonContent, setParsedLessonContent] = useState<any>(null);
   const [showStickyCta, setShowStickyCta] = useState(false);
   const [monthlyLessons, setMonthlyLessons] = useState(20);
+  const [heroStudent, setHeroStudent] = useState('');
   const [heroTopic, setHeroTopic] = useState('');
   const [heroLevel, setHeroLevel] = useState<'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'>('B2');
+  const heroStudentName = cleanStudentName(heroStudent);
 
+  // The student's name, level and topic go through sign-up in this tab's
+  // sessionStorage (lib/signup-handoff), never in the URL.
   const handleHeroLessonStart = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleaned = heroTopic.trim();
-    trackCta('hero-builder', cleaned ? `Build ${heroLevel} lesson` : hero.primaryCta);
-    if (cleaned) {
-      const target = `/generate?topic=${encodeURIComponent(cleaned)}&level=${encodeURIComponent(heroLevel)}`;
-      setLocation(`/auth?register=true&redirect=${encodeURIComponent(target)}`);
-    } else {
-      setLocation('/auth?register=true');
+    const topic = heroTopic.trim();
+    trackCta('hero-builder', heroStudentName || topic ? `Build ${heroLevel} lesson` : hero.primaryCta);
+    if (heroStudentName || topic) {
+      saveSignupHandoff({
+        ...(heroStudentName ? { student: { name: heroStudentName } } : {}),
+        level: heroLevel,
+        ...(topic ? { topic } : {}),
+      });
     }
+    setLocation('/auth?register=true&source=hero');
   };
 
   // Fetch live lesson data for the showcase
@@ -228,10 +235,10 @@ export default function LandingPage() {
 
       {/* Header/Navigation */}
       <header className="bg-white/90 backdrop-blur border-b border-slate-100 sticky top-0 z-50">
-        <nav className="container mx-auto px-6 py-3 flex justify-between items-center">
+        <nav className="container mx-auto px-4 sm:px-6 py-3 flex justify-between items-center gap-2">
           <Link href="/" className="flex shrink-0 items-center gap-2">
-            <img src="/PlanWise_ESL_logo.png" alt="PlanWise ESL logo" className="h-14 sm:h-16 w-auto" />
-            <span className="text-lg sm:text-xl font-nunito font-bold text-brand-navy tracking-tight whitespace-nowrap lg:hidden 2xl:inline">PlanWise ESL</span>
+            <img src="/PlanWise_ESL_logo.png" alt="PlanWise ESL logo" className="h-12 sm:h-16 w-auto" />
+            <span className="text-lg sm:text-xl font-nunito font-bold text-brand-navy tracking-tight whitespace-nowrap max-[399px]:hidden lg:hidden 2xl:inline">PlanWise ESL</span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -261,14 +268,19 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            className="lg:hidden p-2 text-brand-navy hover:bg-amber-50 rounded-full"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle menu"
-          >
-            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
+          {/* Phones and tablets: sign-up stays visible in the first screen, next to the menu */}
+          <div className="flex items-center gap-1 lg:hidden">
+            <Link href="/auth?register=true" onClick={() => trackCta('mobile-header', 'Sign Up Free')} data-testid="mobile-header-signup">
+              <Button variant="brand" size="sm" className="rounded-full px-4 font-semibold shadow-md shadow-brand-yellow/30">Sign Up Free</Button>
+            </Link>
+            <button
+              className="p-2 text-brand-navy hover:bg-amber-50 rounded-full"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label="Toggle menu"
+            >
+              {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
+          </div>
         </nav>
 
         {/* Mobile Navigation Menu */}
@@ -363,9 +375,21 @@ export default function LandingPage() {
                   onSubmit={handleHeroLessonStart}
                   className="mb-4 rounded-2xl bg-white p-4 sm:p-5 shadow-xl shadow-brand-navy/10 ring-1 ring-amber-200/90 text-left"
                 >
-                  <label htmlFor="hero-topic-input" className="block text-xs font-bold uppercase tracking-wider text-amber-800 mb-2">
-                    Try it on your next student’s topic
-                  </label>
+                  <p className="block text-xs font-bold uppercase tracking-wider text-amber-800 mb-2">
+                    Make your next student’s lesson
+                  </p>
+                  <label htmlFor="hero-student-input" className="sr-only">Your student’s first name</label>
+                  <input
+                    id="hero-student-input"
+                    type="text"
+                    autoComplete="off"
+                    maxLength={40}
+                    value={heroStudent}
+                    onChange={(e) => setHeroStudent(e.target.value)}
+                    placeholder="Your student’s first name, e.g. Maria"
+                    className="mb-2.5 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-brand-navy placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-yellow focus:bg-white"
+                  />
+                  <label htmlFor="hero-topic-input" className="sr-only">A topic they care about</label>
                   <div className="flex flex-col sm:flex-row gap-2.5">
                     <input
                       id="hero-topic-input"
@@ -381,16 +405,17 @@ export default function LandingPage() {
                       variant="brand"
                       className="font-bold px-6 rounded-xl shadow-md shadow-brand-yellow/40 whitespace-nowrap"
                     >
-                      {heroTopic.trim() ? `Build ${heroLevel} Lesson` : hero.primaryCta}
+                      {heroStudentName ? `Make ${heroStudentName}’s lesson` : heroTopic.trim() ? `Build ${heroLevel} Lesson` : hero.primaryCta}
                       <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
                   </div>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-1" role="group" aria-label="Choose CEFR level">
+                    <div className="flex items-center gap-1" role="group" aria-label="Your student’s level">
                       {(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const).map((lvl) => (
                         <button
                           key={lvl}
                           type="button"
+                          aria-pressed={heroLevel === lvl}
                           onClick={() => setHeroLevel(lvl)}
                           className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
                             heroLevel === lvl

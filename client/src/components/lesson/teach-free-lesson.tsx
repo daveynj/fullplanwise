@@ -8,7 +8,9 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { queryClient } from "@/lib/queryClient";
 import { trackEvent } from "@/lib/analytics";
 import { useTrialStatus } from "@/hooks/use-trial-status";
+import { saveSignupHandoff } from "@/lib/signup-handoff";
 import {
+  LIBRARY_TEACH_SOURCE,
   SUBSCRIBE_PATH,
   TEACH_LEVELS,
   knownWordsLine,
@@ -50,8 +52,12 @@ interface TeachFreeLessonProps {
   autoOpen?: boolean;
 }
 
+// The library lesson's one main action (public-lesson-start.tsx).
 const buttonClass =
-  "inline-flex items-center gap-2 rounded-full border-2 border-brand-navy bg-white px-4 py-2 text-sm sm:px-5 sm:py-2.5 sm:text-base font-bold text-brand-navy hover:bg-slate-50";
+  "inline-flex items-center gap-2 rounded-full bg-brand-yellow px-4 py-2 text-sm sm:px-5 sm:py-2.5 sm:text-base font-bold text-brand-navy shadow hover:bg-amber-300";
+
+/** Sign-up for this lesson: the lesson itself goes through sign-up in sessionStorage, not the URL. */
+export const TEACH_SIGNUP_PATH = `/auth?register=true&source=${LIBRARY_TEACH_SOURCE}`;
 
 /** Shared with the "lesson ready" step: the paid way to a lesson that avoids known words. */
 export function SkipKnownWordsLink({
@@ -83,12 +89,24 @@ export function TeachFreeLesson({ lessonId, lessonPath, title, level, signedIn, 
   if (!signedIn) {
     return (
       <a
-        href={teachSignupHref(lessonPath)}
-        onClick={() => trackEvent("teach_free_lesson_clicked", { lesson_id: lessonId, cefr_level: level, signed_in: false })}
+        href={TEACH_SIGNUP_PATH}
+        onClick={(e) => {
+          trackEvent("teach_free_lesson_clicked", { lesson_id: lessonId, cefr_level: level, signed_in: false });
+          // The sign-up page names this lesson and brings the teacher back to it.
+          // If the browser refuses storage, fall back to the old address-based return.
+          if (!saveSignupHandoff({ lesson: { path: lessonPath, title, level } })) {
+            e.preventDefault();
+            window.location.assign(teachSignupHref(lessonPath));
+          }
+        }}
         className={buttonClass}
         data-testid="teach-free-lesson"
       >
-        <Users className="h-4 w-4" aria-hidden="true" /> Teach this to your student
+        <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <span>
+          Make “{title}” for your student
+          <span className="block text-xs font-semibold text-brand-navy/80">Their next lesson builds on it</span>
+        </span>
       </a>
     );
   }

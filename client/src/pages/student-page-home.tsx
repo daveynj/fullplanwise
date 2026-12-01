@@ -46,6 +46,28 @@ export default function StudentPageHomePage() {
   if (isLoading) return <StudentPageLoading />;
   if (error || !data) return <StudentPageProblem error={error} />;
 
+  return (
+    <StudentPageHomeView
+      data={data}
+      token={token}
+      onChoose={(lessonId) => choose.mutate(lessonId)}
+      choosing={choose.isPending}
+    />
+  );
+}
+
+interface StudentPageHomeViewProps {
+  data: StudentPageHome;
+  token: string;
+  onChoose: (lessonId: number) => void;
+  choosing?: boolean;
+}
+
+/**
+ * What the student sees, from data already loaded. Also used, with made-up
+ * sample data and nothing fetched, on the public /student-experience page.
+ */
+export function StudentPageHomeView({ data, token, onChoose, choosing: choosePending = false }: StudentPageHomeViewProps) {
   const page = studentPagePath(token);
   const { practice, stats } = data;
   const hasWords = stats.words + stats.expressions > 0;
@@ -169,8 +191,8 @@ export default function StudentPageHomePage() {
               {choosing && !isNext && (
                 <button
                   type="button"
-                  onClick={() => choose.mutate(lesson.id)}
-                  disabled={choose.isPending}
+                  onClick={() => onChoose(lesson.id)}
+                  disabled={choosePending}
                   className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-white text-base font-semibold text-brand-navy hover:bg-amber-100 disabled:opacity-50"
                 >
                   <Star className="h-4 w-4" aria-hidden="true" />
