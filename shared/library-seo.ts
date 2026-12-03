@@ -1,6 +1,6 @@
 import { CEFR_LEVEL_NAMES } from "./lesson-public-metadata";
-import { PUBLIC_LESSON_TAGS, type PublicLessonTag } from "./public-lesson-tags";
-import { LEVEL_TEACHING_NOTES, type CefrLevel } from "./library-browse";
+import { PUBLIC_LESSON_TAGS, PUBLIC_LESSON_TAG_DESCRIPTIONS, type PublicLessonTag } from "./public-lesson-tags";
+import { CEFR_LEVEL_ORDER, LEVEL_TEACHING_NOTES, type CefrLevel } from "./library-browse";
 
 /**
  * Titles, headings and descriptions for the free lesson library's hub pages
@@ -54,6 +54,14 @@ export function libraryLevelIntro(level: string): string {
   return `Free ${level} ${levelName(level).toLowerCase()} ESL lesson plans for adults, ready to teach with no login.${note ? ` ${note}` : ""}`;
 }
 
+/** Short unique intro for a level hub (/esl-lessons/:level), without repeating the full library guide. */
+export function libraryLevelHubIntro(level: string, count: number): string {
+  if (count <= 0) return libraryLevelIntro(level);
+  const note = LEVEL_TEACHING_NOTES[level as CefrLevel] ?? "";
+  const unit = count === 1 ? "lesson" : "lessons";
+  return `${count} free ${level} (${levelName(level).toLowerCase()}) ESL conversation ${unit} for adults, ready to teach with no login.${note ? ` ${note}` : ""}`;
+}
+
 /** A theme page, e.g. /esl-lessons/topics/holidays. */
 export function libraryTopicHeading(topic: PublicLessonTag): string {
   return `Free ${PUBLIC_LESSON_TAGS[topic]} ESL Lesson Plans (A1–C2)`;
@@ -61,4 +69,21 @@ export function libraryTopicHeading(topic: PublicLessonTag): string {
 
 export function libraryTopicTitle(topic: PublicLessonTag): string {
   return `${libraryTopicHeading(topic)} | ${BRAND}`;
+}
+
+/** Short unique intro for a theme hub (/esl-lessons/topics/:tag), using its real count and level span. */
+export function libraryTopicHubIntro(topic: PublicLessonTag, lessons: readonly { cefrLevel: string }[]): string {
+  const count = lessons.length;
+  if (count <= 0) return PUBLIC_LESSON_TAG_DESCRIPTIONS[topic];
+  const levels = CEFR_LEVEL_ORDER.filter((lv) => lessons.some((l) => l.cefrLevel === lv));
+  const span = levels.length === 1 ? ` at ${levels[0]}` : levels.length > 1 ? ` from ${levels[0]} to ${levels[levels.length - 1]}` : "";
+  const unit = count === 1 ? "lesson" : "lessons";
+  return `${count} free ${PUBLIC_LESSON_TAGS[topic].toLowerCase()} ESL ${unit}${span}. ${PUBLIC_LESSON_TAG_DESCRIPTIONS[topic]}`;
+}
+
+/** Short unique intro for a level-by-theme hub (/esl-lessons/:level/topics/:tag). */
+export function libraryLevelTopicHubIntro(level: string, topic: PublicLessonTag, count: number): string {
+  const note = LEVEL_TEACHING_NOTES[level as CefrLevel] ?? "";
+  const lead = count > 0 ? `${count} free` : "Free";
+  return `${lead} ${level} (${levelName(level).toLowerCase()}) ESL conversation lessons about ${PUBLIC_LESSON_TAGS[topic].toLowerCase()}, ready to teach with no login.${note ? ` ${note}` : ""}`;
 }

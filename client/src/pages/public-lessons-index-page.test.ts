@@ -3,9 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+const routeMocks = vi.hoisted(() => ({
+  matches: {} as Record<string, Record<string, string>>,
+}));
+
 vi.mock("wouter", () => ({
   Link: ({ href, children, ...props }: any) => createElement("a", { href, ...props }, children),
-  useRoute: () => [false, undefined],
+  useRoute: (pattern: string) => (pattern in routeMocks.matches ? [true, routeMocks.matches[pattern]] : [false, undefined]),
 }));
 vi.mock("@/components/SEOHead", () => ({ SEOHead: () => null }));
 vi.mock("@/components/layout/blog-header", () => ({ BlogHeader: () => null }));
@@ -23,6 +27,7 @@ function show() {
 }
 
 beforeEach(() => {
+  routeMocks.matches = {};
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ lessons }) }));
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -101,5 +106,31 @@ describe("public lesson topic tags", () => {
     show();
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
+  });
+
+  it("keeps the teaching guide, licence, AI prompt and FAQ only on /esl-lessons, not on sub-hubs", async () => {
+    const main = show();
+    await screen.findAllByText("Planning a trip with artificial intelligence");
+    expect(main.container.querySelector("#how-to-teach-free-lessons")).not.toBeNull();
+    expect(main.container.querySelector("#free-to-use")).not.toBeNull();
+    expect(main.container.querySelector("#self-study-with-ai")).not.toBeNull();
+    expect(main.container.querySelector("#free-library-faq")).not.toBeNull();
+    cleanup();
+
+    for (const matches of [
+      { "/esl-lessons/:level": { level: "b1" } },
+      { "/esl-lessons/topics/:tag": { tag: "travel" } },
+      { "/esl-lessons/:level/topics/:tag": { level: "b1", tag: "travel" } },
+    ] as Record<string, Record<string, string>>[]) {
+      routeMocks.matches = matches;
+      const hub = show();
+      await screen.findAllByText("Planning a trip with artificial intelligence");
+      expect(hub.container.querySelector("#how-to-teach-free-lessons")).toBeNull();
+      expect(hub.container.querySelector("#free-to-use")).toBeNull();
+      expect(hub.container.querySelector("#self-study-with-ai")).toBeNull();
+      expect(hub.container.querySelector("#free-library-faq")).toBeNull();
+      expect(hub.container.querySelector('a[href="/esl-lessons#how-to-teach-free-lessons"]')).not.toBeNull();
+      cleanup();
+    }
   });
 });

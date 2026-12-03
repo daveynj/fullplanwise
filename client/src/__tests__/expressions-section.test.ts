@@ -167,4 +167,44 @@ describe("lesson tabs", () => {
     expect(seen[seen.length - 1]).toMatchObject({ index: 9, total: 10 });
     expect(screen.getByText("End panel")).toBeTruthy();
   });
+
+  it("keeps all lesson sections mounted in the DOM while hiding inactive panels from view and keyboard focus", () => {
+    const { container } = render(h(LessonContent, { content: lesson([SECTION]) }));
+
+    // Every section's content is present in the hydrated DOM on initial load (Warmup active),
+    // not only the warm-up questions.
+    expect(container.textContent).toContain("How do you get to work?");
+    expect(container.textContent).toContain("Sam puts off small jobs.");
+    expect(container.textContent).toContain("a journey to work");
+    expect(container.textContent).toContain("What is a commute?");
+    expect(container.textContent).toContain("Some days he puts off small jobs.");
+    expect(container.textContent).toContain("Would you like a shorter commute?");
+    expect(container.textContent).toContain("Is a commute a journey?");
+
+    const panels = [...container.querySelectorAll('[role="tabpanel"]')];
+    expect(panels).toHaveLength(11);
+
+    const activePanels = panels.filter((p) => p.getAttribute("data-state") === "active");
+    const inactivePanels = panels.filter((p) => p.getAttribute("data-state") === "inactive");
+    expect(activePanels).toHaveLength(1);
+    expect(inactivePanels).toHaveLength(10);
+    expect(activePanels[0].hasAttribute("hidden")).toBe(false);
+    expect(activePanels[0].getAttribute("tabindex")).toBe("0");
+
+    for (const panel of inactivePanels) {
+      expect(panel.hasAttribute("hidden")).toBe(true);
+      expect(panel.getAttribute("tabindex")).toBe("-1");
+      expect(panel.className).toContain("data-[state=inactive]:hidden");
+    }
+
+    // Switching tabs unhides the newly active panel and hides the previous one.
+    fireEvent.click(screen.getByRole("button", { name: "Next Section" }));
+    const afterNext = [...container.querySelectorAll('[role="tabpanel"]')];
+    expect(afterNext[0].getAttribute("data-state")).toBe("inactive");
+    expect(afterNext[0].hasAttribute("hidden")).toBe(true);
+    expect(afterNext[0].getAttribute("tabindex")).toBe("-1");
+    expect(afterNext[1].getAttribute("data-state")).toBe("active");
+    expect(afterNext[1].hasAttribute("hidden")).toBe(false);
+    expect(afterNext[1].getAttribute("tabindex")).toBe("0");
+  });
 });

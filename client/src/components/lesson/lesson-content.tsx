@@ -2301,13 +2301,23 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
             })}
           </TabsList>
         
-        {/* Section content */}
+        {/* Section content: force-mounted so all sections stay in the hydrated DOM for indexing, while inactive panels stay hidden visually, in print and from keyboard/screen-reader focus. */}
         <div className="p-0 sm:p-1 text-xl sm:text-2xl leading-relaxed"> {/* Increased text size for better readability */}
-          {availableRenderTree.map((item) => (
-            <TabsContent key={item.id} value={item.id} className="m-0">
-              {item.render}
-            </TabsContent>
-          ))}
+          {availableRenderTree.map((item) => {
+            const isActive = item.id === currentId;
+            return (
+              <TabsContent
+                key={item.id}
+                value={item.id}
+                forceMount
+                hidden={!isActive}
+                tabIndex={isActive ? 0 : -1}
+                className="m-0 data-[state=inactive]:hidden"
+              >
+                {item.render}
+              </TabsContent>
+            );
+          })}
         </div>
       </Tabs>
       

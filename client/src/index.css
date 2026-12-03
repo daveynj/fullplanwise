@@ -28,6 +28,11 @@
   border-color: #1e3a66; /* brand-navy-light */
 }
 
+/* Keep force-mounted Radix tab panels hidden when inactive, on screen and in print. */
+[role="tabpanel"][data-state="inactive"] {
+  display: none;
+}
+
 @layer base {
   :root {
     --background: 0 0% 99%;  /* #fdfdfd */
