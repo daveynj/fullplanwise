@@ -236,9 +236,11 @@ export async function ensureNextClassTables(db: Queryable): Promise<void> {
       lesson_id integer NOT NULL,
       token text NOT NULL UNIQUE,
       sent_at timestamptz NOT NULL DEFAULT now(),
-      clicked_at timestamptz
+      clicked_at timestamptz,
+      failed_at timestamptz
     )
   `);
+  await db.query("ALTER TABLE next_class_emails ADD COLUMN IF NOT EXISTS failed_at timestamptz");
   await db.query("CREATE INDEX IF NOT EXISTS next_class_emails_teacher_sent_idx ON next_class_emails (teacher_id, sent_at)");
   // One email per lesson, even if two servers ever ran at once.
   await db.query("CREATE UNIQUE INDEX IF NOT EXISTS next_class_emails_lesson_idx ON next_class_emails (lesson_id)");
@@ -249,9 +251,11 @@ export async function ensureNextClassTables(db: Queryable): Promise<void> {
       lesson_id integer NOT NULL,
       token text NOT NULL UNIQUE,
       sent_at timestamptz NOT NULL DEFAULT now(),
-      clicked_at timestamptz
+      clicked_at timestamptz,
+      failed_at timestamptz
     )
   `);
+  await db.query("ALTER TABLE attach_student_emails ADD COLUMN IF NOT EXISTS failed_at timestamptz");
   await db.query(`
     CREATE TABLE IF NOT EXISTS next_class_email_optouts (
       teacher_id integer PRIMARY KEY,
@@ -310,10 +314,10 @@ export const CANDIDATE_SQL = `
     u.is_admin,
     u.subscription_tier,
     u.trial_expires_at,
-    (SELECT max(e.sent_at) FROM next_class_emails e WHERE e.teacher_id = tsl.teacher_id) AS last_email_at,
+    (SELECT max(e.sent_at) FROM next_class_emails e WHERE e.teacher_id = tsl.teacher_id AND e.failed_at IS NULL) AS last_email_at,
     ARRAY(
       SELECT (e.clicked_at IS NOT NULL) FROM next_class_emails e
-      WHERE e.teacher_id = tsl.teacher_id ORDER BY e.sent_at DESC, e.id DESC LIMIT 3
+      WHERE e.teacher_id = tsl.teacher_id AND e.failed_at IS NULL ORDER BY e.sent_at DESC, e.id DESC LIMIT 3
     ) AS last_clicked,
     (SELECT count(DISTINCT lower(v.word)) FROM student_vocabulary v WHERE v.student_id = s.id) AS word_count,
     ARRAY(
@@ -336,6 +340,7 @@ export const CANDIDATE_SQL = `
     AND NOT EXISTS (SELECT 1 FROM next_class_emails e WHERE e.lesson_id = tsl.lesson_id)
     AND NOT EXISTS (SELECT 1 FROM next_class_email_optouts o WHERE o.teacher_id = tsl.teacher_id)
   ORDER BY tsl.lesson_at ASC, tsl.lesson_id ASC
+  LIMIT 500
 `;
 
 /**
@@ -354,7 +359,7 @@ export const ATTACH_STUDENT_CANDIDATE_SQL = `
     u.is_admin,
     u.subscription_tier,
     u.trial_expires_at,
-    (SELECT max(e.sent_at) FROM next_class_emails e WHERE e.teacher_id = l.teacher_id) AS last_email_at
+    (SELECT max(e.sent_at) FROM next_class_emails e WHERE e.teacher_id = l.teacher_id AND e.failed_at IS NULL) AS last_email_at
   FROM lessons l
   JOIN users u ON u.id = l.teacher_id
   WHERE l.student_id IS NULL
@@ -372,6 +377,7 @@ export const ATTACH_STUDENT_CANDIDATE_SQL = `
     AND NOT EXISTS (SELECT 1 FROM attach_student_emails a WHERE a.teacher_id = l.teacher_id)
     AND NOT EXISTS (SELECT 1 FROM next_class_email_optouts o WHERE o.teacher_id = l.teacher_id)
   ORDER BY l.created_at DESC, l.id DESC
+  LIMIT 500
 `;
 
 /** The most recent distinct words, newest first. */
@@ -451,11 +457,13 @@ export const goUrl = (token: string) => `${siteFacts.url}/api/next-class/go/${to
 export const attachStudentGoUrl = (token: string) => `${siteFacts.url}/api/next-class/attach-go/${token}`;
 export const stopUrl = (token: string) => `${siteFacts.url}/api/next-class/stop/${token}`;
 
+const EMAIL_SIGN_OFF = `Dave Jackson, British English teacher and tech founder of ${siteFacts.brand}`;
+
 export function buildNextClassEmail(c: Candidate, token: string): MailMessage {
   const student = (c.studentName ?? "").trim();
   const name = teacherFirstName(c.teacherName);
   const hello = name ? `Hi ${name},` : "Hi there,";
-  const intro = `Last week you made "${c.lessonTitle}" for ${student}. If you see ${student} this week, their next lesson takes about 2 minutes.`;
+  const intro = `Last week you set up "${c.lessonTitle}" for ${student}. If you see ${student} this week, their next lesson takes about 2 minutes.`;
   const vocab =
     c.wordCount > 0
       ? c.wordCount === 1
@@ -465,7 +473,7 @@ export function buildNextClassEmail(c: Candidate, token: string): MailMessage {
   const recent = c.wordCount > 0 && c.recentWords.length ? `Recent words: ${c.recentWords.join(", ")}.` : null;
   const buttonText = `Make ${student}'s next lesson`;
   const flexible = `Teaching ${student} on a different day? The link works whenever you're ready.`;
-  const footerBefore = `You're getting this because you made a lesson for ${student} on ${siteFacts.brand}. Don't want these reminders? `;
+  const footerBefore = `You're getting this because you set up a lesson for ${student} on ${siteFacts.brand}. Don't want these reminders? `;
   const go = goUrl(token);
   const stop = stopUrl(token);
 
@@ -480,8 +488,7 @@ export function buildNextClassEmail(c: Candidate, token: string): MailMessage {
     "",
     flexible,
     "",
-    "Dave",
-    siteFacts.brand,
+    EMAIL_SIGN_OFF,
     "",
     `${footerBefore}Stop them: ${stop}`,
   ].join("\n");
@@ -493,7 +500,7 @@ ${p(intro)}
 ${vocab ? p(vocab) : ""}${recent ? p(recent) : ""}
 <p style="margin:0 0 20px;"><a href="${escapeHtml(go)}" style="display:inline-block;background:#edc437;color:#051d40;font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:6px;">${escapeHtml(buttonText)}</a></p>
 ${p(flexible)}
-<p style="margin:0 0 24px;">Dave<br>${escapeHtml(siteFacts.brand)}</p>
+<p style="margin:0 0 24px;">${escapeHtml(EMAIL_SIGN_OFF)}</p>
 <p style="margin:0;font-size:12px;line-height:1.5;color:#888888;">${escapeHtml(footerBefore)}<a href="${escapeHtml(stop)}" style="color:#888888;">Stop them</a></p>
 </body></html>`;
 
@@ -503,7 +510,7 @@ ${p(flexible)}
 export function buildAttachStudentEmail(c: AttachStudentCandidate, token: string): MailMessage {
   const name = teacherFirstName(c.teacherName);
   const hello = name ? `Hi ${name},` : "Hi there,";
-  const intro = `A couple of days ago you made "${c.lessonTitle}" on ${siteFacts.brand}, without a student attached.`;
+  const intro = `Recently you made "${c.lessonTitle}" on ${siteFacts.brand}, without a student attached.`;
   const body = `Add the student's name and attach the lesson in one quick step. After class, press "We did this" and ${siteFacts.brand} will remember those words — avoiding re-teaching them and bringing them back in future readings where they fit naturally.`;
   const buttonText = "Add a student to this lesson";
   const oneNudge = `Just trying ${siteFacts.brand} out? No need to do anything — we won't send this nudge again.`;
@@ -522,8 +529,7 @@ export function buildAttachStudentEmail(c: AttachStudentCandidate, token: string
     "",
     oneNudge,
     "",
-    "Dave",
-    siteFacts.brand,
+    EMAIL_SIGN_OFF,
     "",
     `${footerBefore}Stop them: ${stop}`,
   ].join("\n");
@@ -535,7 +541,7 @@ ${p(intro)}
 ${p(body)}
 <p style="margin:0 0 20px;"><a href="${escapeHtml(go)}" style="display:inline-block;background:#edc437;color:#051d40;font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:6px;">${escapeHtml(buttonText)}</a></p>
 ${p(oneNudge)}
-<p style="margin:0 0 24px;">Dave<br>${escapeHtml(siteFacts.brand)}</p>
+<p style="margin:0 0 24px;">${escapeHtml(EMAIL_SIGN_OFF)}</p>
 <p style="margin:0;font-size:12px;line-height:1.5;color:#888888;">${escapeHtml(footerBefore)}<a href="${escapeHtml(stop)}" style="color:#888888;">Stop them</a></p>
 </body></html>`;
 
@@ -565,8 +571,9 @@ export interface RunDeps {
 }
 
 /**
- * Finds the weekly next-class recipients and sends. A row is recorded only
- * after the mail was accepted. Logs one line with counts and no addresses or names.
+ * Finds the weekly next-class recipients, records each row BEFORE sending so
+ * a DB failure can never trigger hourly resends, and marks failed sends with
+ * failed_at so they are not retried. Logs counts only.
  */
 export async function runNextClassEmails(deps: RunDeps): Promise<RunResult> {
   const now = (deps.now ?? (() => new Date()))();
@@ -574,21 +581,28 @@ export async function runNextClassEmails(deps: RunDeps): Promise<RunResult> {
   const result: RunResult = { qualified: recipients.length, sent: 0, failed: 0 };
   for (const c of recipients) {
     const token = (deps.token ?? newToken)();
+    let claimed = false;
     try {
-      await deps.send(buildNextClassEmail(c, token));
+      const { rows } = await deps.db.query(
+        "INSERT INTO next_class_emails (teacher_id, student_id, lesson_id, token) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING RETURNING id",
+        [c.teacherId, c.studentId, c.lessonId, token],
+      );
+      claimed = rows.length > 0;
     } catch {
       result.failed++;
       continue;
     }
+    if (!claimed) continue;
     try {
-      await deps.db.query(
-        "INSERT INTO next_class_emails (teacher_id, student_id, lesson_id, token) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING",
-        [c.teacherId, c.studentId, c.lessonId, token],
-      );
+      await deps.send(buildNextClassEmail(c, token));
       result.sent++;
     } catch {
-      // The email went out but could not be recorded: count it as failed so the log shows it.
       result.failed++;
+      try {
+        await deps.db.query("UPDATE next_class_emails SET failed_at = now() WHERE token = $1", [token]);
+      } catch {
+        // Row is already recorded, so the lesson will not be retried.
+      }
     }
   }
   console.log(`[NextClassEmail] qualified ${result.qualified}, sent ${result.sent}, failed ${result.failed}`);
@@ -596,8 +610,9 @@ export async function runNextClassEmails(deps: RunDeps): Promise<RunResult> {
 }
 
 /**
- * Finds the Day-2 attach-student recipients and sends one nudge per teacher.
- * Records the row only after the mail is accepted. Logs counts only.
+ * Finds the Day-2 attach-student recipients, records each row BEFORE sending
+ * so a DB failure can never trigger hourly resends, and marks failed sends
+ * with failed_at so they are not retried. Logs counts only.
  */
 export async function runAttachStudentEmails(deps: RunDeps): Promise<RunResult> {
   const now = (deps.now ?? (() => new Date()))();
@@ -605,20 +620,28 @@ export async function runAttachStudentEmails(deps: RunDeps): Promise<RunResult> 
   const result: RunResult = { qualified: recipients.length, sent: 0, failed: 0 };
   for (const c of recipients) {
     const token = (deps.token ?? newToken)();
+    let claimed = false;
     try {
-      await deps.send(buildAttachStudentEmail(c, token));
+      const { rows } = await deps.db.query(
+        "INSERT INTO attach_student_emails (teacher_id, lesson_id, token) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING RETURNING id",
+        [c.teacherId, c.lessonId, token],
+      );
+      claimed = rows.length > 0;
     } catch {
       result.failed++;
       continue;
     }
+    if (!claimed) continue;
     try {
-      await deps.db.query(
-        "INSERT INTO attach_student_emails (teacher_id, lesson_id, token) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
-        [c.teacherId, c.lessonId, token],
-      );
+      await deps.send(buildAttachStudentEmail(c, token));
       result.sent++;
     } catch {
       result.failed++;
+      try {
+        await deps.db.query("UPDATE attach_student_emails SET failed_at = now() WHERE token = $1", [token]);
+      } catch {
+        // Row is already recorded, so the teacher will not be retried.
+      }
     }
   }
   console.log(`[AttachStudentEmail] qualified ${result.qualified}, sent ${result.sent}, failed ${result.failed}`);
@@ -757,7 +780,7 @@ const TOKEN_SHAPE = /^[A-Za-z0-9_-]{16,64}$/;
 
 /** The page the stop link opens: one button that switches the reminders off. */
 export const stopConfirmPage = (action: string) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${siteFacts.brand}</title></head><body style="margin:0;padding:48px 24px;font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:1.6;color:#222222;text-align:center;">
-<p>Stop the "next lesson" reminder emails from ${escapeHtml(siteFacts.brand)}?</p>
+<p>Stop reminder emails from ${escapeHtml(siteFacts.brand)}?</p>
 <form method="post" action="${escapeHtml(action)}"><button type="submit" style="font-size:18px;padding:12px 22px;border-radius:6px;border:0;background:#edc437;color:#051d40;font-weight:bold;cursor:pointer;">Stop these reminders</button></form>
 <p style="font-size:15px;"><a href="${siteFacts.url}" style="color:#0b5cad;">Back to ${escapeHtml(siteFacts.brand)}</a></p>
 </body></html>`;

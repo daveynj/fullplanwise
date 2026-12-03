@@ -267,7 +267,7 @@ describe("candidate SQL", () => {
     expect(sql).not.toContain("free_credits_remaining");
   });
 
-  it("includes lessons assigned via student_lessons and ignores student-made lessons, newer lessons, opt-outs and already-emailed lessons", () => {
+  it("includes lessons assigned via student_lessons, caps at LIMIT 500, and ignores student-made lessons, newer lessons, opt-outs and already-emailed lessons", () => {
     expect(sql).toContain("WITH teacher_student_lessons AS");
     expect(sql).toContain("UNION ALL");
     expect(sql).toContain("FROM student_lessons sl JOIN lessons l ON l.id = sl.lesson_id WHERE NOT COALESCE(sl.made_by_student, false)");
@@ -275,12 +275,14 @@ describe("candidate SQL", () => {
     expect(sql).toContain("n.lesson_at > tsl.lesson_at");
     expect(sql).toContain("NOT EXISTS (SELECT 1 FROM next_class_email_optouts");
     expect(sql).toContain("NOT EXISTS (SELECT 1 FROM next_class_emails e WHERE e.lesson_id = tsl.lesson_id)");
+    expect(sql).toContain("AND e.failed_at IS NULL");
+    expect(sql).toContain("LIMIT 500");
   });
 });
 
 describe("attach-student candidate SQL", () => {
   const sql = ATTACH_STUDENT_CANDIDATE_SQL.replace(/\s+/g, " ");
-  it("finds unattached non-public lessons 2 to 7 days old for teachers with no students, one nudge only, honouring opt-outs", () => {
+  it("finds unattached non-public lessons 2 to 7 days old for teachers with no students, one nudge only, honouring opt-outs, capped at LIMIT 500", () => {
     for (const fragment of [
       "l.student_id IS NULL",
       "NOT COALESCE(l.is_public, false)",
@@ -290,6 +292,7 @@ describe("attach-student candidate SQL", () => {
       "NOT EXISTS (SELECT 1 FROM students s WHERE s.teacher_id = l.teacher_id)",
       "NOT EXISTS (SELECT 1 FROM attach_student_emails a WHERE a.teacher_id = l.teacher_id)",
       "NOT EXISTS (SELECT 1 FROM next_class_email_optouts o WHERE o.teacher_id = l.teacher_id)",
+      "LIMIT 500",
     ]) {
       expect(sql).toContain(fragment);
     }
@@ -306,6 +309,7 @@ describe("recent words", () => {
 });
 
 const BANNED_WORDING = [/automatically/i, /in every lesson/i, /guaranteed/i, /lesson plan/i, /planner/i, /planning/i, /cambly/i];
+const EXPECTED_SIGN_OFF = "Dave Jackson, British English teacher and tech founder of PlanWise ESL";
 
 describe("the weekly email", () => {
   const token = "abcdefghijklmnopqrstuvwxyz012345";
@@ -316,15 +320,15 @@ describe("the weekly email", () => {
     expect(mail.to).toBe("teacher@example.com");
     for (const body of [mail.text, mail.html!]) {
       expect(body).toContain("Hi Maria,");
-      expect(body).toMatch(/Last week you made (&quot;|")Booking a doctor/);
+      expect(body).toMatch(/Last week you set up (&quot;|")Booking a doctor/);
+      expect(body).not.toContain("Last week you made");
       expect(body).toContain("their next lesson takes about 2 minutes.");
       expect(body).toContain("Make Ken's next lesson");
       expect(body).toContain(`https://planwiseesl.com/api/next-class/go/${token}`);
       expect(body).toContain(`https://planwiseesl.com/api/next-class/stop/${token}`);
       expect(body).toContain("Teaching Ken on a different day? The link works whenever you're ready.");
-      expect(body).toContain("Dave");
-      expect(body).toContain("PlanWise ESL");
-      expect(body).toContain("You're getting this because you made a lesson for Ken on PlanWise ESL.");
+      expect(body).toContain(EXPECTED_SIGN_OFF);
+      expect(body).toContain("You're getting this because you set up a lesson for Ken on PlanWise ESL.");
     }
     expect(mail.html).toContain("background:#edc437");
   });
@@ -394,13 +398,13 @@ describe("the Day-2 attach-student email", () => {
     expect(mail.subject).toBe("Add a student so their next lesson builds on this one");
     for (const body of [mail.text, mail.html!]) {
       expect(body).toContain("Hi Maria,");
-      expect(body).toMatch(/A couple of days ago you made (&quot;|")Small talk at a conference/);
+      expect(body).toMatch(/Recently you made (&quot;|")Small talk at a conference/);
+      expect(body).not.toContain("A couple of days ago");
       expect(body).toContain("Add a student to this lesson");
       expect(body).toContain(`https://planwiseesl.com/api/next-class/attach-go/${token}`);
       expect(body).toContain(`https://planwiseesl.com/api/next-class/stop/${token}`);
       expect(body).toContain("we won't send this nudge again.");
-      expect(body).toContain("Dave");
-      expect(body).toContain("PlanWise ESL");
+      expect(body).toContain(EXPECTED_SIGN_OFF);
     }
   });
 
@@ -430,6 +434,7 @@ function fakeDb(rows: any[], attachRows: any[] = []) {
       calls.push({ text, values });
       if (text.includes("WITH teacher_student_lessons")) return { rows };
       if (text.includes("l.student_id IS NULL")) return { rows: attachRows };
+      if (text.includes("RETURNING id")) return { rows: [{ id: 1 }] };
       return { rows: [] };
     }),
   };
@@ -451,11 +456,22 @@ const attachRow = (over: Record<string, unknown> = {}) => ({
 describe("runNextClassEmails", () => {
   beforeEach(() => vi.spyOn(console, "log").mockImplementation(() => {}));
 
-  it("creates the tables, sends and records after the mail is accepted", async () => {
-    const db = fakeDb([row()]);
-    const send = vi.fn(async () => {});
+  it("creates the tables, records BEFORE sending, and then sends", async () => {
+    const events: string[] = [];
+    const baseDb = fakeDb([row()]);
+    const db = {
+      calls: baseDb.calls,
+      query: vi.fn(async (text: string, values?: unknown[]) => {
+        if (text.includes("INSERT INTO next_class_emails")) events.push("insert");
+        return baseDb.query(text, values);
+      }),
+    };
+    const send = vi.fn(async () => {
+      events.push("send");
+    });
     const result = await runNextClassEmails({ db, send, now: () => NOW, token: () => "tok" });
     expect(result).toEqual({ qualified: 1, sent: 1, failed: 0 });
+    expect(events).toEqual(["insert", "send"]);
     expect(db.calls.some((c) => c.text.includes("CREATE TABLE IF NOT EXISTS next_class_emails"))).toBe(true);
     expect(db.calls.some((c) => c.text.includes("CREATE TABLE IF NOT EXISTS attach_student_emails"))).toBe(true);
     expect(db.calls.some((c) => c.text.includes("CREATE TABLE IF NOT EXISTS next_class_email_optouts"))).toBe(true);
@@ -464,12 +480,36 @@ describe("runNextClassEmails", () => {
     expect(send).toHaveBeenCalledTimes(1);
   });
 
-  it("records nothing when sending fails, and carries on", async () => {
+  it("does not send if recording fails or hits a conflict", async () => {
+    const baseDb = fakeDb([row(), row({ teacher_id: 2, lesson_id: 101, student_id: 11 })]);
+    let insertCount = 0;
+    const db = {
+      calls: baseDb.calls,
+      query: vi.fn(async (text: string, values?: unknown[]) => {
+        if (text.includes("INSERT INTO next_class_emails")) {
+          insertCount++;
+          if (insertCount === 1) throw new Error("db write failed");
+          return { rows: [] }; // ON CONFLICT DO NOTHING
+        }
+        return baseDb.query(text, values);
+      }),
+    };
+    const send = vi.fn(async () => {});
+    const result = await runNextClassEmails({ db, send, now: () => NOW });
+    expect(result).toEqual({ qualified: 2, sent: 0, failed: 1 });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("marks failed sends with failed_at so they are not retried, and carries on", async () => {
     const db = fakeDb([row(), row({ teacher_id: 2, lesson_id: 101, student_id: 11 })]);
     const send = vi.fn().mockRejectedValueOnce(new Error("smtp down")).mockResolvedValueOnce(undefined);
-    const result = await runNextClassEmails({ db, send, now: () => NOW });
+    const tokens = ["tok1", "tok2"];
+    const result = await runNextClassEmails({ db, send, now: () => NOW, token: () => tokens.shift()! });
     expect(result).toEqual({ qualified: 2, sent: 1, failed: 1 });
-    expect(db.calls.filter((c) => c.text.includes("INSERT INTO next_class_emails"))).toHaveLength(1);
+    expect(db.calls.filter((c) => c.text.includes("INSERT INTO next_class_emails"))).toHaveLength(2);
+    const markFailed = db.calls.filter((c) => c.text.includes("UPDATE next_class_emails SET failed_at = now()"));
+    expect(markFailed).toHaveLength(1);
+    expect(markFailed[0].values).toEqual(["tok1"]);
   });
 
   it("logs counts only, with no addresses or names", async () => {
@@ -484,23 +524,51 @@ describe("runNextClassEmails", () => {
 describe("runAttachStudentEmails", () => {
   beforeEach(() => vi.spyOn(console, "log").mockImplementation(() => {}));
 
-  it("sends one nudge and records it in attach_student_emails after mail is accepted", async () => {
-    const db = fakeDb([], [attachRow()]);
-    const send = vi.fn(async () => {});
+  it("records in attach_student_emails BEFORE sending", async () => {
+    const events: string[] = [];
+    const baseDb = fakeDb([], [attachRow()]);
+    const db = {
+      calls: baseDb.calls,
+      query: vi.fn(async (text: string, values?: unknown[]) => {
+        if (text.includes("INSERT INTO attach_student_emails")) events.push("insert");
+        return baseDb.query(text, values);
+      }),
+    };
+    const send = vi.fn(async () => {
+      events.push("send");
+    });
     const result = await runAttachStudentEmails({ db, send, now: () => NOW, token: () => "atok" });
     expect(result).toEqual({ qualified: 1, sent: 1, failed: 0 });
+    expect(events).toEqual(["insert", "send"]);
     const insert = db.calls.find((c) => c.text.includes("INSERT INTO attach_student_emails"))!;
     expect(insert.values).toEqual([5, 200, "atok"]);
     expect(send).toHaveBeenCalledTimes(1);
   });
 
-  it("records nothing when sending fails and logs counts only", async () => {
+  it("does not send when insert fails", async () => {
+    const baseDb = fakeDb([], [attachRow()]);
+    const db = {
+      calls: baseDb.calls,
+      query: vi.fn(async (text: string, values?: unknown[]) => {
+        if (text.includes("INSERT INTO attach_student_emails")) throw new Error("db error");
+        return baseDb.query(text, values);
+      }),
+    };
+    const send = vi.fn(async () => {});
+    const result = await runAttachStudentEmails({ db, send, now: () => NOW });
+    expect(result).toEqual({ qualified: 1, sent: 0, failed: 1 });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("marks failed sends with failed_at so they are not retried and logs counts only", async () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
     const db = fakeDb([], [attachRow()]);
     const send = vi.fn().mockRejectedValueOnce(new Error("smtp down"));
-    const result = await runAttachStudentEmails({ db, send, now: () => NOW });
+    const result = await runAttachStudentEmails({ db, send, now: () => NOW, token: () => "atok" });
     expect(result).toEqual({ qualified: 1, sent: 0, failed: 1 });
-    expect(db.calls.some((c) => c.text.includes("INSERT INTO attach_student_emails"))).toBe(false);
+    expect(db.calls.some((c) => c.text.includes("INSERT INTO attach_student_emails"))).toBe(true);
+    const markFailed = db.calls.find((c) => c.text.includes("UPDATE attach_student_emails SET failed_at = now()"));
+    expect(markFailed?.values).toEqual(["atok"]);
     const lines = log.mock.calls.map((c) => String(c[0])).filter((l) => l.startsWith("[AttachStudentEmail]"));
     expect(lines).toEqual(["[AttachStudentEmail] qualified 1, sent 0, failed 1"]);
   });
@@ -526,6 +594,7 @@ describe("runScheduledNextClassEmails", () => {
         }
         if (text.includes("WITH teacher_student_lessons")) return { rows: [row()] };
         if (text.includes("l.student_id IS NULL")) return { rows: [attachRow()] };
+        if (text.includes("RETURNING id")) return { rows: [{ id: 1 }] };
         return { rows: [] };
       }),
     };
@@ -688,13 +757,15 @@ describe("routes", () => {
     expect(res.location).toBe("/dashboard#add-next-student");
   });
 
-  it("stop: opening the link only shows a button and changes nothing", async () => {
+  it("stop: opening the link only shows a button, avoids 'next lesson' wording, and changes nothing", async () => {
     const { handlers, calls } = setup({ token: [{ teacher_id: 7 }] });
     const res = fakeRes();
     await handlers.get("/api/next-class/stop/:token")!({ params: { token } }, res);
     expect(res.statusCode).toBe(200);
     expect(res.body).toContain('method="post"');
     expect(res.body).toContain(`action="/api/next-class/stop/${token}"`);
+    expect(res.body).toContain("Stop reminder emails from PlanWise ESL?");
+    expect(res.body).not.toContain("next lesson");
     expect(res.body).toContain("Stop these reminders");
     expect(calls).toHaveLength(0);
   });
