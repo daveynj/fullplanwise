@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { trackPublicLibraryEvent } from "@/lib/public-library-analytics";
 import { trackCta, trackEvent } from "@/lib/analytics";
+import { getPrerenderHubIntro } from "@/lib/prerender-hub-intro";
 import { lessonPath } from "@shared/lesson-url";
 import { Link, useRoute } from "wouter";
 import { libraryDesign, lessonDesign, freeLibraryTeachingGuide, freeLibraryFaq, soloLearnerAiGuide } from "@shared/lesson-pedagogy";
@@ -20,9 +21,11 @@ import {
   libraryIndexIntro,
   libraryLevelDescription,
   libraryLevelHeading,
-  libraryLevelIntro,
+  libraryLevelHubIntro,
   libraryLevelTitle,
+  libraryLevelTopicHubIntro,
   libraryTopicHeading,
+  libraryTopicHubIntro,
   libraryTopicTitle,
 } from "@shared/library-seo";
 import {
@@ -58,7 +61,7 @@ import {
 } from "lucide-react";
 import { filterPublicLessons, PUBLIC_LESSON_TAGS, PUBLIC_LESSON_TAG_DESCRIPTIONS, FEATURED_SEASONAL_TAGS, isPublicLessonTag, publicTags, type PublicLessonTag } from "@shared/public-lesson-tags";
 import type { LessonPreview } from "@shared/lesson-preview";
-import { LEVEL_TEACHING_NOTES, levelTopicDescription, levelTopicPath, levelTopicTitle, type CefrLevel } from "@shared/library-browse";
+import { hasLevelTopicPage, levelTopicCount, levelTopicCounts, levelTopicDescription, levelTopicPath, levelTopicTitle, themeHrefFor } from "@shared/library-browse";
 
 interface ThemeCardStyle {
   card: string;
@@ -221,7 +224,6 @@ const LEVEL_BADGE_STYLES: Record<string, string> = {
   C2: "bg-violet-700 hover:bg-violet-700",
 };
 
-const THEMES_SHOWN_FIRST = 6;
 const NEWEST_SHOWN = 3;
 const NEWEST_MIN_LIBRARY = 12;
 
@@ -385,7 +387,6 @@ export default function PublicLessonsIndexPage() {
   const [selectedTag, setSelectedTag] = useState<string>("all");
   const [selectedThemeLevel, setSelectedThemeLevel] = useState<string>("all");
   const [copiedAiPrompt, setCopiedAiPrompt] = useState(false);
-  const [showAllThemes, setShowAllThemes] = useState(false);
   const pendingFilterAction = useRef<{ level: string | undefined; delay: number } | null>(null);
 
   const copyAiPrompt = async () => {
@@ -403,21 +404,30 @@ export default function PublicLessonsIndexPage() {
     setSelectedThemeLevel("all");
   }, [activeTopic]);
 
+  const queryLevel = level && !activeTopic ? level : undefined;
   const { data, isLoading, isFetching, isSuccess, isError, error, refetch } = useQuery<{ lessons: LessonSummary[] }>({
-    queryKey: ["public-lesson-index", level ?? "all"],
+    queryKey: ["public-lesson-index", queryLevel ?? "all"],
     queryFn: async () => {
-      const res = await fetch(`/api/public-lesson-index${level ? `?level=${level}` : ""}`);
+      const res = await fetch(`/api/public-lesson-index${queryLevel ? `?level=${queryLevel}` : ""}`);
       if (!res.ok) throw new Error("Failed to load lessons");
       return res.json();
     },
   });
 
   const allLessons = data?.lessons ?? [];
+  const levelTopicMap = useMemo(() => levelTopicCounts(allLessons), [allLessons]);
   const lessons = useMemo(() => {
     if (!activeTopic) return allLessons;
-    return allLessons.filter((l) => publicTags(l.tags).includes(activeTopic));
-  }, [allLessons, activeTopic]);
-  const levelName = level ? LEVEL_NAMES[level] : "";
+    return allLessons.filter((l) => (!level || l.cefrLevel === level) && publicTags(l.tags).includes(activeTopic));
+  }, [allLessons, level, activeTopic]);
+
+  const levelThemeLinks = useMemo(() => {
+    if (!level) return [];
+    return (Object.keys(PUBLIC_LESSON_TAGS) as PublicLessonTag[])
+      .map((tag) => [tag, levelTopicCount(levelTopicMap, level, tag)] as const)
+      .filter(([tag, count]) => count > 0 && tag !== activeTopic)
+      .sort((a, b) => b[1] - a[1] || PUBLIC_LESSON_TAGS[a[0]].localeCompare(PUBLIC_LESSON_TAGS[b[0]]));
+  }, [level, levelTopicMap, activeTopic]);
 
   const availableCategories = useMemo(() => {
     const counts = new Map<string, number>();
@@ -516,6 +526,14 @@ export default function PublicLessonsIndexPage() {
   // The index arrives newest first. In a small library this row would only repeat the list.
   const newestLessons = useMemo(() => (lessons.length > NEWEST_MIN_LIBRARY ? lessons.slice(0, NEWEST_SHOWN) : []), [lessons]);
 
+  const isMainIndex = !level && !activeTopic;
+  const canonicalPath = level && activeTopic
+    ? levelTopicPath(level, activeTopic)
+    : activeTopic
+      ? `/esl-lessons/topics/${activeTopic}`
+      : level
+        ? `/esl-lessons/${level.toLowerCase()}`
+        : "/esl-lessons";
   const heading = level && activeTopic
     ? levelTopicTitle(level, activeTopic)
     : activeTopic
@@ -523,13 +541,14 @@ export default function PublicLessonsIndexPage() {
       : level
         ? libraryLevelHeading(level)
         : LIBRARY_INDEX_HEADING;
-  const intro = level && activeTopic
-    ? `${lessons.length} free ${level} (${levelName.toLowerCase()}) ESL conversation lessons about ${PUBLIC_LESSON_TAGS[activeTopic].toLowerCase()}, ready to teach with no login. ${LEVEL_TEACHING_NOTES[level as CefrLevel] ?? ""} ${libraryDesign}`
+  const computedIntro = level && activeTopic
+    ? libraryLevelTopicHubIntro(level, activeTopic, lessons.length)
     : activeTopic
-      ? `${PUBLIC_LESSON_TAG_DESCRIPTIONS[activeTopic]} ${libraryDesign}`
+      ? libraryTopicHubIntro(activeTopic, lessons)
       : level
-        ? `${libraryLevelIntro(level)} ${libraryDesign}`
+        ? libraryLevelHubIntro(level, lessons.length)
         : `${libraryIndexIntro()} ${libraryDesign}`;
+  const intro = !isSuccess ? (getPrerenderHubIntro(canonicalPath) ?? computedIntro) : computedIntro;
 
   const renderCard = (lesson: LessonSummary) => (
     <LessonCard
@@ -569,15 +588,7 @@ export default function PublicLessonsIndexPage() {
                 ? libraryLevelDescription(level, lessons.length)
                 : libraryIndexDescription(lessons.length)
         }
-        canonicalUrl={
-          level && activeTopic
-            ? levelTopicPath(level, activeTopic)
-            : activeTopic
-              ? `/esl-lessons/topics/${activeTopic}`
-              : level
-                ? `/esl-lessons/${level.toLowerCase()}`
-                : "/esl-lessons"
-        }
+        canonicalUrl={canonicalPath}
         // Only when the data really came back empty. A failed or pending request
         // (e.g. a crawler that can't fetch the API) must not noindex the page.
         noindex={isSuccess && lessons.length === 0}
@@ -606,7 +617,7 @@ export default function PublicLessonsIndexPage() {
           <h1 className="text-3xl md:text-4xl font-bold text-brand-navy mb-3" data-testid="text-lessons-title">
             {heading}
           </h1>
-          <p className="text-base md:text-lg text-slate-600 mb-3 max-w-3xl">
+          <p className={`text-base md:text-lg text-slate-600 max-w-3xl ${isMainIndex ? "mb-3" : "mb-6"}`}>
             {intro}{" "}
             <Link
               href={lessonDesign.href}
@@ -615,12 +626,14 @@ export default function PublicLessonsIndexPage() {
               {lessonDesign.linkLabel}
             </Link>
           </p>
-          <a
-            href="#how-to-teach-free-lessons"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-navy hover:text-amber-700 mb-6 underline decoration-brand-yellow decoration-2 underline-offset-4"
-          >
-            How to teach any free lesson (30- &amp; 60-min teacher guide) ↓
-          </a>
+          {isMainIndex && (
+            <a
+              href="#how-to-teach-free-lessons"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-navy hover:text-amber-700 mb-6 underline decoration-brand-yellow decoration-2 underline-offset-4"
+            >
+              How to teach any free lesson (30- &amp; 60-min teacher guide) ↓
+            </a>
+          )}
 
           {/* Search + CEFR Level + Category Controls */}
           <div className="rounded-2xl bg-white border border-slate-200 p-4 md:p-5 shadow-sm mb-3 space-y-4 lg:sticky lg:top-[6.75rem] lg:z-30">
@@ -650,7 +663,36 @@ export default function PublicLessonsIndexPage() {
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 mr-1">
                 CEFR Level:
               </span>
-              {activeTopic ? (
+              {activeTopic && level ? (
+                <>
+                  <Link href={`/esl-lessons/topics/${activeTopic}`}>
+                    <Button variant="outline" size="sm">
+                      All levels
+                    </Button>
+                  </Link>
+                  {LEVELS.map((lv) => {
+                    if (lv === level) {
+                      return (
+                        <Button key={lv} type="button" variant="default" size="sm" aria-current="page">
+                          {lv} {LEVEL_NAMES[lv]} ({lessons.length})
+                        </Button>
+                      );
+                    }
+                    if (!hasLevelTopicPage(levelTopicMap, lv, activeTopic)) return null;
+                    const count = levelTopicCount(levelTopicMap, lv, activeTopic);
+                    return (
+                      <Link key={lv} href={levelTopicPath(lv, activeTopic)}>
+                        <Button variant="outline" size="sm">
+                          {lv} {LEVEL_NAMES[lv]} ({count})
+                        </Button>
+                      </Link>
+                    );
+                  })}
+                  <Link href="/esl-lessons" className="ml-auto text-xs font-semibold text-brand-navy hover:text-amber-700 underline">
+                    ← All free lessons
+                  </Link>
+                </>
+              ) : activeTopic ? (
                 <>
                   <Button
                     type="button"
@@ -663,6 +705,15 @@ export default function PublicLessonsIndexPage() {
                   {LEVELS.map((lv) => {
                     const count = lessons.filter((l) => l.cefrLevel === lv).length;
                     if (!count) return null;
+                    if (hasLevelTopicPage(levelTopicMap, lv, activeTopic)) {
+                      return (
+                        <Link key={lv} href={levelTopicPath(lv, activeTopic)}>
+                          <Button variant="outline" size="sm">
+                            {lv} {LEVEL_NAMES[lv]} ({count})
+                          </Button>
+                        </Link>
+                      );
+                    }
                     return (
                       <Button
                         key={lv}
@@ -801,7 +852,7 @@ export default function PublicLessonsIndexPage() {
                 <span className="text-xs font-medium text-slate-600">Dedicated collections across CEFR A1–C2</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {(showAllThemes ? availableTags : availableTags.slice(0, THEMES_SHOWN_FIRST)).map(([tag, count]) => {
+                {availableTags.map(([tag, count]) => {
                   const isSeasonal = FEATURED_SEASONAL_TAGS.includes(tag);
                   const themeStyle = THEME_CARD_STYLES[tag];
                   const Icon = themeStyle.icon;
@@ -841,14 +892,27 @@ export default function PublicLessonsIndexPage() {
                   );
                 })}
               </div>
-              {availableTags.length > THEMES_SHOWN_FIRST && (
-                <div className="mt-4 text-center">
-                  <Button type="button" variant="outline" size="sm" aria-expanded={showAllThemes} onClick={() => setShowAllThemes(!showAllThemes)}>
-                    <ChevronDown className={`h-4 w-4 mr-1 transition-transform ${showAllThemes ? "rotate-180" : ""}`} aria-hidden="true" />
-                    {showAllThemes ? "Show fewer themes" : `Show all ${availableTags.length} themes`}
-                  </Button>
-                </div>
-              )}
+            </section>
+          )}
+
+          {level && !hasActiveFilters && levelThemeLinks.length > 0 && (
+            <section className="mb-8" aria-label={activeTopic ? `Other ${level} themes` : `Browse ${level} Lessons by Theme`}>
+              <h2 className="text-lg font-bold text-brand-navy mb-3">
+                {activeTopic ? `Other ${level} themes` : `Browse ${level} Lessons by Theme`}
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                {levelThemeLinks.map(([tag, count]) => (
+                  <Link
+                    key={tag}
+                    href={themeHrefFor(levelTopicMap, level, tag)}
+                    onClick={() => trackPublicLibraryEvent("public_library_theme_clicked", { tag, category: "", level, resultCount: count })}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-brand-navy shadow-sm transition-colors hover:border-brand-yellow hover:bg-amber-50/70"
+                  >
+                    <span>{PUBLIC_LESSON_TAGS[tag]}</span>
+                    <span className="text-xs text-slate-500">({count})</span>
+                  </Link>
+                ))}
+              </div>
             </section>
           )}
 
@@ -911,13 +975,18 @@ export default function PublicLessonsIndexPage() {
                 LEVELS.map((lv) => {
                   const inLevel = filteredLessons.filter((l) => l.cefrLevel === lv);
                   if (inLevel.length === 0) return null;
+                  const toLevelTopic = !!activeTopic && hasLevelTopicPage(levelTopicMap, lv, activeTopic);
+                  const headingHref = toLevelTopic ? levelTopicPath(lv, activeTopic!) : `/esl-lessons/${lv.toLowerCase()}`;
+                  const headingLabel = toLevelTopic
+                    ? `${PUBLIC_LESSON_TAGS[activeTopic!]} lessons`
+                    : LEVEL_NAMES[lv];
                   return (
                     <section key={lv} className="mb-12">
                       <div className="flex items-center justify-between mb-4 pb-3 border-b-2 border-slate-200">
                         <h2 className="text-2xl font-bold text-brand-navy">
-                          <Link href={`/esl-lessons/${lv.toLowerCase()}`} className="inline-flex items-center gap-3 hover:underline">
+                          <Link href={headingHref} className="inline-flex items-center gap-3 hover:underline">
                             <span className={`inline-flex h-9 min-w-[2.75rem] items-center justify-center rounded-lg px-2 text-base text-white ${LEVEL_BADGE_STYLES[lv]}`}>{lv}</span>
-                            {LEVEL_NAMES[lv]}
+                            {headingLabel}
                           </Link>
                         </h2>
                         <span className="text-sm text-slate-500">
@@ -932,110 +1001,130 @@ export default function PublicLessonsIndexPage() {
             </>
           )}
 
-          <section
-            id="how-to-teach-free-lessons"
-            className="mt-14 rounded-2xl bg-white border border-slate-200 p-6 md:p-8 shadow-sm"
-          >
-            <h2 className="text-2xl font-bold text-brand-navy mb-2">
-              {freeLibraryTeachingGuide.heading}
-            </h2>
-            <p className="text-slate-600 mb-6 max-w-3xl">
-              {freeLibraryTeachingGuide.intro}
-            </p>
-            <div className="overflow-x-auto rounded-lg border border-slate-200">
-              <table className="w-full border-collapse text-sm text-left">
-                <thead>
-                  <tr className="bg-brand-navy text-white">
-                    <th scope="col" className="px-4 py-3 font-semibold">Lesson Stage</th>
-                    <th scope="col" className="px-4 py-3 font-semibold whitespace-nowrap">30-Min Class</th>
-                    <th scope="col" className="px-4 py-3 font-semibold whitespace-nowrap">50–60 Min Class</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">How to Teach It</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {freeLibraryTeachingGuide.stages.map((item) => (
-                    <tr key={item.stage} className="border-t border-slate-200">
-                      <td className="px-4 py-3 font-semibold text-brand-navy whitespace-nowrap">{item.stage}</td>
-                      <td className="px-4 py-3 text-slate-700 whitespace-nowrap">{item.min30}</td>
-                      <td className="px-4 py-3 text-slate-700 whitespace-nowrap">{item.min60}</td>
-                      <td className="px-4 py-3 text-slate-600">{item.howToTeach}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section
-            id={freeLessonLicence.id}
-            className="mt-8 rounded-2xl bg-white border border-slate-200 p-6 md:p-8 shadow-sm"
-          >
-            <h2 className="text-2xl font-bold text-brand-navy mb-2">{freeLessonLicence.heading}</h2>
-            <p className="text-slate-600 max-w-3xl">{freeLessonLicence.text}</p>
-          </section>
-
-          <section
-            id="self-study-with-ai"
-            className="mt-8 rounded-2xl bg-amber-50/60 border border-amber-200 p-6 md:p-8 shadow-sm"
-          >
-            <h2 className="text-2xl font-bold text-brand-navy mb-2">
-              {soloLearnerAiGuide.heading}
-            </h2>
-            <p className="text-slate-700 mb-4 max-w-3xl">
-              {soloLearnerAiGuide.intro}
-            </p>
-            <ol className="list-decimal list-inside space-y-1.5 text-sm text-slate-700 mb-4">
-              {soloLearnerAiGuide.steps.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-            <div className="rounded-xl border border-amber-200 bg-white p-4 font-mono text-xs leading-relaxed text-slate-800 mb-4">
-              {soloLearnerAiGuide.prompt}
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button type="button" variant="outline" onClick={() => void copyAiPrompt()} className="bg-white">
-                {copiedAiPrompt ? <Check className="mr-2 h-4 w-4 text-emerald-600" /> : <Copy className="mr-2 h-4 w-4" />}
-                {copiedAiPrompt ? "Copied AI Tutor Prompt" : "Copy AI Tutor Prompt"}
-              </Button>
-            </div>
-            <p className="mt-3 text-xs text-slate-600 leading-relaxed max-w-3xl">
-              {soloLearnerAiGuide.modelTip}
-            </p>
-            <p className="mt-2.5 text-xs text-slate-700 leading-relaxed max-w-3xl">
-              {soloLearnerAiGuide.liveTeacherPrefix}
-              <a
-                href={soloLearnerAiGuide.liveTeacherHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackCta("self-study-with-ai", "Book 1-on-1 with Dave")}
-                className="font-medium text-brand-navy underline decoration-brand-yellow decoration-2 underline-offset-2 hover:text-amber-700"
+          {isMainIndex ? (
+            <>
+              <section
+                id="how-to-teach-free-lessons"
+                className="mt-14 rounded-2xl bg-white border border-slate-200 p-6 md:p-8 shadow-sm"
               >
-                {soloLearnerAiGuide.liveTeacherLinkLabel}
-              </a>
-              .
-            </p>
-          </section>
-
-          <section
-            id="free-library-faq"
-            className="mt-8 rounded-2xl bg-white border border-slate-200 p-6 md:p-8 shadow-sm"
-          >
-            <h2 className="text-2xl font-bold text-brand-navy mb-5">
-              Frequently Asked Questions
-            </h2>
-            <div className="space-y-5">
-              {freeLibraryFaq.map((item) => (
-                <div key={item.question} className="border-b border-slate-100 last:border-b-0 pb-4 last:pb-0">
-                  <h3 className="text-base font-semibold text-brand-navy mb-1.5">
-                    {item.question}
-                  </h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">
-                    {item.answer}
-                  </p>
+                <h2 className="text-2xl font-bold text-brand-navy mb-2">
+                  {freeLibraryTeachingGuide.heading}
+                </h2>
+                <p className="text-slate-600 mb-6 max-w-3xl">
+                  {freeLibraryTeachingGuide.intro}
+                </p>
+                <div className="overflow-x-auto rounded-lg border border-slate-200">
+                  <table className="w-full border-collapse text-sm text-left">
+                    <thead>
+                      <tr className="bg-brand-navy text-white">
+                        <th scope="col" className="px-4 py-3 font-semibold">Lesson Stage</th>
+                        <th scope="col" className="px-4 py-3 font-semibold whitespace-nowrap">30-Min Class</th>
+                        <th scope="col" className="px-4 py-3 font-semibold whitespace-nowrap">50–60 Min Class</th>
+                        <th scope="col" className="px-4 py-3 font-semibold">How to Teach It</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {freeLibraryTeachingGuide.stages.map((item) => (
+                        <tr key={item.stage} className="border-t border-slate-200">
+                          <td className="px-4 py-3 font-semibold text-brand-navy whitespace-nowrap">{item.stage}</td>
+                          <td className="px-4 py-3 text-slate-700 whitespace-nowrap">{item.min30}</td>
+                          <td className="px-4 py-3 text-slate-700 whitespace-nowrap">{item.min60}</td>
+                          <td className="px-4 py-3 text-slate-600">{item.howToTeach}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
-              ))}
-            </div>
-          </section>
+              </section>
+
+              <section
+                id={freeLessonLicence.id}
+                className="mt-8 rounded-2xl bg-white border border-slate-200 p-6 md:p-8 shadow-sm"
+              >
+                <h2 className="text-2xl font-bold text-brand-navy mb-2">{freeLessonLicence.heading}</h2>
+                <p className="text-slate-600 max-w-3xl">{freeLessonLicence.text}</p>
+              </section>
+
+              <section
+                id="self-study-with-ai"
+                className="mt-8 rounded-2xl bg-amber-50/60 border border-amber-200 p-6 md:p-8 shadow-sm"
+              >
+                <h2 className="text-2xl font-bold text-brand-navy mb-2">
+                  {soloLearnerAiGuide.heading}
+                </h2>
+                <p className="text-slate-700 mb-4 max-w-3xl">
+                  {soloLearnerAiGuide.intro}
+                </p>
+                <ol className="list-decimal list-inside space-y-1.5 text-sm text-slate-700 mb-4">
+                  {soloLearnerAiGuide.steps.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+                <div className="rounded-xl border border-amber-200 bg-white p-4 font-mono text-xs leading-relaxed text-slate-800 mb-4">
+                  {soloLearnerAiGuide.prompt}
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button type="button" variant="outline" onClick={() => void copyAiPrompt()} className="bg-white">
+                    {copiedAiPrompt ? <Check className="mr-2 h-4 w-4 text-emerald-600" /> : <Copy className="mr-2 h-4 w-4" />}
+                    {copiedAiPrompt ? "Copied AI Tutor Prompt" : "Copy AI Tutor Prompt"}
+                  </Button>
+                </div>
+                <p className="mt-3 text-xs text-slate-600 leading-relaxed max-w-3xl">
+                  {soloLearnerAiGuide.modelTip}
+                </p>
+                <p className="mt-2.5 text-xs text-slate-700 leading-relaxed max-w-3xl">
+                  {soloLearnerAiGuide.liveTeacherPrefix}
+                  <a
+                    href={soloLearnerAiGuide.liveTeacherHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackCta("self-study-with-ai", "Book 1-on-1 with Dave")}
+                    className="font-medium text-brand-navy underline decoration-brand-yellow decoration-2 underline-offset-2 hover:text-amber-700"
+                  >
+                    {soloLearnerAiGuide.liveTeacherLinkLabel}
+                  </a>
+                  .
+                </p>
+              </section>
+
+              <section
+                id="free-library-faq"
+                className="mt-8 rounded-2xl bg-white border border-slate-200 p-6 md:p-8 shadow-sm"
+              >
+                <h2 className="text-2xl font-bold text-brand-navy mb-5">
+                  Frequently Asked Questions
+                </h2>
+                <div className="space-y-5">
+                  {freeLibraryFaq.map((item) => (
+                    <div key={item.question} className="border-b border-slate-100 last:border-b-0 pb-4 last:pb-0">
+                      <h3 className="text-base font-semibold text-brand-navy mb-1.5">
+                        {item.question}
+                      </h3>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        {item.answer}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </>
+          ) : (
+            <p className="mt-10 text-sm text-slate-600">
+              Every lesson is free to open and teach with no login (
+              <a href="/esl-lessons#how-to-teach-free-lessons" className="font-medium text-brand-navy underline underline-offset-2 hover:text-amber-700">
+                30- &amp; 60-minute teaching guide
+              </a>
+              {" · "}
+              <a href={freeLessonLicence.path} className="font-medium text-brand-navy underline underline-offset-2 hover:text-amber-700">
+                free lesson licence
+              </a>
+              {" · "}
+              <a href="/esl-lessons#free-library-faq" className="font-medium text-brand-navy underline underline-offset-2 hover:text-amber-700">
+                FAQ
+              </a>
+              ).
+            </p>
+          )}
 
           <div className="mt-12 rounded-2xl bg-brand-navy text-white p-6 md:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div>

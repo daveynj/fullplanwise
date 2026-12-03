@@ -381,6 +381,7 @@ export default function FullScreenLessonPage() {
             )}
             {parsedContent && (
               <LessonContent
+                key={lesson.id}
                 content={parsedContent}
                 vocabularyCta={showPublicLessonPromos && showExtras ? <VocabFlashcardCTA href={vocabularySignupHref} /> : undefined}
                 stageIds={classMode ? classStages : undefined}

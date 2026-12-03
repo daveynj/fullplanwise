@@ -402,6 +402,7 @@ describe("injectLessonPrerender: lesson pages", () => {
     expect(html).not.toContain("PRIVATE");
     expect(html).toContain("Make this lesson for your student");
     expect(html).toContain("/auth?register=true&amp;source=library-lesson&amp;redirect=");
+    expect(doc.querySelector("aside.lp-remix a")?.getAttribute("rel")).toBe("nofollow");
     expect(html).toContain("Mark lessons complete from a student's page");
   });
 
@@ -533,11 +534,12 @@ describe("injectLessonPrerender: browse pages", () => {
 
     const topicHtml = (await injectLessonPrerender(TEMPLATE, "/esl-lessons/topics/holidays"))!;
     expect(topicHtml).toContain("Free Holidays &amp; Celebrations ESL Lesson Plans (A1–C2)");
+    expect(topicHtml).toContain("1 free holidays &amp; celebrations ESL lesson at B1.");
     expect(topicHtml).toContain("Job Interviews");
     expect(topicHtml).not.toContain("Ordering Food");
     expect(topicHtml).toContain('<link rel="canonical" href="https://planwiseesl.com/esl-lessons/topics/holidays" />');
     expect(topicHtml).toContain('"CollectionPage"');
-    expect(topicHtml).toContain('"FAQPage"');
+    expect(topicHtml).not.toContain('"FAQPage"');
     expect(topicHtml).toContain('"BreadcrumbList"');
 
     expect(await injectLessonPrerender(TEMPLATE, "/esl-lessons/topics/not-a-real-theme")).toBeNull();
@@ -545,6 +547,31 @@ describe("injectLessonPrerender: browse pages", () => {
     getPublicLessonSummaries.mockResolvedValue([]);
     const emptyTopic = (await injectLessonPrerender(TEMPLATE, "/esl-lessons/topics/holidays"))!;
     expect(emptyTopic).toContain("noindex, nofollow");
+  });
+
+  it("keeps the teaching guide, licence, AI prompt and FAQ only on /esl-lessons, not on level, theme or level-by-theme hubs", async () => {
+    const tagged = [
+      { ...summaries[0], id: 10, cefrLevel: "B1", tags: ["work"] },
+      { ...summaries[0], id: 11, cefrLevel: "B1", tags: ["work"] },
+      { ...summaries[0], id: 12, cefrLevel: "B1", tags: ["work"] },
+      { ...summaries[1], id: 13, cefrLevel: "A2", tags: ["work"] },
+    ];
+    getPublicLessonSummaries.mockResolvedValue(tagged);
+
+    const indexHtml = (await injectLessonPrerender(TEMPLATE, "/esl-lessons"))!;
+    for (const marker of ['id="how-to-teach-free-lessons"', `id="${freeLessonLicence.id}"`, 'id="self-study-with-ai"', 'id="free-library-faq"', '"FAQPage"']) {
+      expect(indexHtml).toContain(marker);
+    }
+
+    for (const path of ["/esl-lessons/b1", "/esl-lessons/topics/work", "/esl-lessons/b1/topics/work"]) {
+      const hubHtml = (await injectLessonPrerender(TEMPLATE, path))!;
+      for (const marker of ['id="how-to-teach-free-lessons"', `id="${freeLessonLicence.id}"`, 'id="self-study-with-ai"', 'id="free-library-faq"', '"FAQPage"']) {
+        expect(hubHtml, `${path} should omit ${marker}`).not.toContain(marker);
+      }
+      expect(hubHtml, path).toContain('href="/esl-lessons#how-to-teach-free-lessons"');
+      expect(hubHtml, path).toContain(`href="${freeLessonLicence.path}"`);
+      expect(hubHtml, path).toContain('href="/esl-lessons#free-library-faq"');
+    }
   });
 });
 
@@ -791,6 +818,18 @@ describe("CollectionPage free-access and dual-audience metadata", () => {
     expect(html).toContain("Model tip:");
     expect(html).toContain("AI is great for solo practice between classes");
     expect(html).toContain('href="https://speakwithdave.com"');
+  });
+
+  it("exposes data-hub-intro on prerendered hub pages so the client renders the same intro on first paint", async () => {
+    getPublicLessonSummaries.mockResolvedValue([
+      { ...baseLesson, id: 1, publicSlug: "travel-plans", publicLevel: "b1", tags: ["travel"] },
+      { ...baseLesson, id: 2, publicSlug: "office-talk", publicLevel: "b1", tags: ["work"] },
+    ]);
+    const html = await injectLessonPrerender(TEMPLATE, "/esl-lessons/b1");
+    const doc = new DOMParser().parseFromString(html!, "text/html");
+    const introEl = doc.querySelector("#lesson-prerender [data-hub-intro]");
+    expect(introEl).not.toBeNull();
+    expect(introEl!.getAttribute("data-hub-intro")).toContain("2 free B1 (intermediate) ESL conversation lessons");
   });
 });
 

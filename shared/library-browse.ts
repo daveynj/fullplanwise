@@ -143,6 +143,18 @@ function levelsByDistance(level: string): CefrLevel[] {
     });
 }
 
+/**
+ * Deterministically takes up to `count` items from `pool` starting at
+ * `startIndex` (wrapping around), so different lessons link to different
+ * slices of a large pool instead of every lesson linking only to the newest.
+ */
+function pickRotated<T>(pool: readonly T[], count: number, startIndex: number): T[] {
+  if (count <= 0 || pool.length === 0) return [];
+  if (pool.length <= count) return [...pool];
+  const offset = ((startIndex % pool.length) + pool.length) % pool.length;
+  return [...pool.slice(offset), ...pool.slice(0, offset)].slice(0, count);
+}
+
 export function relatedLessonGroups<L extends BrowsableLesson>(
   lesson: BrowsableLesson,
   all: readonly L[],
@@ -151,19 +163,31 @@ export function relatedLessonGroups<L extends BrowsableLesson>(
   const level = lesson.cefrLevel.toUpperCase();
   const myTags = publicTags(lesson.tags);
   const shares = (l: BrowsableLesson) => publicTags(l.tags).some((t) => myTags.includes(t));
-  const others = all.filter((l) => l && l.id !== lesson.id);
 
+  const allAtLevel = all.filter((l) => l && l.cefrLevel.toUpperCase() === level);
+  const levelPos = allAtLevel.findIndex((l) => l.id === lesson.id);
+  const allSameTheme = allAtLevel.filter(shares);
+  const sameThemePos = allSameTheme.findIndex((l) => l.id === lesson.id);
+
+  const others = all.filter((l) => l && l.id !== lesson.id);
   const atLevel = others.filter((l) => l.cefrLevel.toUpperCase() === level);
   const sameTheme = atLevel.filter(shares);
   const rest = atLevel.filter((l) => !shares(l));
-  const sameLevel = [...sameTheme, ...rest].slice(0, max);
+
+  const pickedSameTheme = pickRotated(sameTheme, max, sameThemePos >= 0 ? sameThemePos : lesson.id);
+  const pickedRest = pickRotated(rest, Math.max(0, max - pickedSameTheme.length), levelPos >= 0 ? levelPos : lesson.id);
+  const sameLevel = [...pickedSameTheme, ...pickedRest];
 
   const otherLevels: L[] = [];
   const mainTag = myTags[0];
   if (mainTag) {
+    const levelOffset = Math.max(0, CEFR_LEVEL_ORDER.indexOf(level as CefrLevel));
+    const baseOffset = (sameThemePos >= 0 ? sameThemePos : Math.abs(lesson.id)) + levelOffset;
     for (const lv of levelsByDistance(level)) {
-      const match = others.find((l) => l.cefrLevel.toUpperCase() === lv && publicTags(l.tags).includes(mainTag));
-      if (match) otherLevels.push(match);
+      const candidates = others.filter((l) => l.cefrLevel.toUpperCase() === lv && publicTags(l.tags).includes(mainTag));
+      if (candidates.length > 0) {
+        otherLevels.push(candidates[baseOffset % candidates.length]);
+      }
       if (otherLevels.length >= 4) break;
     }
   }

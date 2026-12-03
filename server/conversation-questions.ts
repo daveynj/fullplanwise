@@ -8,7 +8,7 @@ import {
   publicTags,
   type PublicLessonTag,
 } from '@shared/public-lesson-tags';
-import { escapeHtml as e, questionText, sectionsOf, lessonQuestionsPath, CEFR_LEVELS } from './lesson-prerender';
+import { escapeHtml as e, questionText, sectionsOf, hasRenderableSections, lessonQuestionsPath, CEFR_LEVELS } from './lesson-prerender';
 
 /**
  * "Conversation questions about <topic>" pages: /conversation-questions and
@@ -48,6 +48,8 @@ export interface ConversationQuestionPages {
   topics: Map<PublicLessonTag, string>;
   /** Sitemap entries: the hub plus every topic page that exists. */
   entries: Array<{ url: string; lastmod?: string }>;
+  /** Public lesson IDs that render zero sections (served noindex, excluded from sitemap). */
+  emptyLessonIds: Set<number>;
 }
 
 /** Warm-up and discussion (or speaking) questions of a lesson, in order, without repeats. */
@@ -195,7 +197,7 @@ function generateHref(tag: PublicLessonTag): string {
 }
 
 function ctaHtml(tag: PublicLessonTag): string {
-  return `<aside class="cta"><p>Teaching one student? Make a ${e(topicWord(tag))} lesson for them: type their first name and pick their level, in 1&ndash;2 minutes</p><a class="button" href="${e(generateHref(tag))}">Make a lesson</a></aside>`;
+  return `<aside class="cta"><p>Teaching one student? Make a ${e(topicWord(tag))} lesson for them: type their first name and pick their level, in 1&ndash;2 minutes</p><a class="button" href="${e(generateHref(tag))}" rel="nofollow">Make a lesson</a></aside>`;
 }
 
 function lessonBlockHtml({ lesson, questions }: LessonQuestions): string {
@@ -204,7 +206,7 @@ function lessonBlockHtml({ lesson, questions }: LessonQuestions): string {
 <h3>${e(lesson.title)}</h3>
 <ol>${questions.map((q) => `<li>${e(q)}</li>`).join('')}</ol>
 <p class="links"><a href="${e(lessonPath(lesson))}">Open the full free lesson (reading, 5 key words, exercises)</a>${
-    printable ? `<a href="${e(lessonQuestionsPath(lesson))}">Print these questions</a>` : ''
+    printable ? `<a href="${e(lessonQuestionsPath(lesson))}" rel="nofollow">Print these questions</a>` : ''
   }</p>
 </article>`;
 }
@@ -335,7 +337,7 @@ ${tags
   })
   .join('\n')}
 </ul>
-<aside class="cta"><p>Teaching one student? Type their first name, pick their level and a topic: a finished lesson in 1&ndash;2 minutes</p><a class="button" href="/auth?register=true&amp;source=questions&amp;redirect=${e(encodeURIComponent('/generate'))}">Make a lesson</a></aside>
+<aside class="cta"><p>Teaching one student? Type their first name, pick their level and a topic: a finished lesson in 1&ndash;2 minutes</p><a class="button" href="/auth?register=true&amp;source=questions&amp;redirect=${e(encodeURIComponent('/generate'))}" rel="nofollow">Make a lesson</a></aside>
 <p><a href="/esl-lessons">Browse all free lessons</a> &middot; <a href="/how-it-works">How PlanWise ESL works</a></p>`;
 
   return pageHtml({
@@ -358,6 +360,12 @@ export function buildConversationQuestionPages(lessons: readonly QuestionLesson[
   const groups = groupByTopic(lessons);
   const topics = new Map<PublicLessonTag, string>();
   const entries: ConversationQuestionPages['entries'] = [];
+  const emptyLessonIds = new Set<number>();
+  for (const lesson of lessons) {
+    if (lesson && lesson.isPublic === true && !hasRenderableSections(lesson.content)) {
+      emptyLessonIds.add(lesson.id);
+    }
+  }
   const latest = (items: LessonQuestions[]) =>
     items.map((x) => toDate(x.lesson.createdAt)).filter((d): d is string => !!d).sort().pop();
   for (const tag of Object.keys(PUBLIC_LESSON_TAGS) as PublicLessonTag[]) {
@@ -369,7 +377,7 @@ export function buildConversationQuestionPages(lessons: readonly QuestionLesson[
   if (topics.size) {
     entries.unshift({ url: CONVERSATION_QUESTIONS_PATH, lastmod: latest([...groups.values()].flat()) });
   }
-  return { hub: buildConversationQuestionsHubHtml(groups), topics, entries };
+  return { hub: buildConversationQuestionsHubHtml(groups), topics, entries, emptyLessonIds };
 }
 
 // ---------------------------------------------------------------------------
@@ -418,5 +426,15 @@ export async function getConversationQuestionSitemapEntries(): Promise<Array<{ u
   } catch (error) {
     console.error('Conversation questions sitemap entries unavailable:', error);
     return [];
+  }
+}
+
+/** Public lesson IDs that render zero sections (served noindex, so excluded from sitemap.xml). */
+export async function getEmptyPublicLessonIds(): Promise<Set<number>> {
+  try {
+    return (await loadPages()).emptyLessonIds;
+  } catch (error) {
+    console.error('Empty public lesson check unavailable for sitemap:', error);
+    return new Set();
   }
 }

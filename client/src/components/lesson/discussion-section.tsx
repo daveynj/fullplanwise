@@ -24,9 +24,11 @@ type DiscussionQuestion = LessonQuestionAnswer;
 
 interface DiscussionSectionProps {
   section?: LessonSection;
+  /** Keep the first discussion image eager only when Discussion is the first visible tab. */
+  eagerImages?: boolean;
 }
 
-export function DiscussionSection({ section }: DiscussionSectionProps) {
+export function DiscussionSection({ section, eagerImages = false }: DiscussionSectionProps) {
   if (!section) return <p>No discussion content available</p>;
 
   // Process discussion questions from the section
@@ -380,6 +382,8 @@ export function DiscussionSection({ section }: DiscussionSectionProps) {
                           <img 
                             src={lessonImageSrc(q) || undefined}
                             alt={`Illustration for discussion question`}
+                            loading={eagerImages && idx === 0 ? "eager" : "lazy"}
+                            decoding="async"
                             className="rounded-lg border border-indigo-200 shadow-sm max-w-full h-auto aspect-video object-cover"
                           />
                         ) : (

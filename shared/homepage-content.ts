@@ -148,6 +148,7 @@ export const showcase = {
   viewFullLabel: 'View Full Lesson',
   cta: 'Make your first lesson free',
   lessonId: 1768,
+  lessonPath: '/esl-lessons/b2/can-money-buy-happiness',
 };
 
 export const problem = {
@@ -516,6 +517,8 @@ export const footer = {
     { label: 'For Online Tutors', href: '/for/online-tutors' },
     { label: 'For Freelance Teachers', href: '/for/freelance-esl-teachers' },
     { label: 'For Language Schools', href: '/for/language-schools' },
+    { label: 'For New ESL Teachers', href: '/for/new-esl-teachers' },
+    { label: 'For Experienced ESL Teachers', href: '/for/experienced-esl-teachers' },
     { label: 'Pricing', href: '/pricing' },
     { label: 'Compare ESL Tools', href: '/compare' },
     { label: 'PlanWise vs ChatGPT', href: '/compare/chatgpt' },

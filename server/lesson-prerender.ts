@@ -24,13 +24,14 @@ import {
   libraryIndexIntro,
   libraryLevelDescription,
   libraryLevelHeading,
-  libraryLevelIntro,
+  libraryLevelHubIntro,
   libraryLevelTitle,
+  libraryLevelTopicHubIntro,
   libraryTopicHeading,
+  libraryTopicHubIntro,
   libraryTopicTitle,
 } from '@shared/library-seo';
 import {
-  LEVEL_TEACHING_NOTES,
   hasLevelTopicPage,
   levelTopicCount,
   levelTopicCounts,
@@ -527,8 +528,8 @@ export function buildLessonPageHtml(lesson: LessonForPrerender, sections: any[],
         <p class="lp-meta"><span class="lp-tag">CEFR ${e(level)}${levelName ? ` &middot; ${e(levelName)}` : ''}</span>${label ? `<span class="lp-tag">${e(label)}</span>` : ''}</p>
         <p class="lp-about"><strong>About this lesson:</strong> ${e(aboutLesson(lesson, sections))}</p>
       </header>
-      ${lesson.isPublic ? `<aside class="lp-cta lp-remix"><p>Teaching <strong>${e(lesson.title)}</strong> to one student? Make a lesson like this for your own student: type their first name, pick their level and a topic. PlanWise ESL remembers the words they learn.</p><p><a href="${e(publicLessonRemixHref(lesson.title, level, false))}">Make this lesson for your student</a></p></aside>` : ''}
-      ${lesson.isPublic && lesson.publicSlug && lesson.publicLevel ? `<p class="lp-print"><a href="${e(lessonQuestionsPath(lesson))}">Print just the discussion questions</a></p>` : ''}
+      ${lesson.isPublic ? `<aside class="lp-cta lp-remix"><p>Teaching <strong>${e(lesson.title)}</strong> to one student? Make a lesson like this for your own student: type their first name, pick their level and a topic. PlanWise ESL remembers the words they learn.</p><p><a href="${e(publicLessonRemixHref(lesson.title, level, false))}" rel="nofollow">Make this lesson for your student</a></p></aside>` : ''}
+      ${lesson.isPublic && lesson.publicSlug && lesson.publicLevel ? `<p class="lp-print"><a href="${e(lessonQuestionsPath(lesson))}" rel="nofollow">Print just the discussion questions</a></p>` : ''}
       ${lessonDesignHtml(lesson.content)}
       ${sectionsHtml(sections, lesson.isPublic ? { imagesForLessonId: lesson.id } : {})}
       ${lesson.isPublic ? `<p class="lp-licence"><strong>${e(freeLessonLicence.heading)}:</strong> ${e(freeLessonLicence.short)} <a href="${e(freeLessonLicence.path)}">What you can do with free lessons</a>.</p>` : ''}
@@ -664,6 +665,11 @@ ${discussionHtml}
 export function renderLessonQuestionsPage(lesson: LessonForPrerender | null | undefined): string | null {
   if (!lesson || !lesson.isPublic) return null;
   return buildLessonQuestionsHtml(lesson, sectionsOf(lesson.content));
+}
+
+/** True when a lesson renders at least one public section (matches prerenderLesson's noindex guard). */
+export function hasRenderableSections(content: unknown): boolean {
+  return sectionsHtml(sectionsOf(content)).trim() !== '';
 }
 
 async function prerenderLesson(template: string, id: number, preloaded?: unknown): Promise<string | null> {
@@ -849,7 +855,7 @@ export function buildLessonIndexHtml(
   topic?: PublicLessonTag,
   allLessonsForThemes?: LessonSummary[],
 ): string {
-  const levelName = level ? CEFR_LEVEL_NAMES[level] : '';
+  const isMainIndex = !level && !topic;
   const topicLabel = topic ? PUBLIC_LESSON_TAGS[topic] : '';
   const everything = allLessonsForThemes ?? lessons;
   const counts = levelTopicCounts(everything);
@@ -861,11 +867,11 @@ export function buildLessonIndexHtml(
         ? libraryLevelHeading(level)
         : LIBRARY_INDEX_HEADING;
   const intro = level && topic
-    ? `${lessons.length} free ${level} (${levelName.toLowerCase()}) ESL conversation lessons about ${topicLabel.toLowerCase()}, ready to teach with no login. ${LEVEL_TEACHING_NOTES[level as CefrLevel] ?? ''} ${libraryDesign}`
+    ? libraryLevelTopicHubIntro(level, topic, lessons.length)
     : topic
-      ? `${PUBLIC_LESSON_TAG_DESCRIPTIONS[topic]} ${libraryDesign}`
+      ? libraryTopicHubIntro(topic, lessons)
       : level
-        ? `${libraryLevelIntro(level)} ${libraryDesign}`
+        ? libraryLevelHubIntro(level, lessons.length)
         : `${libraryIndexIntro()} ${libraryDesign}`;
 
   let listing: string;
@@ -887,12 +893,14 @@ export function buildLessonIndexHtml(
     ? levelThemeLinksHtml(level, everything, topic)
     : topicLinksHtml(everything, topic);
 
-  const guideRows = freeLibraryTeachingGuide.stages
-    .map(
-      (s) => `<tr><td><strong>${e(s.stage)}</strong></td><td>${e(s.min30)}</td><td>${e(s.min60)}</td><td>${e(s.howToTeach)}</td></tr>`,
-    )
-    .join('\n        ');
-  const guideHtml = `<section id="how-to-teach-free-lessons">
+  let libraryReferenceHtml: string;
+  if (isMainIndex) {
+    const guideRows = freeLibraryTeachingGuide.stages
+      .map(
+        (s) => `<tr><td><strong>${e(s.stage)}</strong></td><td>${e(s.min30)}</td><td>${e(s.min60)}</td><td>${e(s.howToTeach)}</td></tr>`,
+      )
+      .join('\n        ');
+    const guideHtml = `<section id="how-to-teach-free-lessons">
       <h2>${e(freeLibraryTeachingGuide.heading)}</h2>
       <p>${e(freeLibraryTeachingGuide.intro)}</p>
       <table>
@@ -909,7 +917,7 @@ export function buildLessonIndexHtml(
         </tbody>
       </table>
     </section>`;
-  const soloAiHtml = `<section id="self-study-with-ai">
+    const soloAiHtml = `<section id="self-study-with-ai">
       <h2>${e(soloLearnerAiGuide.heading)}</h2>
       <p>${e(soloLearnerAiGuide.intro)}</p>
       <ol>${soloLearnerAiGuide.steps.map((s) => `<li>${e(s)}</li>`).join('')}</ol>
@@ -917,10 +925,20 @@ export function buildLessonIndexHtml(
       <p><small>${e(soloLearnerAiGuide.modelTip)}</small></p>
       <p><small>${e(soloLearnerAiGuide.liveTeacherPrefix)}<a href="${e(soloLearnerAiGuide.liveTeacherHref)}" rel="noopener noreferrer">${e(soloLearnerAiGuide.liveTeacherLinkLabel)}</a>.</small></p>
     </section>`;
-  const faqHtml = `<section id="free-library-faq">
+    const faqHtml = `<section id="free-library-faq">
       <h2>Frequently Asked Questions About Free ESL Lessons</h2>
       ${freeLibraryFaq.map((f) => `<h3>${e(f.question)}</h3><p>${e(f.answer)}</p>`).join('\n      ')}
     </section>`;
+    libraryReferenceHtml = `${guideHtml}
+    <section id="${e(freeLessonLicence.id)}">
+      <h2>${e(freeLessonLicence.heading)}</h2>
+      <p>${e(freeLessonLicence.text)}</p>
+    </section>
+    ${soloAiHtml}
+    ${faqHtml}`;
+  } else {
+    libraryReferenceHtml = `<p class="lp-meta">Every lesson is free to open and teach with no login (<a href="/esl-lessons#how-to-teach-free-lessons">30- &amp; 60-minute teaching guide</a> &middot; <a href="${e(freeLessonLicence.path)}">free lesson licence</a> &middot; <a href="/esl-lessons#free-library-faq">FAQ</a>).</p>`;
+  }
 
   const breadcrumb = level && topic
     ? `<a href="/">Home</a> &rsaquo; <a href="/esl-lessons">ESL Lessons</a> &rsaquo; <a href="/esl-lessons/${e(level.toLowerCase())}">${e(level)}</a> &rsaquo; ${e(topicLabel)}`
@@ -935,18 +953,12 @@ export function buildLessonIndexHtml(
   <main class="lp-main">
     <nav aria-label="Breadcrumb">${breadcrumb}</nav>
     <h1>${e(heading)}</h1>
-    <p>${e(intro)} <a href="${e(lessonDesign.href)}">${e(lessonDesign.linkLabel)}</a>.</p>
+    <p data-hub-intro="${e(intro)}">${e(intro)} <a href="${e(lessonDesign.href)}">${e(lessonDesign.linkLabel)}</a>.</p>
     ${levelLinksHtml(level, level ? topic : undefined, counts)}
     ${conversationQuestionsLinkHtml(level, topic, topicLabel)}
     ${themeSection}
     ${listing}
-    ${guideHtml}
-    <section id="${e(freeLessonLicence.id)}">
-      <h2>${e(freeLessonLicence.heading)}</h2>
-      <p>${e(freeLessonLicence.text)}</p>
-    </section>
-    ${soloAiHtml}
-    ${faqHtml}
+    ${libraryReferenceHtml}
     <aside class="lp-cta">
       <h2>Need a lesson on a different topic?</h2>
       <p>PlanWise ESL makes a complete lesson on any topic at any CEFR level in minutes. <a href="/auth?register=true&amp;source=${topic ? 'library-topic' : level ? 'library-level' : 'library-index'}">Sign up free</a>: type your student's first name, pick their level and a topic.</p>
@@ -1026,7 +1038,9 @@ async function prerenderLessonIndex(template: string, level?: string): Promise<s
       canonicalPath,
       indexable: hasLessons,
       ogType: 'website',
-      structuredData: hasLessons ? [itemList, faqSchema, breadcrumbSchema] : [],
+      structuredData: hasLessons
+        ? (level ? [itemList, breadcrumbSchema] : [itemList, faqSchema, breadcrumbSchema])
+        : [],
     },
     buildLessonIndexHtml(lessons, level, undefined, allLessons),
   );
@@ -1125,16 +1139,6 @@ async function prerenderTopicIndex(template: string, topic: PublicLessonTag): Pr
     },
   };
 
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: freeLibraryFaq.map((f) => ({
-      '@type': 'Question',
-      name: f.question,
-      acceptedAnswer: { '@type': 'Answer', text: f.answer },
-    })),
-  };
-
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -1153,7 +1157,7 @@ async function prerenderTopicIndex(template: string, topic: PublicLessonTag): Pr
       canonicalPath,
       indexable: hasLessons,
       ogType: 'website',
-      structuredData: hasLessons ? [itemList, faqSchema, breadcrumbSchema] : [],
+      structuredData: hasLessons ? [itemList, breadcrumbSchema] : [],
     },
     buildLessonIndexHtml(lessons, undefined, topic, allLessons),
   );

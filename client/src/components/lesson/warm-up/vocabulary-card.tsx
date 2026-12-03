@@ -267,6 +267,8 @@ export function VocabularyCard({ word }: VocabularyCardProps) {
               <img 
                 src={lessonImageSrc(word) || undefined}
                 alt={`Visual representation of ${word.word}`}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
             </div>
