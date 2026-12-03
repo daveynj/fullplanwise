@@ -9,18 +9,29 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
-import { CheckCircle2, ArrowLeft, Calendar, CreditCard, Sparkles, Loader2, Info } from "lucide-react";
+import { CheckCircle2, ArrowLeft, Calendar, CreditCard, Sparkles, Loader2, Info, Clock } from "lucide-react";
 
 interface SubscriptionDetails {
   tier: string;
   renewalDate?: string;
 }
 
-type SessionStatus = "checking" | "confirmed" | "unconfirmed";
+type SessionStatus = "checking" | "confirmed" | "pending" | "unconfirmed";
 
 const subscriptionTierMap: Record<string, { name: string }> = {
   'unlimited': { name: 'Unlimited Plan' },
 };
+
+async function fetchUserHasUnlimited(): Promise<boolean> {
+  try {
+    const res = await fetch("/api/user", { credentials: "include" });
+    if (!res.ok) return false;
+    const data = await res.json();
+    return data?.subscriptionTier === "unlimited";
+  } catch {
+    return false;
+  }
+}
 
 export default function SubscriptionSuccessPage() {
   const [, setLocation] = useLocation();
@@ -28,12 +39,44 @@ export default function SubscriptionSuccessPage() {
   const { toast } = useToast();
   const [subscriptionDetails, setSubscriptionDetails] = useState<SubscriptionDetails | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isRechecking, setIsRechecking] = useState<boolean>(false);
 
   // Extract session ID from URL
   const searchParams = new URLSearchParams(window.location.search);
   const sessionId = searchParams.get("session_id");
   const userId = user?.id;
   const [status, setStatus] = useState<SessionStatus>(sessionId ? "checking" : "unconfirmed");
+
+  const markConfirmed = () => {
+    setStatus("confirmed");
+    queryClient.invalidateQueries({ queryKey: ["/api/user"] });
+    // GA4 de-duplicates purchases by transaction_id, so a reload is not counted twice.
+    if (sessionId) {
+      trackEvent("purchase", {
+        transaction_id: sessionId,
+        currency: siteFacts.currency,
+        value: Number(siteFacts.priceValue),
+      });
+    }
+    toast({
+      title: "Subscription Activated",
+      description: "Your unlimited subscription has been activated.",
+      variant: "default",
+    });
+  };
+
+  const handleCheckAgain = async () => {
+    if (isRechecking) return;
+    setIsRechecking(true);
+    try {
+      const hasUnlimited = await fetchUserHasUnlimited();
+      if (hasUnlimited) {
+        markConfirmed();
+      }
+    } finally {
+      setIsRechecking(false);
+    }
+  };
 
   // Confirm the checkout session with the server before showing success
   useEffect(() => {
@@ -48,39 +91,47 @@ export default function SubscriptionSuccessPage() {
     let cancelled = false;
     setStatus("checking");
 
-    fetch("/api/subscriptions/fetch-session", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ sessionId }),
-    })
-      .then(async (res) => {
-        if (!res.ok) {
-          throw new Error(`Session check returned ${res.status}`);
+    (async () => {
+      try {
+        const res = await fetch("/api/subscriptions/fetch-session", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ sessionId }),
+        });
+
+        if (res.ok) {
+          await res.json().catch(() => null);
+          if (cancelled) return;
+          markConfirmed();
+          return;
         }
-        return res.json();
-      })
-      .then(() => {
+
+        // Refetch /api/user in case the subscription is already active
+        const hasUnlimited = await fetchUserHasUnlimited();
         if (cancelled) return;
-        setStatus("confirmed");
-        queryClient.invalidateQueries({ queryKey: ["/api/user"] });
-        // GA4 de-duplicates purchases by transaction_id, so a reload is not counted twice.
-        trackEvent("purchase", {
-          transaction_id: sessionId,
-          currency: siteFacts.currency,
-          value: Number(siteFacts.priceValue),
-        });
-        toast({
-          title: "Subscription Activated",
-          description: "Your unlimited subscription has been activated.",
-          variant: "default",
-        });
-      })
-      .catch(() => {
-        if (cancelled) return;
+        if (hasUnlimited) {
+          markConfirmed();
+          return;
+        }
+
+        if (res.status === 403) {
+          setStatus("pending");
+          return;
+        }
+
         setStatus("unconfirmed");
-      });
+      } catch {
+        const hasUnlimited = await fetchUserHasUnlimited();
+        if (cancelled) return;
+        if (hasUnlimited) {
+          markConfirmed();
+          return;
+        }
+        setStatus("unconfirmed");
+      }
+    })();
 
     return () => {
       cancelled = true;
@@ -137,6 +188,35 @@ export default function SubscriptionSuccessPage() {
                   <Button asChild variant="outline" className="min-w-[200px]">
                     <Link href="/">Back to Dashboard</Link>
                   </Button>
+                </CardContent>
+              </Card>
+            )}
+
+            {status === "pending" && (
+              <Card className="shadow-lg">
+                <CardHeader className="text-center pb-2">
+                  <Clock className="mx-auto h-12 w-12 text-primary mb-2" />
+                  <CardTitle className="text-2xl font-nunito">Payment Received</CardTitle>
+                  <CardDescription>
+                    Payment received. Your access is being set up and will appear shortly.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="text-center pt-4 space-y-4">
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <Button
+                      className="bg-primary hover:bg-primary/90 min-w-[200px]"
+                      onClick={handleCheckAgain}
+                      disabled={isRechecking}
+                    >
+                      {isRechecking ? "Checking..." : "Check again"}
+                    </Button>
+                    <Button asChild variant="outline" className="min-w-[200px]">
+                      <Link href="/">Back to Dashboard</Link>
+                    </Button>
+                  </div>
+                  <div className="text-sm text-gray-500 pt-2">
+                    <p>If you have any questions or need assistance, please contact support.</p>
+                  </div>
                 </CardContent>
               </Card>
             )}
