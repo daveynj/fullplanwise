@@ -134,7 +134,7 @@ export function PublicLessonStart({ lessonId, level, content, remixHref, questio
                 Teaching this to a regular?
               </h2>
               <p className="mt-0.5 text-sm text-slate-700">
-                Save it to their profile, free: their {wordCount} words are remembered, flashcards sit on their own page, and the next lesson builds on it.
+                Save it to their profile, free. After class, press &apos;We did this&apos; and their {wordCount} words are remembered.
               </p>
             </div>
             <div className="shrink-0">

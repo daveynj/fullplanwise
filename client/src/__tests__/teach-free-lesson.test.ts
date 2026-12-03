@@ -80,6 +80,27 @@ describe("signed-in teacher", () => {
     expect(onOpenPicker).toHaveBeenCalledOnce();
     expect(api.trackEvent).toHaveBeenCalledWith("teach_free_lesson_clicked", { lesson_id: 900, cefr_level: "B1", signed_in: true });
   });
+
+  it("shows a calm message without crashing when saving a second time returns 409", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({
+      message: "Maria already has this lesson.",
+      lessonId: 55,
+    }), { status: 409 }));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      render(withQueries(
+        h(TeachFreeLesson, { lessonId: 900, lessonPath: LESSON_PATH, title: "Robots at Work", level: "B1", signedIn: true, autoOpen: true }),
+        { targetWords: 5, students: [{ id: 5, name: "Maria", cefrLevel: "B1", lessonId: null, knownWords: 0 }] },
+      ));
+      const addButton = await screen.findByRole("button", { name: "Add for Maria" });
+      addButton.click();
+      const alert = await screen.findByRole("alert");
+      expect(alert.textContent).toBe("Maria already has this lesson.");
+      expect(screen.getByRole("dialog")).toBeTruthy();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe("known words", () => {

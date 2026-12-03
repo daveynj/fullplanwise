@@ -84,8 +84,7 @@ describe("PublicLessonStart", () => {
     expect(screen.queryByText("Make it for my student")).toBeNull();
     const box = screen.getByTestId("save-to-student-box");
     expect(box.textContent).toContain("Teaching this to a regular?");
-    expect(box.textContent).toContain("Save it to their profile, free:");
-    expect(box.textContent).toContain("5 words are remembered");
+    expect(box.textContent).toContain("Save it to their profile, free. After class, press 'We did this' and their 5 words are remembered.");
     expect(box.textContent).not.toMatch(/free for good|forever/i);
     expect(screen.getByText("Save to my student")).toBeTruthy();
     const remix = screen.getByTestId("public-lesson-remix-link");

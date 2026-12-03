@@ -402,7 +402,7 @@ export default function FullScreenLessonPage() {
       {/* Main content */}
       <main className="flex-1 overflow-y-auto bg-white">
         <div className="flex-1 overflow-y-auto p-3 sm:p-6">
-            {isLibraryVisit && showExtras && showWordSheetOffer && (
+            {isLibraryVisit && showExtras && !isFullScreen && showWordSheetOffer && (
               <WordSheetStudentOffer
                 wordCount={wordCount}
                 teach={saveToStudentButton}
@@ -447,7 +447,7 @@ export default function FullScreenLessonPage() {
                     onStart={() => document.getElementById("lesson-sections")?.scrollIntoView({ behavior: "smooth", block: "start" })}
                   />
                 ) : undefined}
-                saveToStudentNudge={isLibraryVisit && showExtras ? (
+                saveToStudentNudge={isLibraryVisit && showExtras && !isFullScreen ? (
                   <SaveToStudentNudge wordCount={wordCount} teach={saveToStudentButton} />
                 ) : undefined}
                 endOfLesson={!showExtras ? (
@@ -470,7 +470,7 @@ export default function FullScreenLessonPage() {
                 } : undefined}
               />
             )}
-            {user && isLibraryVisit && showExtras && (
+            {user && isLibraryVisit && showExtras && !isFullScreen && (
               <TeachFreeLessonDialog
                 lessonId={lesson.id}
                 title={lesson.title}

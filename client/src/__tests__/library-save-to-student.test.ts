@@ -173,4 +173,28 @@ describe("public library lesson: Save to my student", () => {
     expect(screen.queryByTestId("word-sheet-student-offer")).toBeNull();
     expect(screen.queryByTestId("button-download-json")).toBeNull();
   });
+
+  it("hides the nudge, word-sheet offer and student picker dialog in fullscreen mode", async () => {
+    auth.user = { id: 42, isAdmin: false };
+    renderPage("/esl-lessons/b1/robots-at-work?teach=1", publicLesson);
+
+    // Before fullscreen: nudge, dialog, and (after clicking Word sheet) offer are visible
+    await screen.findByRole("dialog");
+    expect(screen.getByTestId("save-to-student-nudge")).toBeTruthy();
+    fireEvent.click(screen.getByTestId("button-word-sheet-pdf"));
+    await screen.findByTestId("word-sheet-student-offer");
+
+    // Enter fullscreen
+    Object.defineProperty(document, "fullscreenElement", { configurable: true, value: document.documentElement });
+    fireEvent(document, new Event("fullscreenchange"));
+
+    await waitFor(() => {
+      expect(screen.queryByTestId("save-to-student-nudge")).toBeNull();
+      expect(screen.queryByTestId("word-sheet-student-offer")).toBeNull();
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    // Clean up mocked property
+    Object.defineProperty(document, "fullscreenElement", { configurable: true, value: null });
+  });
 });
