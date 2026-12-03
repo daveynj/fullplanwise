@@ -120,7 +120,13 @@ describe("We did this bar on the lesson page", () => {
   const LESSON_ID = 300;
 
   it("reuses the existing mark-done endpoint and explains that the next lesson can build on those words", async () => {
-    api.apiRequest.mockResolvedValue({ json: async () => ({ wordsAdded: 8 }) });
+    const writeText = vi.fn(async () => {});
+    Object.assign(navigator, { clipboard: { writeText } });
+    api.apiRequest.mockImplementation(async (_method: string, url: string) => {
+      if (url.endsWith("/status")) return { json: async () => ({ wordsAdded: 8 }) };
+      if (url.endsWith("/page/send")) return { json: async () => ({ path: "/s/abc123", created: false }) };
+      return { json: async () => ({}) };
+    });
 
     renderWithQuery(
       h(StudentLessonFinish, { lessonId: LESSON_ID, studentId: STUDENT_ID, variant: "lesson-bar" }),
@@ -131,9 +137,11 @@ describe("We did this bar on the lesson page", () => {
     );
 
     const bar = await screen.findByTestId("student-lesson-bar");
+    expect(bar.className).toContain("print:hidden");
     expect(bar.textContent).toContain("next lesson can build on those words");
     expect(bar.textContent).not.toContain("next lesson will build on those words");
     expect(bar.textContent).not.toMatch(/lesson planner|plan lessons|automatically/i);
+    expect(screen.queryByRole("button", { name: "Send Maria their page" })).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "We did this" }));
 
@@ -144,11 +152,19 @@ describe("We did this bar on the lesson page", () => {
     expect(screen.getByText(/five new words plus any idioms, phrasal verbs and expressions/i)).toBeTruthy();
     expect(bar.textContent).toContain("next lesson can build on those words");
     expect(bar.textContent).not.toMatch(/automatically|collocations/i);
-    expect(screen.getByRole("link", { name: /Make Maria’s next lesson/ }).getAttribute("href")).toBe("/generate?studentId=7");
+    const send = screen.getByRole("button", { name: "Send Maria their page" });
+    const next = screen.getByRole("link", { name: /Make Maria’s next lesson/ });
+    expect(send.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(next.getAttribute("href")).toBe("/generate?studentId=7");
     expect(api.invalidateQueries).toHaveBeenCalledWith({ queryKey: ["/api/students/progress"] });
+
+    fireEvent.click(send);
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    expect(api.apiRequest).toHaveBeenCalledWith("POST", "/api/students/7/page/send", { lessonId: LESSON_ID });
+    expect(api.trackEvent).toHaveBeenCalledWith("student_page_sent", { location: "lesson_top", page_created: false });
   });
 
-  it("shows the saved confirmation straight away when the lesson is already done", async () => {
+  it("shows the saved confirmation and send-page button straight away when the lesson is already done", async () => {
     renderWithQuery(
       h(StudentLessonFinish, { lessonId: LESSON_ID, studentId: STUDENT_ID, variant: "lesson-bar" }),
       {
@@ -159,6 +175,7 @@ describe("We did this bar on the lesson page", () => {
 
     expect(await screen.findByText(/You’ve taught this one with Maria/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "We did this" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Send Maria their page" })).toBeTruthy();
   });
 });
 

@@ -96,7 +96,7 @@ export function StudentLessonFinish({
     mark.mutate({ assignmentId, studentId, lessonId }, { onSuccess: () => onDone?.() });
 
   const nextLink = (
-    <Button asChild variant={classEnd && done ? "outline" : "default"} size={classEnd ? "lg" : "default"} className={classEnd ? "px-5" : undefined}>
+    <Button asChild variant={done ? "outline" : "default"} size={classEnd ? "lg" : "default"} className={classEnd ? "px-5" : undefined}>
       <Link
         href={nextLessonHref(studentId)}
         onClick={() => trackEvent("next_lesson_clicked", { location, marked_done: done })}
@@ -127,7 +127,7 @@ export function StudentLessonFinish({
         }`}
       >
         {done ? (
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-2.5">
             <div className="flex items-start gap-2 text-sm" role="status">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
               <div>
@@ -139,15 +139,25 @@ export function StudentLessonFinish({
                 )}
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <Link
-                href={nextLessonHref(studentId)}
-                onClick={() => trackEvent("next_lesson_clicked", { location, marked_done: true })}
-                className="inline-flex items-center text-sm font-semibold text-brand-navy underline underline-offset-2"
-              >
-                Make {name}’s next lesson <ArrowRight className="ml-1 h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-              {studentLink}
+            <div className="flex flex-wrap items-start gap-3">
+              <SendStudentPageButton
+                studentId={studentId}
+                studentName={name}
+                lessonId={lessonId}
+                when="after_class"
+                location={location}
+                variant="outline"
+              />
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <Link
+                  href={nextLessonHref(studentId)}
+                  onClick={() => trackEvent("next_lesson_clicked", { location, marked_done: true })}
+                  className="inline-flex items-center text-sm font-semibold text-brand-navy underline underline-offset-2"
+                >
+                  Make {name}’s next lesson <ArrowRight className="ml-1 h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+                {studentLink}
+              </div>
             </div>
           </div>
         ) : (
@@ -251,9 +261,18 @@ export function StudentLessonFinish({
           <p className="mt-1 text-sm text-gray-700">
             {name}’s next lesson uses their word list: it avoids re-teaching words they already know and can bring some back in the reading.
           </p>
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-            {nextLink}
-            {studentLink}
+          <div className="mt-3 flex flex-col items-start gap-3">
+            <SendStudentPageButton
+              studentId={studentId}
+              studentName={name}
+              lessonId={lessonId}
+              when="after_class"
+              location={location}
+            />
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              {nextLink}
+              {studentLink}
+            </div>
           </div>
         </>
       ) : (

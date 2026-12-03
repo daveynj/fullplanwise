@@ -12,6 +12,8 @@ const page = read("client/src/pages/full-screen-lesson-page.tsx");
 const content = read("client/src/components/lesson/lesson-content.tsx");
 const note = read("client/src/components/lesson/student-memory-note.tsx");
 
+const studentDetail = read("client/src/pages/student-detail-page.tsx");
+
 describe("the shared lesson screen", () => {
   it("has no Teacher Notes tab on the page or inside the lesson", () => {
     expect(page).not.toMatch(/Teacher Notes/);
@@ -28,13 +30,24 @@ describe("the shared lesson screen", () => {
     expect(content).not.toMatch(/Pronunciation practice integrated in vocabulary warm-up/);
   });
 
-  it("hides teacher-only items in full screen", () => {
+  it("hides teacher-only items in full screen, class mode and public views", () => {
     expect(page).toMatch(/isOwner && lesson\.studentId && (?:!isLibraryCopy\(lesson\) && )?!isFullScreen[^(]*\(\s*<StudentMemoryNoteBanner/);
+    expect(page).toMatch(/isOwner && !lesson\.isPublic && \(lesson\.studentId \?\? attachedStudentId\) && !isFullScreen && showExtras && \(\s*<StudentLessonFinish[^>]*variant="lesson-bar"/);
+    expect(page).toMatch(/isOwner && !lesson\.isPublic && \(lesson\.studentId \?\? attachedStudentId\) && !isFullScreen \?\s*\(\s*<StudentLessonFinish/);
     expect(page).toMatch(/user\?\.isAdmin && !isFullScreen/);
     expect(note).toMatch(/Only you see this/);
   });
 
   it("doesn't send a student with a private link to the login page", () => {
     expect(page).toMatch(/const showExit = !!user \|\| lesson\.isPublic;/);
+  });
+
+  it("returns authenticated teachers to /dashboard on Exit without hard-reloading /history", () => {
+    expect(page).toMatch(/setLocation\("\/dashboard"\)/);
+    expect(page).not.toMatch(/if \(user\) \{\s*window\.location\.replace\("\/history"\)/);
+  });
+
+  it("opens the student detail page on the lessons tab by default", () => {
+    expect(studentDetail).toMatch(/useState\("lessons"\)/);
   });
 });

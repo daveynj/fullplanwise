@@ -67,7 +67,7 @@ export default function StudentDetailPage() {
   // After "We did this": nudge straight to the student's next lesson, the
   // one that builds on the words just added.
   const [nextLessonNudge, setNextLessonNudge] = useState(false);
-  const [activeTab, setActiveTab] = useState("info");
+  const [activeTab, setActiveTab] = useState("lessons");
   const [isUnassignDialogOpen, setIsUnassignDialogOpen] = useState(false);
   const [unassignTarget, setUnassignTarget] = useState<{ assignmentId: number; lesson: Lesson } | null>(null);
   const [, navigate] = useLocation();
