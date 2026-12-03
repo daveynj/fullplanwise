@@ -103,3 +103,5 @@ export const trialText = `${siteFacts.trialDays}-day free trial`;
 export const trialLessonsText = `up to ${siteFacts.freeDailyLessons} lessons a day`;
 export const priceText = `${siteFacts.price}/${siteFacts.pricePeriod}`;
 export const yearlyPriceText = `${siteFacts.yearlyPrice}/${siteFacts.yearlyPricePeriod}`;
+export const yearlyMonthlyEquivalent = Number(siteFacts.yearlyPriceValue) / 12;
+export const yearlyMonthlyEquivalentText = `~$${yearlyMonthlyEquivalent.toFixed(2)}/${siteFacts.pricePeriod}`;

@@ -1,5 +1,5 @@
 import { trackEventThen } from "@/lib/analytics";
-import { siteFacts, priceText, yearlyPriceText } from "@shared/site-facts";
+import { siteFacts, priceText, yearlyPriceText, yearlyMonthlyEquivalentText } from "@shared/site-facts";
 import { useRef, useState } from "react";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
@@ -67,7 +67,7 @@ const unlimitedPlans: Record<BillingCycle, {
     priceDisplay: siteFacts.yearlyPrice,
     period: siteFacts.yearlyPricePeriod,
     priceLabel: yearlyPriceText,
-    subline: `~$${(Number(siteFacts.yearlyPriceValue) / 12).toFixed(2)}/month billed yearly · ${siteFacts.yearlySavingsText}`,
+    subline: `${yearlyMonthlyEquivalentText} billed yearly · ${siteFacts.yearlySavingsText}`,
   },
 };
 
@@ -247,7 +247,7 @@ export default function BuyCreditsPage() {
                       <span className="text-sm font-normal text-slate-500">/{siteFacts.yearlyPricePeriod}</span>
                     </p>
                     <p className="text-xs text-slate-600 mt-0.5">
-                      ~$16.58/month · {siteFacts.yearlySavingsText}
+                      {yearlyMonthlyEquivalentText} · {siteFacts.yearlySavingsText}
                     </p>
                   </button>
                 </div>

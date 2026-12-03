@@ -16,7 +16,7 @@ import {
   founder, pricing, verifiableProof, finalCta, faq, footer, FeatureIcon, FaqAnswerPart,
 } from '@shared/homepage-content';
 import { publicNav } from '@shared/marketing-pages';
-import { siteFacts, trialLessonsText } from '@shared/site-facts';
+import { siteFacts, trialLessonsText, yearlyMonthlyEquivalent, yearlyMonthlyEquivalentText } from '@shared/site-facts';
 import { cleanStudentName, saveSignupHandoff } from '@/lib/signup-handoff';
 import { CookieSettingsLink } from '@/components/consent-bar';
 
@@ -851,7 +851,7 @@ export default function LandingPage() {
               <div className="grid grid-cols-3 gap-3 text-center">
                 <div className="rounded-2xl bg-amber-50/70 p-4 border border-amber-100">
                   <p className="text-2xl md:text-3xl font-nunito font-bold text-brand-navy">
-                    ${((billingCycle === 'yearly' ? 199 / 12 : 19.99) / monthlyLessons).toFixed(2)}
+                    ${((billingCycle === 'yearly' ? yearlyMonthlyEquivalent : Number(siteFacts.priceValue)) / monthlyLessons).toFixed(2)}
                   </p>
                   <p className="text-xs text-slate-600 mt-1">Cost per complete lesson</p>
                 </div>
@@ -886,7 +886,7 @@ export default function LandingPage() {
                 >
                   {plan.highlighted && (
                     <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-brand-yellow text-brand-navy text-xs font-bold px-4 py-1.5 rounded-full whitespace-nowrap">
-                      {showYearly ? 'BETTER VALUE · 2 MONTHS FREE' : 'MOST POPULAR'}
+                      {showYearly ? `BETTER VALUE · ${siteFacts.yearlySavingsText.toUpperCase()}` : 'MOST POPULAR'}
                     </span>
                   )}
                   <h3 className={`font-nunito text-2xl font-bold text-center ${plan.highlighted ? 'text-brand-yellow' : ''}`}>{plan.name}</h3>
@@ -896,7 +896,7 @@ export default function LandingPage() {
                   </p>
                   <p className={`text-center text-xs mt-1.5 mb-6 ${plan.highlighted ? 'text-brand-yellow/90' : 'text-transparent select-none'}`}>
                     {'yearlyNote' in plan && plan.yearlyNote
-                      ? (showYearly ? '~$16.58/month billed yearly · 2 months free' : plan.yearlyNote)
+                      ? (showYearly ? `${yearlyMonthlyEquivalentText} billed yearly · ${siteFacts.yearlySavingsText}` : plan.yearlyNote)
                       : '\u00a0'}
                   </p>
                   <ul className={`space-y-3 text-sm mb-8 flex-1 ${plan.highlighted ? 'text-white/85' : 'text-slate-600'}`}>

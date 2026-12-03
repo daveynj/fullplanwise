@@ -12,7 +12,7 @@ import {
   renderInline,
   type MarketingSection,
 } from '@shared/marketing-pages';
-import { siteFacts, priceText, yearlyPriceText, trialText } from '@shared/site-facts';
+import { siteFacts, priceText, yearlyPriceText, yearlyMonthlyEquivalentText, trialText } from '@shared/site-facts';
 
 // Only /student-experience shows it, so other pages don't load the student page code.
 const SampleStudentPage = lazy(() =>
@@ -91,7 +91,7 @@ function PricingBillingChoice({ startHref }: { startHref: string }) {
             <span className="text-base font-normal text-slate-500">/{siteFacts.yearlyPricePeriod}</span>
           </p>
           <p className="mt-1 text-sm text-slate-600">
-            ~$16.58/month billed yearly ({siteFacts.yearlySavingsText}) after your {trialText}. Cancel anytime.
+            {yearlyMonthlyEquivalentText} billed yearly ({siteFacts.yearlySavingsText}) after your {trialText}. Cancel anytime.
           </p>
         </button>
       </div>

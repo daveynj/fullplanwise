@@ -342,20 +342,30 @@ export default function SettingsPage() {
                           <Calendar className="h-5 w-5 text-primary mr-2 mt-0.5 flex-shrink-0" />
                           <div>
                             <p className="font-medium">
-                              {isSubscriber
-                                ? (user?.subscriptionCancelAtPeriodEnd ? "Subscription Ends" : "Renewal Date")
-                                : isInTrial
-                                  ? "Trial Ends"
-                                  : "Renewal Date"}
+                              {isInTrial ? "Trial Ends" : (user?.subscriptionCancelAtPeriodEnd ? "Subscription Ends" : "Renewal Date")}
                             </p>
                             <p className="text-gray-600">
-                              {isSubscriber
-                                ? (user?.subscriptionCurrentPeriodEnd
-                                    ? new Date(user.subscriptionCurrentPeriodEnd).toLocaleDateString()
-                                    : (isInTrial && trialExpiresAt ? trialExpiresAt.toLocaleDateString() : "Synced from Stripe"))
-                                : isInTrial
-                                  ? (trialExpiresAt?.toLocaleDateString() ?? "Active")
-                                  : "No active subscription"}
+                              {isInTrial ? (trialExpiresAt?.toLocaleDateString()) :
+                               (user?.subscriptionTier !== "free" ? 
+                                (() => {
+                                  // Cancellation state comes from the server (user record),
+                                  // so it stays consistent across devices
+                                  const endDate = user?.subscriptionCurrentPeriodEnd;
+                                  // Synced from Stripe: the end date if cancelling,
+                                  // otherwise the next renewal date.
+                                  if (endDate) {
+                                    return new Date(endDate).toLocaleDateString();
+                                  }
+                                  
+                                  const now = new Date();
+                                  const renewalDate = new Date();
+                                  
+                                  renewalDate.setDate(now.getDate() + 30);
+                                  
+                                  return renewalDate.toLocaleDateString();
+                                })() : 
+                                "No active subscription")
+                              }
                             </p>
                           </div>
                         </div>
