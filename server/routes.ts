@@ -71,6 +71,7 @@ import Stripe from "stripe";
 import { db, pool } from "./db";
 import { registerNextClassEmailRoutes } from "./next-class-email";
 import { registerLibraryLessonTeachRoutes } from "./library-lesson-teach";
+import { registerLessonAttachStudentRoutes } from "./lesson-attach-student";
 import { studentMemoryNoteFor } from "./student-memory-note";
 import { studentContextFor } from "./student-context";
 import { sql } from "drizzle-orm";
@@ -899,6 +900,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               title: lesson.title,
               topic: lesson.topic,
               cefrLevel: lesson.cefrLevel,
+              isPublic: lesson.isPublic,
               // Omit content field permanently from list response to prevent crash
               // content: lesson.content, 
               notes: lesson.notes,
@@ -968,6 +970,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             title: lesson.title,
             topic: lesson.topic,
             cefrLevel: lesson.cefrLevel,
+            isPublic: lesson.isPublic,
             // Omit content field permanently from list response (Dev)
             // content: lesson.content,
             notes: lesson.notes,
@@ -1518,6 +1521,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         lessonId,
         req.user!.id
       );
+      if (lesson.studentId == null) {
+        await storage.updateLesson(lessonId, { studentId });
+      }
       console.log(`✅ Assignment successful:`, studentLesson);
 
       res.json(studentLesson);
@@ -1525,6 +1531,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error('Error assigning lesson:', error);
       res.status(500).json({ message: error.message });
     }
+  });
+
+  // One-field "Add the student you teach next" flow for unattached lessons.
+  registerLessonAttachStudentRoutes(app, {
+    ensureAuthenticated,
+    parseId: parseIdParam,
+    getLesson: (id) => storage.getLesson(id),
+    createStudent: (data) => storage.createStudent(data),
+    assignLessonToStudent: (studentId, lessonId, teacherId) =>
+      storage.assignLessonToStudent(studentId, lessonId, teacherId),
+    updateLessonStudent: (lessonId, studentId) => storage.updateLesson(lessonId, { studentId }),
+    onStudentAdded: (req, student) => {
+      if (!(req.user as { isAdmin?: boolean } | undefined)?.isAdmin) {
+        void sendGaEvent(req.headers.cookie, "student_added", { cefr_level: student.cefrLevel || "" });
+      }
+    },
   });
 
   // Update lesson category (PATCH /api/lessons/:id)

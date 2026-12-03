@@ -66,12 +66,13 @@ export function StudentLessonFinish({
 }: {
   lessonId: number;
   studentId: number;
-  variant?: "lesson-end" | "class-end";
+  variant?: "lesson-end" | "class-end" | "lesson-bar";
   /** Called once "We did this" has saved. */
   onDone?: () => void;
 }) {
   const classEnd = variant === "class-end";
-  const location = classEnd ? "presenter_class_end" : "lesson_end";
+  const lessonBar = variant === "lesson-bar";
+  const location = classEnd ? "presenter_class_end" : lessonBar ? "lesson_top" : "lesson_end";
   const { data: student } = useQuery<{ name: string }>({ queryKey: [`/api/students/${studentId}`] });
   const { data: rows } = useQuery<StudentLessonRow[]>({ queryKey: [`/api/students/${studentId}/lessons`] });
   const mark = useMarkLessonDone(location);
@@ -104,6 +105,67 @@ export function StudentLessonFinish({
       ? `Saved: ${added} new ${added === 1 ? "word" : "words"} added to ${name}’s list.`
       : `Saved: these words were already on ${name}’s list.`
     : `You’ve taught this one with ${name}.`;
+
+  if (lessonBar) {
+    if (!done && !row) return null;
+    return (
+      <section
+        aria-label={`Lesson memory for ${name}`}
+        data-testid="student-lesson-bar"
+        className={`my-3 max-w-4xl mx-auto rounded-xl border px-4 py-3 print:hidden ${
+          done ? "border-emerald-200 bg-emerald-50 text-emerald-950" : "border-[#EADFC2] bg-[#FBF7EC] text-brand-navy"
+        }`}
+      >
+        {done ? (
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="flex items-start gap-2 text-sm" role="status">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+              <span>
+                <strong className="font-semibold">{savedLine}</strong> Their next lesson will build on those words.
+              </span>
+            </p>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Link
+                href={nextLessonHref(studentId)}
+                onClick={() => trackEvent("next_lesson_clicked", { location, marked_done: true })}
+                className="inline-flex items-center text-sm font-semibold text-brand-navy underline underline-offset-2"
+              >
+                Make {name}’s next lesson <ArrowRight className="ml-1 h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+              {studentLink}
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0 text-sm">
+              <p className="font-semibold text-brand-navy">Taught this with {name}?</p>
+              <p className="text-[#4A3B12]">
+                Press “We did this” to add this lesson’s words to {name}’s memory. Their next lesson will build on those words.
+              </p>
+              {mark.isError && (
+                <p className="mt-1 text-sm text-red-700" role="alert">
+                  That didn’t save. Try again, or mark it on {name}’s page.
+                </p>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Button
+                type="button"
+                variant="brand"
+                size="sm"
+                onClick={() => row && markDone(row.id)}
+                disabled={mark.isPending}
+                className="h-10 px-4 text-sm font-bold"
+              >
+                {mark.isPending ? "Saving…" : "We did this"}
+              </Button>
+              {studentLink}
+            </div>
+          </div>
+        )}
+      </section>
+    );
+  }
 
   if (classEnd) {
     return (

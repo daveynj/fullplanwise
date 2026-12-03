@@ -12,6 +12,7 @@ import { SendStudentPageButton } from "@/components/student/send-student-page-bu
 import { classLink as withClassRoute, stagesInLesson, suggestedRoute, CLASS_LENGTHS } from "@shared/teaching-guide";
 import { isLibraryCopy, SUBSCRIBE_PATH } from "@shared/library-teach";
 import { rememberReadyShown } from "@/components/coach/coach-memory";
+import { AddNextStudentPanel } from "@/components/lesson/add-next-student-panel";
 
 /**
  * The stages for the class link: the route the teacher last chose in the
@@ -223,6 +224,10 @@ export function LessonReady({ lesson, onMakeNext, canMakeNext, freeLessonsLeft, 
             location="lesson_ready"
             variant="outline"
           />
+        )}
+
+        {!forStudent && (
+          <AddNextStudentPanel lesson={lesson} location="lesson_ready" />
         )}
 
         {forStudent && name && note && !buildsOnEarlier && canMakeNext && (

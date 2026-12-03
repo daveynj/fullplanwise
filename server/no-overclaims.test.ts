@@ -43,6 +43,8 @@ const copyFiles = [
   "client/src/components/lesson/taught-prompt.tsx",
   "client/src/components/shared/loading-overlay.tsx",
   "client/src/components/getting-started-checklist.tsx",
+  "client/src/components/home/activation-checklist.tsx",
+  "client/src/components/lesson/add-next-student-panel.tsx",
   "client/src/pages/student-detail-page.tsx",
   "shared/library-teach.ts",
 ].filter((file) => existsSync(file));

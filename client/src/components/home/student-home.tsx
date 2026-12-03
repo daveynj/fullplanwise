@@ -1,15 +1,15 @@
 import { useMemo, useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { ArrowRight, CheckCircle2, ChevronRight, Link2, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { apiRequest, queryClient } from "@/lib/queryClient";
 import { trackEvent } from "@/lib/analytics";
-import { isLessonDone, LESSON_STATUS_DONE } from "@shared/student-page";
+import { isLessonDone } from "@shared/student-page";
 import { topicIdeas } from "@/components/lesson/topic-ideas";
 import type { Student } from "@shared/schema";
-import { CoachPanel, COACH_QUERY_KEY } from "@/components/coach/CoachPanel";
+import { CoachPanel } from "@/components/coach/CoachPanel";
 import { StudentPracticeLine } from "@/components/student/student-practice-line";
+import { useMarkLessonDone } from "@/components/lesson/student-lesson-finish";
 
 /** One student's progress, from GET /api/students/progress (server/student-progress.ts). */
 export interface StudentProgress {
@@ -92,7 +92,15 @@ const shortDate = (value: string | null | undefined) => {
  * taught, and make their next one. This is where PlanWise's word memory is
  * visible, so it is the first thing a teacher sees.
  */
-export function StudentHome({ students, userId }: { students: Student[]; userId: number }) {
+export function StudentHome({
+  students,
+  userId,
+  hasUnattachedLesson = false,
+}: {
+  students: Student[];
+  userId: number;
+  hasUnattachedLesson?: boolean;
+}) {
   const { data: progress = [] } = useQuery<StudentProgress[]>({ queryKey: ["/api/students/progress"], retry: false });
   // Until the teacher picks someone, the default follows the data as it
   // arrives (progress loads after the student list).
@@ -106,6 +114,7 @@ export function StudentHome({ students, userId }: { students: Student[]; userId:
   }, [userId]);
 
   if (students.length === 0) {
+    if (hasUnattachedLesson) return null;
     return (
       <div className="flex flex-col gap-6">
         <CoachPanel studentId={null} />
@@ -169,21 +178,17 @@ function StudentPanel({ student, progress }: { student: Student; progress: Stude
   const [topic, setTopic] = useState<string | null>(null);
   const [savedWords, setSavedWords] = useState<number | null>(null);
 
-  const mark = useMutation({
-    mutationFn: async (assignmentId: number) => {
-      const res = await apiRequest("PUT", `/api/students/lessons/${assignmentId}/status`, { status: LESSON_STATUS_DONE });
-      return (await res.json()) as { wordsAdded?: number };
-    },
-    onSuccess: (result) => {
-      const added = result?.wordsAdded ?? 0;
-      setSavedWords(added);
-      trackEvent("lesson_marked_done", { words_added: added, location: "home" });
-      void queryClient.invalidateQueries({ queryKey: [`/api/students/${student.id}/lessons`] });
-      void queryClient.invalidateQueries({ queryKey: [`/api/students/${student.id}/vocabulary`] });
-      void queryClient.invalidateQueries({ queryKey: ["/api/students/progress"] });
-      void queryClient.invalidateQueries({ queryKey: [COACH_QUERY_KEY] });
-    },
-  });
+  const mark = useMarkLessonDone("home");
+  const markDone = (assignmentId: number, lessonId: number) => {
+    mark.mutate(
+      { assignmentId, studentId: student.id, lessonId },
+      {
+        onSuccess: (result) => {
+          setSavedWords(result?.wordsAdded ?? 0);
+        },
+      },
+    );
+  };
 
   const lessons = useMemo(
     () => rows
@@ -192,6 +197,7 @@ function StudentPanel({ student, progress }: { student: Student; progress: Stude
     [rows],
   );
   const recent = lessons.slice(0, 4);
+  const hasUntaughtRecent = recent.some((r) => !isLessonDone(r.status));
   const waiting = lessons.find((r) => !isLessonDone(r.status)) ?? null;
   const words = vocabulary.map((v) => v.word).filter(Boolean);
   const shownWords = words.slice(0, 24);
@@ -257,7 +263,14 @@ function StudentPanel({ student, progress }: { student: Student; progress: Stude
 
       {recent.length > 0 && (
         <div className="flex flex-col gap-3 rounded-2xl border border-[#E4E2DB] bg-white px-7 py-6">
-          <h3 className="text-[15px] font-semibold text-brand-navy">{name}'s lessons</h3>
+          <div>
+            <h3 className="text-[15px] font-semibold text-brand-navy">{name}'s lessons</h3>
+            {hasUntaughtRecent && (
+              <p className="mt-1 text-sm text-[#5B6473]">
+                Press “We did this” after class to add a lesson’s words to {name}’s memory. Their next lesson will build on those words.
+              </p>
+            )}
+          </div>
           <ol className="flex flex-col gap-2.5">
             {recent.map((row) => {
               const done = isLessonDone(row.status);
@@ -272,7 +285,7 @@ function StudentPanel({ student, progress }: { student: Student; progress: Stude
                     </span>
                   </span>
                   {!done && (
-                    <Button type="button" size="sm" className="bg-brand-navy text-white hover:bg-brand-navy/90" onClick={() => mark.mutate(row.id)} disabled={mark.isPending}>
+                    <Button type="button" size="sm" className="bg-brand-navy text-white hover:bg-brand-navy/90" onClick={() => markDone(row.id, row.lessonId)} disabled={mark.isPending}>
                       {mark.isPending ? "Saving…" : "We did this"}
                     </Button>
                   )}
