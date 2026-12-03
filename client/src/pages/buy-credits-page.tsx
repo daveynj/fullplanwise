@@ -1,5 +1,5 @@
 import { trackEventThen } from "@/lib/analytics";
-import { siteFacts, priceText } from "@shared/site-facts";
+import { siteFacts, priceText, yearlyPriceText } from "@shared/site-facts";
 import { useRef, useState } from "react";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
@@ -22,26 +22,53 @@ import {
   CreditCard as CreditCardIcon,
   Loader2,
   ShieldCheck,
-  Clock
 } from "lucide-react";
 import { useTrialStatus } from "@/hooks/use-trial-status";
 import { KeepBuildingCard, FounderOfferNote, useKeepSummary } from "@/components/keep-building-card";
 import { formatTrialEndDate } from "@shared/free-trial-date";
 
-const unlimitedPlan = {
-  id: "unlimited_monthly",
-  title: "Unlimited Plan",
-  price: Number(siteFacts.priceValue),
-  period: siteFacts.pricePeriod,
-  features: [
-    "Unlimited CEFR A1–C2 lessons on any topic (ready in 1–2 minutes)",
-    "Complete pedagogical sequence with AI illustrations",
-    "Per-student vocabulary tracking & reusing earlier words where they fit",
-    "Students can create custom lessons on any subject (Unlimited exclusive)",
-    "Zero-login private learner dashboards with spaced flashcards",
-    "Printable Vocabulary Review study PDFs (collocations, word families, synonyms/antonyms & usage notes)",
-    "Cancel anytime in one click — keep every lesson you created",
-  ],
+type BillingCycle = "monthly" | "yearly";
+
+const unlimitedFeatures = [
+  "Unlimited CEFR A1–C2 lessons on any topic (ready in 1–2 minutes)",
+  "Complete pedagogical sequence with AI illustrations",
+  "Per-student vocabulary tracking & reusing earlier words where they fit",
+  "Students can create custom lessons on any subject (Unlimited exclusive)",
+  "Zero-login private learner dashboards with spaced flashcards",
+  "Printable Vocabulary Review study PDFs (collocations, word families, synonyms/antonyms & usage notes)",
+  "Cancel anytime in one click — keep every lesson you created",
+];
+
+const unlimitedPlans: Record<BillingCycle, {
+  id: string;
+  priceId: string;
+  title: string;
+  price: number;
+  priceDisplay: string;
+  period: string;
+  priceLabel: string;
+  subline: string;
+}> = {
+  monthly: {
+    id: "unlimited_monthly",
+    priceId: "price_unlimited_monthly",
+    title: "Unlimited Plan",
+    price: Number(siteFacts.priceValue),
+    priceDisplay: siteFacts.price,
+    period: siteFacts.pricePeriod,
+    priceLabel: priceText,
+    subline: "~$1/lesson at 20 classes/month",
+  },
+  yearly: {
+    id: "unlimited_yearly",
+    priceId: "price_unlimited_yearly",
+    title: "Unlimited Plan",
+    price: Number(siteFacts.yearlyPriceValue),
+    priceDisplay: siteFacts.yearlyPrice,
+    period: siteFacts.yearlyPricePeriod,
+    priceLabel: yearlyPriceText,
+    subline: `~$${(Number(siteFacts.yearlyPriceValue) / 12).toFixed(2)}/month billed yearly · ${siteFacts.yearlySavingsText}`,
+  },
 };
 
 export default function BuyCreditsPage() {
@@ -49,6 +76,8 @@ export default function BuyCreditsPage() {
   const { toast } = useToast();
   const submitting = useRef(false);
   const [redirecting, setRedirecting] = useState(false);
+  const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
+  const selectedPlan = unlimitedPlans[billingCycle];
   const isSubscriber = user?.subscriptionTier === "unlimited";
   const { isGlobalTrial, isPersonalTrial, freeEndsAt, trialDaysRemaining, freePeriodEnded } = useTrialStatus();
   const { data: keepSummary } = useKeepSummary(!!user && !isSubscriber);
@@ -63,7 +92,7 @@ export default function BuyCreditsPage() {
 
   // Create subscription mutation
   const createSubscriptionMutation = useMutation({
-    mutationFn: async ({ planId, priceId }: { planId: string, priceId: string }) => {
+    mutationFn: async ({ planId, priceId }: { planId: string; priceId: string; value: number }) => {
       const res = await fetch("/api/subscriptions/create", {
         method: "POST",
         credentials: "include",
@@ -81,10 +110,10 @@ export default function BuyCreditsPage() {
       return data;
     },
     retry: false,
-    onSuccess: (data) => {
+    onSuccess: (data, variables) => {
       setRedirecting(true);
       // Leaving for Stripe straight away can drop the event; wait until GA has sent it (at most 0.8s).
-      trackEventThen("begin_checkout", { currency: siteFacts.currency, value: Number(siteFacts.priceValue) }, () => {
+      trackEventThen("begin_checkout", { currency: siteFacts.currency, value: variables.value }, () => {
         window.location.href = data.url;
       });
     },
@@ -111,7 +140,7 @@ export default function BuyCreditsPage() {
             <div className="mb-8 text-center">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-3.5 py-1 mb-3">
                 <Sparkles className="h-3.5 w-3.5" />
-                Simple monthly plan · Cancel anytime
+                Monthly or yearly · Cancel anytime
               </span>
               <h1 className="text-3xl md:text-4xl font-nunito font-bold text-brand-navy">
                 {isSubscriber
@@ -127,7 +156,7 @@ export default function BuyCreditsPage() {
                     ? `You're free until ${freeEndsText}. Subscribe now and nothing is charged until then: your students' lessons keep coming without a break, and student-made lessons unlock today.`
                     : isFree
                       ? `${freeEndsText ? `Your free time ends on ${freeEndsText}.` : `You have ${trialDaysRemaining} day${trialDaysRemaining !== 1 ? "s" : ""} of free time left.`} Subscribe now so your students' lessons keep coming.`
-                      : "One flat monthly plan: a finished lesson for any student in 1–2 minutes, built on the words they already know."}
+                      : "Monthly or yearly Unlimited: a finished lesson for any student in 1–2 minutes, built on the words they already know."}
               </p>
             </div>
 
@@ -153,17 +182,92 @@ export default function BuyCreditsPage() {
                   <FounderOfferNote className="max-w-xl mx-auto" />
                 )}
 
+                {/* Billing cycle selector */}
+                <div
+                  className="max-w-xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-3"
+                  role="radiogroup"
+                  aria-label="Choose billing cycle"
+                >
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={billingCycle === "monthly"}
+                    data-testid="billing-option-monthly"
+                    onClick={() => setBillingCycle("monthly")}
+                    className={`rounded-2xl border-2 p-4 text-left transition ${
+                      billingCycle === "monthly"
+                        ? "border-brand-navy bg-white shadow-md"
+                        : "border-slate-200 bg-white/80 hover:border-slate-300"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-nunito font-bold text-brand-navy text-base">Monthly</span>
+                      <span
+                        className={`h-4 w-4 rounded-full border-2 flex items-center justify-center ${
+                          billingCycle === "monthly" ? "border-brand-navy bg-brand-navy" : "border-slate-300"
+                        }`}
+                      >
+                        {billingCycle === "monthly" && <span className="h-1.5 w-1.5 rounded-full bg-brand-yellow" />}
+                      </span>
+                    </div>
+                    <p className="mt-1 font-nunito text-2xl font-bold text-brand-navy">
+                      {siteFacts.price}
+                      <span className="text-sm font-normal text-slate-500">/{siteFacts.pricePeriod}</span>
+                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5">Flexible month-to-month</p>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={billingCycle === "yearly"}
+                    data-testid="billing-option-yearly"
+                    onClick={() => setBillingCycle("yearly")}
+                    className={`relative rounded-2xl border-2 p-4 text-left transition ${
+                      billingCycle === "yearly"
+                        ? "border-brand-navy bg-amber-50/70 shadow-md"
+                        : "border-amber-200 bg-white/90 hover:border-amber-300"
+                    }`}
+                  >
+                    <span className="inline-flex items-center rounded-full bg-brand-yellow px-2.5 py-0.5 text-[11px] font-bold text-brand-navy mb-1">
+                      Better value · {siteFacts.yearlySavingsText}
+                    </span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-nunito font-bold text-brand-navy text-base">Yearly</span>
+                      <span
+                        className={`h-4 w-4 rounded-full border-2 flex items-center justify-center ${
+                          billingCycle === "yearly" ? "border-brand-navy bg-brand-navy" : "border-slate-300"
+                        }`}
+                      >
+                        {billingCycle === "yearly" && <span className="h-1.5 w-1.5 rounded-full bg-brand-yellow" />}
+                      </span>
+                    </div>
+                    <p className="mt-1 font-nunito text-2xl font-bold text-brand-navy">
+                      {siteFacts.yearlyPrice}
+                      <span className="text-sm font-normal text-slate-500">/{siteFacts.yearlyPricePeriod}</span>
+                    </p>
+                    <p className="text-xs text-slate-600 mt-0.5">
+                      ~$16.58/month · {siteFacts.yearlySavingsText}
+                    </p>
+                  </button>
+                </div>
+
                 <Card className="max-w-xl mx-auto border-2 border-brand-yellow shadow-xl overflow-hidden">
                   <div className="bg-brand-navy text-white px-6 py-4 flex items-center justify-between flex-wrap gap-2">
                     <div>
-                      <CardTitle className="font-nunito text-2xl text-white mt-0.5">{unlimitedPlan.title}</CardTitle>
+                      <CardTitle className="font-nunito text-2xl text-white mt-0.5">{selectedPlan.title}</CardTitle>
+                      {billingCycle === "yearly" && (
+                        <span className="inline-block mt-1 rounded-full bg-brand-yellow/20 text-brand-yellow text-xs font-semibold px-2.5 py-0.5">
+                          Yearly · {siteFacts.yearlySavingsText}
+                        </span>
+                      )}
                     </div>
                     <div className="text-right">
                       <div className="text-3xl font-nunito font-bold text-brand-yellow">
-                        ${unlimitedPlan.price.toFixed(2)}
-                        <span className="text-sm font-normal text-white/75 ml-1">/{unlimitedPlan.period}</span>
+                        {selectedPlan.priceDisplay}
+                        <span className="text-sm font-normal text-white/75 ml-1">/{selectedPlan.period}</span>
                       </div>
-                      <p className="text-xs text-white/70">~$1/lesson at 20 classes/month</p>
+                      <p className="text-xs text-white/70">{selectedPlan.subline}</p>
                     </div>
                   </div>
 
@@ -175,7 +279,7 @@ export default function BuyCreditsPage() {
 
                   <CardContent className="space-y-4">
                     <ul className="space-y-3">
-                      {unlimitedPlan.features.map((feature, index) => (
+                      {unlimitedFeatures.map((feature, index) => (
                         <li key={index} className="flex items-start gap-2.5 text-slate-700 text-sm md:text-base">
                           <Check className="h-5 w-5 text-emerald-600 mt-0.5 flex-shrink-0" />
                           <span>{feature}</span>
@@ -192,10 +296,10 @@ export default function BuyCreditsPage() {
                       onClick={() => {
                         if (!user || isSubscriber || submitting.current || redirecting) return;
                         submitting.current = true;
-                        const priceId = "price_unlimited_monthly";
                         createSubscriptionMutation.mutate({
-                          planId: unlimitedPlan.id,
-                          priceId,
+                          planId: selectedPlan.id,
+                          priceId: selectedPlan.priceId,
+                          value: selectedPlan.price,
                         });
                       }}
                       disabled={!user || isSubscriber || createSubscriptionMutation.isPending || redirecting}
@@ -210,14 +314,14 @@ export default function BuyCreditsPage() {
                           <CreditCardIcon className="mr-2 h-5 w-5" />
                           {noChargeUntil
                             ? `Subscribe now: no charge until ${formatTrialEndDate(noChargeUntil, { withYear: false })}`
-                            : `Subscribe Now — ${priceText}`}
+                            : `Subscribe Now — ${selectedPlan.priceLabel}`}
                         </>
                       )}
                     </Button>
                     <p className="flex items-center justify-center gap-1.5 text-xs text-slate-500 text-center">
                       <ShieldCheck className="h-4 w-4 text-emerald-600 flex-shrink-0" />
                       Secure Stripe checkout · Cancel anytime in 1 click · Keep every lesson you create
-                      {noChargeUntil ? ` · Then ${priceText}` : ""}
+                      {noChargeUntil ? ` · Then ${selectedPlan.priceLabel}` : ""}
                     </p>
                     {chargedToday && (
                       <p className="text-sm font-medium text-slate-700 text-center" data-testid="charged-today-note">

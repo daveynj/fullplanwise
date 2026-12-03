@@ -31,9 +31,11 @@ export default function SubscriptionSuccessPage() {
   const [planTier, setPlanTier] = useState<string>('');
   const [hasProcessedSession, setHasProcessedSession] = useState<boolean>(false);
   
-  // Extract session ID from URL
+  // Extract session ID and plan from URL
   const searchParams = new URLSearchParams(window.location.search);
   const sessionId = searchParams.get("session_id");
+  const planParam = searchParams.get("plan");
+  const isYearlyPlan = planParam === "unlimited_yearly";
 
   // When the component mounts, refresh the user data
   useEffect(() => {
@@ -41,7 +43,11 @@ export default function SubscriptionSuccessPage() {
     queryClient.invalidateQueries({ queryKey: ["/api/user"] });
     // GA4 de-duplicates purchases by transaction_id, so a reload is not counted twice.
     if (sessionId) {
-      trackEvent("purchase", { transaction_id: sessionId, currency: siteFacts.currency, value: Number(siteFacts.priceValue) });
+      trackEvent("purchase", {
+        transaction_id: sessionId,
+        currency: siteFacts.currency,
+        value: Number(isYearlyPlan ? siteFacts.yearlyPriceValue : siteFacts.priceValue),
+      });
     }
   }, []);
   
@@ -113,20 +119,18 @@ export default function SubscriptionSuccessPage() {
       
       // Calculate next renewal date (30 days from now for monthly, 365 for annual)
       const nextRenewal = new Date();
-      if (user.subscriptionTier === 'annual') {
+      if (user.subscriptionTier === 'annual' || isYearlyPlan) {
         nextRenewal.setDate(nextRenewal.getDate() + 365);
       } else {
         nextRenewal.setDate(nextRenewal.getDate() + 30);
       }
       
-      // Force annual plan to show 250 credits for now
-      const forcedTier = searchParams.get("plan");
-      const tier = forcedTier === "annual_plan" ? "annual" : user?.subscriptionTier;
+      const tier = planParam === "annual_plan" ? "annual" : user?.subscriptionTier;
       
       // Save the tier to state so we can use it in the render function
       setPlanTier(tier || '');
       
-      console.log(`Subscription tier: ${tier}, forced tier from params: ${forcedTier}`);
+      console.log(`Subscription tier: ${tier}, forced tier from params: ${planParam}`);
       
       const subscriptionInfo = subscriptionTierMap[tier as string] || {
         name: 'Unlimited Plan',

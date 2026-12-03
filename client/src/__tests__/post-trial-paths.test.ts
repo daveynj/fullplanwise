@@ -152,11 +152,45 @@ describe("TrialStatusBanner FOUNDER offer visibility", () => {
   });
 });
 
-describe("BuyCreditsPage audience copy", () => {
+describe("BuyCreditsPage audience copy and billing choice", () => {
   it("names Cambly beside Preply and italki", () => {
     vi.setSystemTime(new Date("2026-12-11T12:00:00Z"));
     withQueryClient(h(BuyCreditsPage));
     expect(screen.getByText(/for Cambly, Preply and italki tutors/)).toBeTruthy();
+  });
+
+  it("defaults to monthly ($19.99/month) and lets teachers switch to yearly ($199/year, 2 months free)", async () => {
+    vi.setSystemTime(new Date("2026-12-11T12:00:00Z"));
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: true,
+      json: async () => ({ sessionId: "cs_mock", url: "https://checkout.example/mock" }),
+    } as any);
+    try {
+      withQueryClient(h(BuyCreditsPage));
+      const monthlyOption = screen.getByTestId("billing-option-monthly");
+      const yearlyOption = screen.getByTestId("billing-option-yearly");
+      expect(monthlyOption.getAttribute("aria-checked")).toBe("true");
+      expect(yearlyOption.getAttribute("aria-checked")).toBe("false");
+      expect(yearlyOption.textContent).toContain("2 months free");
+      expect(yearlyOption.textContent).toContain("$199");
+
+      fireEvent.click(yearlyOption);
+      expect(yearlyOption.getAttribute("aria-checked")).toBe("true");
+      expect(monthlyOption.getAttribute("aria-checked")).toBe("false");
+
+      const submitBtn = screen.getByRole("button", { name: /Subscribe Now — \$199\/year/ });
+      fireEvent.click(submitBtn);
+      await vi.waitFor(() => {
+        const postCall = fetchSpy.mock.calls.find(([url]) => url === "/api/subscriptions/create");
+        expect(postCall).toBeTruthy();
+        expect(JSON.parse(String((postCall?.[1] as RequestInit)?.body))).toEqual({
+          planId: "unlimited_yearly",
+          priceId: "price_unlimited_yearly",
+        });
+      });
+    } finally {
+      fetchSpy.mockRestore();
+    }
   });
 });
 

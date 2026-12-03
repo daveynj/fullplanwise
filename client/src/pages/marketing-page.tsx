@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -12,12 +12,103 @@ import {
   renderInline,
   type MarketingSection,
 } from '@shared/marketing-pages';
-import { siteFacts } from '@shared/site-facts';
+import { siteFacts, priceText, yearlyPriceText, trialText } from '@shared/site-facts';
 
 // Only /student-experience shows it, so other pages don't load the student page code.
 const SampleStudentPage = lazy(() =>
   import('@/components/student-page/sample-student-page').then((m) => ({ default: m.SampleStudentPage })),
 );
+
+function PricingBillingChoice({ startHref }: { startHref: string }) {
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
+  const isYearly = billingCycle === 'yearly';
+
+  return (
+    <section className="mt-10 rounded-3xl border border-amber-200/80 bg-gradient-to-b from-amber-50/50 to-white p-6 md:p-8 shadow-sm" aria-label="Choose monthly or yearly Unlimited">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-amber-800">Unlimited billing</p>
+          <h2 className="text-2xl font-nunito font-bold text-brand-navy mt-0.5">Choose monthly or yearly</h2>
+        </div>
+        <div className="inline-flex rounded-full bg-slate-100 p-1 self-start" role="group" aria-label="Billing cycle">
+          <button
+            type="button"
+            aria-pressed={!isYearly}
+            onClick={() => setBillingCycle('monthly')}
+            className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+              !isYearly ? 'bg-brand-navy text-white shadow-sm' : 'text-slate-600 hover:text-brand-navy'
+            }`}
+          >
+            Monthly
+          </button>
+          <button
+            type="button"
+            aria-pressed={isYearly}
+            onClick={() => setBillingCycle('yearly')}
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+              isYearly ? 'bg-brand-navy text-white shadow-sm' : 'text-slate-600 hover:text-brand-navy'
+            }`}
+          >
+            Yearly
+            <span className="rounded-full bg-brand-yellow px-2 py-0.5 text-[11px] font-bold text-brand-navy">
+              {siteFacts.yearlySavingsText}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <button
+          type="button"
+          onClick={() => setBillingCycle('monthly')}
+          className={`rounded-2xl border-2 p-5 text-left transition ${
+            !isYearly ? 'border-brand-navy bg-white shadow-md' : 'border-slate-200 bg-white/80 hover:border-slate-300'
+          }`}
+        >
+          <p className="text-sm font-semibold text-slate-600">Unlimited Monthly</p>
+          <p className="mt-2 font-nunito text-3xl font-bold text-brand-navy">
+            {siteFacts.price}
+            <span className="text-base font-normal text-slate-500">/{siteFacts.pricePeriod}</span>
+          </p>
+          <p className="mt-1 text-sm text-slate-600">Flexible month-to-month after your {trialText}. Cancel anytime.</p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setBillingCycle('yearly')}
+          className={`rounded-2xl border-2 p-5 text-left transition ${
+            isYearly ? 'border-brand-navy bg-amber-50/70 shadow-md' : 'border-amber-200 bg-white hover:border-amber-300'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <p className="text-sm font-semibold text-brand-navy">Unlimited Yearly</p>
+            <span className="rounded-full bg-brand-yellow px-2.5 py-0.5 text-xs font-bold text-brand-navy">
+              Better value · {siteFacts.yearlySavingsText}
+            </span>
+          </div>
+          <p className="mt-2 font-nunito text-3xl font-bold text-brand-navy">
+            {siteFacts.yearlyPrice}
+            <span className="text-base font-normal text-slate-500">/{siteFacts.yearlyPricePeriod}</span>
+          </p>
+          <p className="mt-1 text-sm text-slate-600">
+            ~$16.58/month billed yearly ({siteFacts.yearlySavingsText}) after your {trialText}. Cancel anytime.
+          </p>
+        </button>
+      </div>
+
+      <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-amber-200/70">
+        <p className="text-sm text-slate-700">
+          Selected: <strong className="text-brand-navy">{isYearly ? `Unlimited Yearly (${yearlyPriceText})` : `Unlimited Monthly (${priceText})`}</strong> · Starts with your {trialText}, no credit card needed.
+        </p>
+        <Link href={startHref}>
+          <Button variant="brand" className="rounded-full px-6 shadow-sm">
+            Start {trialText} <ArrowRight className="ml-2 h-4 w-4" />
+          </Button>
+        </Link>
+      </div>
+    </section>
+  );
+}
 
 /** Inline-marked text (**bold**, [link](/path)) from shared/marketing-pages.ts; the text is ours and escaped. */
 function Inline({ text, as: Tag = 'span', className }: { text: string; as?: 'span' | 'p' | 'li' | 'h1' | 'h2' | 'h3' | 'td' | 'th'; className?: string }) {
@@ -161,6 +252,9 @@ export default function MarketingPage() {
         </div>
 
         <article className={`container mx-auto ${containerWidth} px-6 pb-16`}>
+          {page.path === '/pricing' && (
+            <PricingBillingChoice startHref={ctaHref(page)} />
+          )}
           {page.path === '/student-experience' && (
             <section id="sample" aria-label="A student page, with sample data">
               <Suspense fallback={<div className="mx-auto my-8 h-[640px] w-full max-w-sm rounded-[2rem] bg-slate-100" />}>

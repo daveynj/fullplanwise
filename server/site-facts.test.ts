@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { siteFacts, trialText, priceText } from "../shared/site-facts";
+import { siteFacts, trialText, priceText, yearlyPriceText } from "../shared/site-facts";
 import { hero, faq, features, footer, homepageMeta, pricing } from "../shared/homepage-content";
 import { validClientRoutes } from "../shared/client-routes";
 import { buildLandingStructuredData, injectLandingPrerender } from "./landing-prerender";
@@ -17,6 +17,8 @@ describe("site facts stay consistent", () => {
   it("llms.txt states the same trial, price, timing and lesson focus as site-facts", () => {
     expect(llms).toContain(`${siteFacts.trialDays}-day free trial`);
     expect(llms).toContain(priceText);
+    expect(llms).toContain(yearlyPriceText);
+    expect(llms).toContain(siteFacts.yearlySavingsText);
     expect(llms).toContain(siteFacts.generationTime);
     expect(llms).toContain(siteFacts.lessonFocus);
     expect(homepageMeta.description).toContain(trialText);
@@ -92,8 +94,9 @@ describe("homepage structured data", () => {
     const software = blocks.find((b) => b["@type"] === "SoftwareApplication");
     expect(software).toBeDefined();
     expect(software.name).toBe(siteFacts.brand);
-    expect(software.offers.map((o: any) => o.price)).toEqual(["0", siteFacts.priceValue]);
+    expect(software.offers.map((o: any) => o.price)).toEqual(["0", siteFacts.priceValue, siteFacts.yearlyPriceValue]);
     expect(software.offers.find((o: any) => o.name === "Unlimited")?.url).toBe(`${siteFacts.url}/pricing`);
+    expect(software.offers.find((o: any) => o.name === "Unlimited Yearly")?.url).toBe(`${siteFacts.url}/pricing`);
     expect(software).not.toHaveProperty("aggregateRating");
   });
 
@@ -113,6 +116,10 @@ describe("homepage structured data", () => {
     expect(paid.description).toContain(priceText);
     expect(paid.description).toContain(trialText);
     expect(paid.priceSpecification.referenceQuantity.unitCode).toBe("MON");
+    const yearly = software.offers.find((o: any) => o.name === "Unlimited Yearly");
+    expect(yearly.description).toContain(yearlyPriceText);
+    expect(yearly.description).toContain(siteFacts.yearlySavingsText);
+    expect(yearly.priceSpecification.referenceQuantity.unitCode).toBe("ANN");
     expect(software).not.toHaveProperty("sameAs");
   });
 

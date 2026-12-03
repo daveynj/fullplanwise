@@ -10,7 +10,7 @@
  * Every claim must be true of the product today; lesson numbers come from
  * the lesson prompt (server/services/lesson-prompt.ts).
  */
-import { siteFacts, trialText, trialLessonsText, priceText } from './site-facts';
+import { siteFacts, trialText, trialLessonsText, priceText, yearlyPriceText } from './site-facts';
 import { cefrLevelsGuide, planConversationLessonGuide, topicsByLevelGuide, personaliseGuide, freeAdultLessonsGuide, freeB1LessonsGuide, christmasNewYearGuide, thirtyMinuteLessonGuide, englishAsAHobbyGuide, guidesIndex } from './guides';
 import { icpPages } from './icp-pages';
 import { comparisonPages } from './comparison-pages';
@@ -329,12 +329,12 @@ const pricing: MarketingPage = {
   path: '/pricing',
   title: `${brand} Pricing: Free Trial and Unlimited Plan`,
   description:
-    `${brand} has a ${trialText} (${trialLessonsText}, no card needed). The Unlimited plan is ${priceText}, cancel anytime.`,
+    `${brand} has a ${trialText} (${trialLessonsText}, no card needed). The Unlimited plan is ${priceText} or ${yearlyPriceText} (${siteFacts.yearlySavingsText}), cancel anytime.`,
   navLabel: 'Pricing',
   eyebrow: 'Pricing',
   h1: 'Simple pricing for ESL teachers and language schools',
   intro: [
-    `Start with a ${trialText}: ${trialLessonsText} and every teaching feature, no credit card (students making their own lessons is on Unlimited). Then keep going on the Unlimited plan for ${priceText}, or stop and keep everything you made.`,
+    `Start with a ${trialText}: ${trialLessonsText} and every teaching feature, no credit card (students making their own lessons is on Unlimited). Then keep going on the Unlimited plan for ${priceText}, or ${yearlyPriceText} (${siteFacts.yearlySavingsText}), or stop and keep everything you made.`,
   ],
   sections: [
     {
@@ -342,7 +342,7 @@ const pricing: MarketingPage = {
       table: {
         headers: ['', 'Free', 'Unlimited'],
         rows: [
-          ['Price', '$0', `${priceText}`],
+          ['Price', '$0', `${priceText} or ${yearlyPriceText} (${siteFacts.yearlySavingsText})`],
           ['Lesson generation on any topic (CEFR A1–C2)', `Up to ${siteFacts.freeDailyLessons} a day during the ${trialText}`, 'Unlimited (fair use: up to 20 an hour)'],
           ['Full pedagogical sequence (vocab, word families, flashcards, semantic maps, exercises, discussion, idioms)', 'Yes, in every lesson', 'Yes'],
           ['Downloadable study PDF (vocab, examples, synonyms/antonyms, usage notes)', 'Yes', 'Yes'],
@@ -369,6 +369,10 @@ const pricing: MarketingPage = {
       answer: `No. Create an account and you get the ${trialText} straight away: ${trialLessonsText}.`,
     },
     {
+      question: 'Can I pay yearly instead of monthly?',
+      answer: `Yes. Unlimited is ${priceText} billed monthly, or ${yearlyPriceText} billed yearly (${siteFacts.yearlySavingsText}). Both include every Unlimited feature and start after your ${trialText}.`,
+    },
+    {
       question: 'What happens when the trial ends?',
       answer: 'Every lesson you made stays in your account, and your students keep their pages and word lists. You can still teach the free library lessons to a student and press "We did this", so their word list keeps growing. To make new lessons of your own, upgrade to Unlimited.',
     },
@@ -391,7 +395,7 @@ const pricing: MarketingPage = {
     ...trialCta,
   },
   schemaType: 'WebPage',
-  updated: '2026-11-26',
+  updated: '2026-12-03',
 };
 
 const compareChatGpt: MarketingPage = {
