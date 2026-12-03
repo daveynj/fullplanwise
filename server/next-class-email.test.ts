@@ -6,20 +6,28 @@ vi.mock("./db", () => ({ pool: { connect: vi.fn(), query: vi.fn() } }));
 vi.mock("./features", () => ({ isFreeTrialActive: () => false }));
 
 import {
+  ATTACH_STUDENT_CANDIDATE_SQL,
   CANDIDATE_SQL,
   MAX_EMAILS_PER_RUN,
   NEXT_CLASS_EMAILS_START,
   NEXT_CLASS_JOB_NAME,
   NEXT_CLASS_LOCK_KEY,
+  attachStudentSendingOn,
+  attachStudentStartDate,
+  buildAttachStudentEmail,
   buildNextClassEmail,
   canMakeLessonsNow,
   ignoredThreeInARow,
   nextClassSendingOn,
+  nextClassStartDate,
   recentDistinctWords,
   registerNextClassEmailRoutes,
+  runAttachStudentEmails,
   runNextClassEmails,
   runScheduledNextClassEmails,
+  selectAttachStudentRecipients,
   selectRecipients,
+  type AttachStudentCandidate,
   type Candidate,
 } from "./next-class-email";
 
@@ -35,7 +43,6 @@ function candidate(over: Partial<Candidate> = {}): Candidate {
     isAdmin: false,
     subscriptionTier: "unlimited",
     trialExpiresAt: null,
-    freeCreditsRemaining: 0,
     studentId: 10,
     studentName: "Ken",
     lessonId: 100,
@@ -49,34 +56,91 @@ function candidate(over: Partial<Candidate> = {}): Candidate {
   };
 }
 
-describe("sending switch", () => {
-  it("needs the env var and the start date", () => {
+function attachCandidate(over: Partial<AttachStudentCandidate> = {}): AttachStudentCandidate {
+  return {
+    teacherId: 1,
+    teacherEmail: "teacher@example.com",
+    teacherName: "Maria Silva",
+    isAdmin: false,
+    subscriptionTier: "unlimited",
+    trialExpiresAt: null,
+    lessonId: 200,
+    lessonTitle: "Small talk at a conference",
+    lessonCreatedAt: daysAgo(2.5),
+    lastEmailAt: null,
+    ...over,
+  };
+}
+
+describe("sending switches and configurable start date", () => {
+  it("needs the env var and the start date (off by default)", () => {
     expect(nextClassSendingOn({ NEXT_CLASS_EMAILS: "on" }, NOW)).toBe(true);
     expect(nextClassSendingOn({}, NOW)).toBe(false);
     expect(nextClassSendingOn({ NEXT_CLASS_EMAILS: "off" }, NOW)).toBe(false);
   });
 
-  it("sends nothing before 14 December 2026 even when on", () => {
+  it("defaults to 14 December 2026 even when on", () => {
     expect(NEXT_CLASS_EMAILS_START.toISOString()).toBe("2026-12-14T00:00:00.000Z");
+    expect(nextClassStartDate({})?.toISOString()).toBe("2026-12-14T00:00:00.000Z");
     expect(nextClassSendingOn({ NEXT_CLASS_EMAILS: "on" }, new Date("2026-12-13T23:59:59Z"))).toBe(false);
     expect(nextClassSendingOn({ NEXT_CLASS_EMAILS: "on" }, new Date("2026-12-14T00:00:00Z"))).toBe(true);
+  });
+
+  it("allows NEXT_CLASS_EMAILS_START to be overridden by env and fails closed on invalid values", () => {
+    const customEnv = { NEXT_CLASS_EMAILS: "on", NEXT_CLASS_EMAILS_START: "2026-12-05T00:00:00Z" };
+    expect(nextClassStartDate(customEnv)?.toISOString()).toBe("2026-12-05T00:00:00.000Z");
+    expect(nextClassSendingOn(customEnv, new Date("2026-12-04T23:59:59Z"))).toBe(false);
+    expect(nextClassSendingOn(customEnv, new Date("2026-12-05T00:00:00Z"))).toBe(true);
+    // Still off if NEXT_CLASS_EMAILS is not "on".
+    expect(nextClassSendingOn({ NEXT_CLASS_EMAILS_START: "2026-12-01T00:00:00Z" }, NOW)).toBe(false);
+    // Invalid date fails closed.
+    expect(nextClassStartDate({ NEXT_CLASS_EMAILS_START: "not-a-date" })).toBeNull();
+    expect(nextClassSendingOn({ NEXT_CLASS_EMAILS: "on", NEXT_CLASS_EMAILS_START: "not-a-date" }, NOW)).toBe(false);
+  });
+
+  it("keeps the Day-2 attach-student switch off by default and honours start date overrides", () => {
+    expect(attachStudentSendingOn({}, NOW)).toBe(false);
+    expect(attachStudentSendingOn({ NEXT_CLASS_EMAILS: "on" }, NOW)).toBe(false);
+    expect(attachStudentSendingOn({ ATTACH_STUDENT_EMAILS: "on" }, new Date("2026-12-13T23:59:59Z"))).toBe(false);
+    expect(attachStudentSendingOn({ ATTACH_STUDENT_EMAILS: "on" }, new Date("2026-12-14T00:00:00Z"))).toBe(true);
+    // Inherits NEXT_CLASS_EMAILS_START when ATTACH_STUDENT_EMAILS_START is unset.
+    expect(
+      attachStudentSendingOn(
+        { ATTACH_STUDENT_EMAILS: "on", NEXT_CLASS_EMAILS_START: "2026-12-06T00:00:00Z" },
+        new Date("2026-12-06T00:00:00Z"),
+      ),
+    ).toBe(true);
+    // ATTACH_STUDENT_EMAILS_START overrides NEXT_CLASS_EMAILS_START.
+    const ownStart = {
+      ATTACH_STUDENT_EMAILS: "on",
+      NEXT_CLASS_EMAILS_START: "2026-12-14T00:00:00Z",
+      ATTACH_STUDENT_EMAILS_START: "2026-12-07T00:00:00Z",
+    };
+    expect(attachStudentStartDate(ownStart)?.toISOString()).toBe("2026-12-07T00:00:00.000Z");
+    expect(attachStudentSendingOn(ownStart, new Date("2026-12-06T23:59:59Z"))).toBe(false);
+    expect(attachStudentSendingOn(ownStart, new Date("2026-12-07T00:00:00Z"))).toBe(true);
+    expect(attachStudentSendingOn({ ATTACH_STUDENT_EMAILS: "on", ATTACH_STUDENT_EMAILS_START: "bad" }, NOW)).toBe(
+      false,
+    );
   });
 });
 
 describe("who can make lessons", () => {
-  const base = { isAdmin: false, subscriptionTier: "free", trialExpiresAt: null, freeCreditsRemaining: 0 };
+  const base = { isAdmin: false, subscriptionTier: "free", trialExpiresAt: null };
   it("allows admins and unlimited subscribers", () => {
     expect(canMakeLessonsNow({ ...base, isAdmin: true }, NOW, false)).toBe(true);
     expect(canMakeLessonsNow({ ...base, subscriptionTier: "unlimited" }, NOW, false)).toBe(true);
   });
-  it("allows the global trial, a personal trial in the future, or credits", () => {
+  it("allows the global trial or a personal trial in the future", () => {
     expect(canMakeLessonsNow(base, NOW, true)).toBe(true);
     expect(canMakeLessonsNow({ ...base, trialExpiresAt: daysAgo(-1) }, NOW, false)).toBe(true);
-    expect(canMakeLessonsNow({ ...base, freeCreditsRemaining: 1 }, NOW, false)).toBe(true);
   });
-  it("refuses an expired trial with no credits", () => {
+  it("refuses an expired trial or free account without an active trial (ignores retired freeCreditsRemaining)", () => {
     expect(canMakeLessonsNow({ ...base, trialExpiresAt: daysAgo(1) }, NOW, false)).toBe(false);
-    expect(canMakeLessonsNow({ ...base, freeCreditsRemaining: null }, NOW, false)).toBe(false);
+    expect(canMakeLessonsNow(base, NOW, false)).toBe(false);
+    expect(
+      canMakeLessonsNow({ ...base, trialExpiresAt: daysAgo(1), freeCreditsRemaining: 5 } as any, NOW, false),
+    ).toBe(false);
   });
 });
 
@@ -111,7 +175,7 @@ describe("selectRecipients", () => {
     expect(pick([candidate({ teacherEmail: null })])).toHaveLength(0);
   });
   it("skips teachers who cannot make lessons now", () => {
-    const c = candidate({ subscriptionTier: "free", freeCreditsRemaining: 0 });
+    const c = candidate({ subscriptionTier: "free" });
     expect(pick([c])).toHaveLength(0);
   });
   it("skips a teacher emailed in the last 7 days, not one emailed earlier", () => {
@@ -137,23 +201,99 @@ describe("selectRecipients", () => {
   });
 });
 
+describe("selectAttachStudentRecipients", () => {
+  const pick = (cs: AttachStudentCandidate[], limit?: number) => selectAttachStudentRecipients(cs, NOW, limit, false);
+
+  it("takes lessons 2 to 7 days old and stops after a week of silence", () => {
+    expect(pick([attachCandidate({ lessonCreatedAt: daysAgo(1.9) })])).toHaveLength(0);
+    expect(pick([attachCandidate({ lessonCreatedAt: daysAgo(2) })])).toHaveLength(1);
+    expect(pick([attachCandidate({ lessonCreatedAt: daysAgo(7) })])).toHaveLength(1);
+    expect(pick([attachCandidate({ lessonCreatedAt: daysAgo(7.1) })])).toHaveLength(0);
+  });
+
+  it("needs a valid email, ability to make lessons, and no recent reminder", () => {
+    expect(pick([attachCandidate({ teacherEmail: null })])).toHaveLength(0);
+    expect(pick([attachCandidate({ subscriptionTier: "free" })])).toHaveLength(0);
+    expect(pick([attachCandidate({ lastEmailAt: daysAgo(6.9) })])).toHaveLength(0);
+    expect(pick([attachCandidate({ lastEmailAt: daysAgo(7.1) })])).toHaveLength(1);
+  });
+
+  it("picks at most one lesson per teacher (the newest, matching the dashboard panel)", () => {
+    const older = attachCandidate({ lessonId: 201, lessonCreatedAt: daysAgo(4) });
+    const newer = attachCandidate({ lessonId: 202, lessonCreatedAt: daysAgo(2.5) });
+    const result = pick([older, newer]);
+    expect(result).toHaveLength(1);
+    expect(result[0].lessonId).toBe(202);
+  });
+
+  it("caps the run at 50 emails", () => {
+    const many = Array.from({ length: 65 }, (_, i) => attachCandidate({ teacherId: i + 1, lessonId: i + 1 }));
+    expect(pick(many)).toHaveLength(50);
+    expect(pick(many, 2)).toHaveLength(2);
+  });
+});
+
 describe("candidate SQL", () => {
   const sql = CANDIDATE_SQL.replace(/\s+/g, " ");
-  it("uses the real table and column names", () => {
+  it("uses the real table and column names and omits retired free_credits_remaining", () => {
     for (const fragment of [
-      "lessons l", "l.teacher_id", "l.student_id", "l.created_at", "student_lessons sl", "sl.made_by_student",
-      "sl.lesson_id", "students s", "s.name", "s.teacher_id", "student_vocabulary v", "v.student_id", "v.word",
-      "v.learned_at", "users u", "u.free_credits_remaining", "u.trial_expires_at", "u.subscription_tier", "u.is_admin",
-      "next_class_emails e", "e.lesson_id", "next_class_email_optouts o",
+      "lessons l",
+      "l.teacher_id",
+      "l.student_id",
+      "l.created_at",
+      "student_lessons sl",
+      "sl.made_by_student",
+      "sl.lesson_id",
+      "sl.student_id",
+      "sl.teacher_id",
+      "sl.assigned_at",
+      "students s",
+      "s.name",
+      "s.teacher_id",
+      "student_vocabulary v",
+      "v.student_id",
+      "v.word",
+      "v.learned_at",
+      "users u",
+      "u.trial_expires_at",
+      "u.subscription_tier",
+      "u.is_admin",
+      "next_class_emails e",
+      "e.lesson_id",
+      "next_class_email_optouts o",
     ]) {
       expect(sql).toContain(fragment);
     }
+    expect(sql).not.toContain("free_credits_remaining");
   });
-  it("ignores student-made lessons, newer lessons, opt-outs and already-emailed lessons", () => {
+
+  it("includes lessons assigned via student_lessons and ignores student-made lessons, newer lessons, opt-outs and already-emailed lessons", () => {
+    expect(sql).toContain("WITH teacher_student_lessons AS");
+    expect(sql).toContain("UNION ALL");
+    expect(sql).toContain("FROM student_lessons sl JOIN lessons l ON l.id = sl.lesson_id WHERE NOT COALESCE(sl.made_by_student, false)");
     expect(sql).toContain("NOT EXISTS ( SELECT 1 FROM student_lessons sl WHERE sl.lesson_id = l.id AND sl.made_by_student )");
-    expect(sql).toContain("n.created_at > l.created_at");
+    expect(sql).toContain("n.lesson_at > tsl.lesson_at");
     expect(sql).toContain("NOT EXISTS (SELECT 1 FROM next_class_email_optouts");
-    expect(sql).toContain("NOT EXISTS (SELECT 1 FROM next_class_emails e WHERE e.lesson_id = l.id)");
+    expect(sql).toContain("NOT EXISTS (SELECT 1 FROM next_class_emails e WHERE e.lesson_id = tsl.lesson_id)");
+  });
+});
+
+describe("attach-student candidate SQL", () => {
+  const sql = ATTACH_STUDENT_CANDIDATE_SQL.replace(/\s+/g, " ");
+  it("finds unattached non-public lessons 2 to 7 days old for teachers with no students, one nudge only, honouring opt-outs", () => {
+    for (const fragment of [
+      "l.student_id IS NULL",
+      "NOT COALESCE(l.is_public, false)",
+      "interval '7 days'",
+      "interval '2 days'",
+      "NOT EXISTS (SELECT 1 FROM student_lessons sl WHERE sl.lesson_id = l.id)",
+      "NOT EXISTS (SELECT 1 FROM students s WHERE s.teacher_id = l.teacher_id)",
+      "NOT EXISTS (SELECT 1 FROM attach_student_emails a WHERE a.teacher_id = l.teacher_id)",
+      "NOT EXISTS (SELECT 1 FROM next_class_email_optouts o WHERE o.teacher_id = l.teacher_id)",
+    ]) {
+      expect(sql).toContain(fragment);
+    }
+    expect(sql).not.toContain("free_credits_remaining");
   });
 });
 
@@ -165,9 +305,10 @@ describe("recent words", () => {
   });
 });
 
-describe("the email", () => {
+const BANNED_WORDING = [/automatically/i, /in every lesson/i, /guaranteed/i, /lesson plan/i, /planner/i, /planning/i, /cambly/i];
+
+describe("the weekly email", () => {
   const token = "abcdefghijklmnopqrstuvwxyz012345";
-  const banned = [/automatically/i, /in every lesson/i, /guaranteed/i, /lesson plan/i, /planner/i, /planning/i, /cambly/i];
 
   it("has the subject, greeting, links and sign-off", () => {
     const mail = buildNextClassEmail(candidate(), token);
@@ -216,7 +357,7 @@ describe("the email", () => {
 
   it("never uses banned wording", () => {
     const mail = buildNextClassEmail(candidate({ wordCount: 12, recentWords: ["a", "b"] }), token);
-    for (const re of banned) {
+    for (const re of BANNED_WORDING) {
       expect(mail.subject).not.toMatch(re);
       expect(mail.text).not.toMatch(re);
       expect(mail.html).not.toMatch(re);
@@ -244,14 +385,51 @@ describe("the email", () => {
   });
 });
 
+describe("the Day-2 attach-student email", () => {
+  const token = "abcdefghijklmnopqrstuvwxyz012345";
+
+  it("points to the attach-student panel, states it is one nudge only, and includes unsubscribe", () => {
+    const mail = buildAttachStudentEmail(attachCandidate(), token);
+    expect(mail.to).toBe("teacher@example.com");
+    expect(mail.subject).toBe("Add a student so their next lesson builds on this one");
+    for (const body of [mail.text, mail.html!]) {
+      expect(body).toContain("Hi Maria,");
+      expect(body).toMatch(/A couple of days ago you made (&quot;|")Small talk at a conference/);
+      expect(body).toContain("Add a student to this lesson");
+      expect(body).toContain(`https://planwiseesl.com/api/next-class/attach-go/${token}`);
+      expect(body).toContain(`https://planwiseesl.com/api/next-class/stop/${token}`);
+      expect(body).toContain("we won't send this nudge again.");
+      expect(body).toContain("Dave");
+      expect(body).toContain("PlanWise ESL");
+    }
+  });
+
+  it("never uses banned wording and escapes user-supplied values", () => {
+    const mail = buildAttachStudentEmail(
+      attachCandidate({ lessonTitle: `<script>alert(1)</script>`, teacherName: null }),
+      token,
+    );
+    expect(mail.text).toContain("Hi there,");
+    expect(mail.html).not.toContain("<script>");
+    expect(mail.html).toContain("&lt;script&gt;");
+    for (const re of BANNED_WORDING) {
+      expect(mail.subject).not.toMatch(re);
+      expect(mail.text).not.toMatch(re);
+      expect(mail.html).not.toMatch(re);
+    }
+    expect(mail.text).not.toMatch(/\bplan ?wise\b(?! ESL)/i);
+  });
+});
+
 /** A fake database that answers the queries the run makes. */
-function fakeDb(rows: any[]) {
+function fakeDb(rows: any[], attachRows: any[] = []) {
   const calls: Array<{ text: string; values?: unknown[] }> = [];
   return {
     calls,
     query: vi.fn(async (text: string, values?: unknown[]) => {
       calls.push({ text, values });
-      if (text.includes("FROM lessons l")) return { rows };
+      if (text.includes("WITH teacher_student_lessons")) return { rows };
+      if (text.includes("l.student_id IS NULL")) return { rows: attachRows };
       return { rows: [] };
     }),
   };
@@ -260,8 +438,14 @@ function fakeDb(rows: any[]) {
 const row = (over: Record<string, unknown> = {}) => ({
   lesson_id: 100, lesson_title: "Title", lesson_created_at: daysAgo(7), teacher_id: 1, student_id: 10, student_name: "Ken",
   teacher_email: "teacher@example.com", teacher_name: "Maria", is_admin: false, subscription_tier: "unlimited",
-  trial_expires_at: null, free_credits_remaining: 0, last_email_at: null, last_clicked: [], word_count: 3,
+  trial_expires_at: null, last_email_at: null, last_clicked: [], word_count: 3,
   recent_words: ["a", "b", "c"], ...over,
+});
+
+const attachRow = (over: Record<string, unknown> = {}) => ({
+  lesson_id: 200, lesson_title: "Small talk at a conference", lesson_created_at: daysAgo(2.5), teacher_id: 5,
+  teacher_email: "newteacher@example.com", teacher_name: "Sam", is_admin: false, subscription_tier: "unlimited",
+  trial_expires_at: null, last_email_at: null, ...over,
 });
 
 describe("runNextClassEmails", () => {
@@ -273,6 +457,7 @@ describe("runNextClassEmails", () => {
     const result = await runNextClassEmails({ db, send, now: () => NOW, token: () => "tok" });
     expect(result).toEqual({ qualified: 1, sent: 1, failed: 0 });
     expect(db.calls.some((c) => c.text.includes("CREATE TABLE IF NOT EXISTS next_class_emails"))).toBe(true);
+    expect(db.calls.some((c) => c.text.includes("CREATE TABLE IF NOT EXISTS attach_student_emails"))).toBe(true);
     expect(db.calls.some((c) => c.text.includes("CREATE TABLE IF NOT EXISTS next_class_email_optouts"))).toBe(true);
     const insert = db.calls.find((c) => c.text.includes("INSERT INTO next_class_emails"))!;
     expect(insert.values).toEqual([1, 10, 100, "tok"]);
@@ -296,6 +481,31 @@ describe("runNextClassEmails", () => {
   });
 });
 
+describe("runAttachStudentEmails", () => {
+  beforeEach(() => vi.spyOn(console, "log").mockImplementation(() => {}));
+
+  it("sends one nudge and records it in attach_student_emails after mail is accepted", async () => {
+    const db = fakeDb([], [attachRow()]);
+    const send = vi.fn(async () => {});
+    const result = await runAttachStudentEmails({ db, send, now: () => NOW, token: () => "atok" });
+    expect(result).toEqual({ qualified: 1, sent: 1, failed: 0 });
+    const insert = db.calls.find((c) => c.text.includes("INSERT INTO attach_student_emails"))!;
+    expect(insert.values).toEqual([5, 200, "atok"]);
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("records nothing when sending fails and logs counts only", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const db = fakeDb([], [attachRow()]);
+    const send = vi.fn().mockRejectedValueOnce(new Error("smtp down"));
+    const result = await runAttachStudentEmails({ db, send, now: () => NOW });
+    expect(result).toEqual({ qualified: 1, sent: 0, failed: 1 });
+    expect(db.calls.some((c) => c.text.includes("INSERT INTO attach_student_emails"))).toBe(false);
+    const lines = log.mock.calls.map((c) => String(c[0])).filter((l) => l.startsWith("[AttachStudentEmail]"));
+    expect(lines).toEqual(["[AttachStudentEmail] qualified 1, sent 0, failed 1"]);
+  });
+});
+
 describe("runScheduledNextClassEmails", () => {
   beforeEach(() => vi.spyOn(console, "log").mockImplementation(() => {}));
 
@@ -314,7 +524,8 @@ describe("runScheduledNextClassEmails", () => {
           expect(values).toEqual([NEXT_CLASS_JOB_NAME]);
           return { rows: opts.elapsedMs == null ? [] : [{ elapsed_ms: String(opts.elapsedMs) }] };
         }
-        if (text.includes("FROM lessons l")) return { rows: [row()] };
+        if (text.includes("WITH teacher_student_lessons")) return { rows: [row()] };
+        if (text.includes("l.student_id IS NULL")) return { rows: [attachRow()] };
         return { rows: [] };
       }),
     };
@@ -354,13 +565,40 @@ describe("runScheduledNextClassEmails", () => {
     expect(f.queries.some((q) => q.includes("pg_advisory_unlock"))).toBe(true);
   });
 
-  it("runs, records the run and unlocks", async () => {
+  it("runs weekly next-class emails, records the run and unlocks", async () => {
     const f = fakePool({ elapsedMs: 51 * 60 * 1000 });
     const send = vi.fn(async () => {});
     const result = await runScheduledNextClassEmails({ ...base, pool: f.pool, send, env });
     expect(result).toEqual({ qualified: 1, sent: 1, failed: 0 });
     expect(f.queries.some((q) => q.includes("INSERT INTO scheduled_job_runs"))).toBe(true);
     expect(f.queries[f.queries.length - 1]).toContain("pg_advisory_unlock");
+  });
+
+  it("runs only attach-student nudges when ATTACH_STUDENT_EMAILS=on and NEXT_CLASS_EMAILS is off", async () => {
+    const f = fakePool({ elapsedMs: 51 * 60 * 1000 });
+    const send = vi.fn(async () => {});
+    const result = await runScheduledNextClassEmails({
+      ...base,
+      pool: f.pool,
+      send,
+      env: { ATTACH_STUDENT_EMAILS: "on" },
+    });
+    expect(result).toEqual({ qualified: 1, sent: 1, failed: 0 });
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0][0].subject).toBe("Add a student so their next lesson builds on this one");
+  });
+
+  it("runs both when both flags are on", async () => {
+    const f = fakePool({ elapsedMs: 51 * 60 * 1000 });
+    const send = vi.fn(async () => {});
+    const result = await runScheduledNextClassEmails({
+      ...base,
+      pool: f.pool,
+      send,
+      env: { NEXT_CLASS_EMAILS: "on", ATTACH_STUDENT_EMAILS: "on" },
+    });
+    expect(result).toEqual({ qualified: 2, sent: 2, failed: 0 });
+    expect(send).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -396,8 +634,11 @@ describe("routes", () => {
       query: vi.fn(async (text: string, values?: unknown[]) => {
         calls.push({ text, values });
         if (text.startsWith("UPDATE next_class_emails")) return { rows: rows.update ?? [] };
+        if (text.startsWith("UPDATE attach_student_emails")) return { rows: rows.attachUpdate ?? [] };
         if (text.includes("SELECT teacher_id FROM next_class_emails")) return { rows: rows.token ?? [] };
-        if (text.includes("FROM lessons l")) return { rows: rows.candidates ?? [] };
+        if (text.includes("SELECT teacher_id FROM attach_student_emails")) return { rows: rows.attachToken ?? [] };
+        if (text.includes("WITH teacher_student_lessons")) return { rows: rows.candidates ?? [] };
+        if (text.includes("l.student_id IS NULL")) return { rows: rows.attachCandidates ?? [] };
         return { rows: [] };
       }),
     };
@@ -427,6 +668,26 @@ describe("routes", () => {
     expect(bad.location).toBe("/generate");
   });
 
+  it("attach-go: records the click and redirects to the attach-student panel", async () => {
+    const { handlers, calls } = setup({ attachUpdate: [{ lesson_id: 200 }] });
+    const res = fakeRes();
+    await handlers.get("/api/next-class/attach-go/:token")!({ params: { token } }, res);
+    expect(res.statusCode).toBe(302);
+    expect(res.location).toBe(
+      "/dashboard?utm_source=planwise&utm_medium=email&utm_campaign=attach-student#add-next-student",
+    );
+    expect(calls[0].text).toContain("UPDATE attach_student_emails SET clicked_at = COALESCE(clicked_at, now())");
+    expect(calls[0].values).toEqual([token]);
+  });
+
+  it("attach-go: an unknown token goes to /dashboard#add-next-student", async () => {
+    const { handlers } = setup({ attachUpdate: [] });
+    const res = fakeRes();
+    await handlers.get("/api/next-class/attach-go/:token")!({ params: { token } }, res);
+    expect(res.statusCode).toBe(302);
+    expect(res.location).toBe("/dashboard#add-next-student");
+  });
+
   it("stop: opening the link only shows a button and changes nothing", async () => {
     const { handlers, calls } = setup({ token: [{ teacher_id: 7 }] });
     const res = fakeRes();
@@ -450,9 +711,18 @@ describe("routes", () => {
     expect(insert.values).toEqual([7]);
   });
 
+  it("stop: also opts out teachers using a Day-2 attach-student token", async () => {
+    const { handlers, calls } = setup({ token: [], attachToken: [{ teacher_id: 9 }] });
+    const res = fakeRes();
+    await handlers.get("POST /api/next-class/stop/:token")!({ params: { token } }, res);
+    expect(res.statusCode).toBe(200);
+    const insert = calls.find((c) => c.text.includes("INSERT INTO next_class_email_optouts"))!;
+    expect(insert.values).toEqual([9]);
+  });
+
   it("stop: an unknown token shows the same page and changes nothing", async () => {
     const known = setup({ token: [{ teacher_id: 7 }] });
-    const unknown = setup({ token: [] });
+    const unknown = setup({ token: [], attachToken: [] });
     const a = fakeRes();
     const b = fakeRes();
     await known.handlers.get("POST /api/next-class/stop/:token")!({ params: { token } }, a);
@@ -477,8 +747,11 @@ describe("routes", () => {
     expect(notAdmin.calls).toHaveLength(0);
   });
 
-  it("preview: lists who would get an email, with first names only, and sends nothing", async () => {
-    const { handlers } = setup({ candidates: [row({ student_name: "Ken Watanabe" })] });
+  it("preview: lists who would get both emails, with first names only, and sends nothing", async () => {
+    const { handlers } = setup({
+      candidates: [row({ student_name: "Ken Watanabe" })],
+      attachCandidates: [attachRow()],
+    });
     const res = fakeRes();
     await handlers.get("/api/admin/next-class-emails/preview")!(previewReq(), res);
     expect(res.statusCode).toBe(200);
@@ -486,6 +759,12 @@ describe("routes", () => {
     expect(res.body.recipients).toEqual([
       { teacherId: 1, studentFirstName: "Ken", lessonId: 100, lessonDate: daysAgo(7).toISOString() },
     ]);
+    expect(res.body.attachStudent).toEqual({
+      sendingOn: false,
+      startsAt: "2026-12-14T00:00:00.000Z",
+      count: 1,
+      recipients: [{ teacherId: 5, lessonId: 200, lessonDate: daysAgo(2.5).toISOString() }],
+    });
     expect(JSON.stringify(res.body)).not.toContain("example.com");
   });
 });

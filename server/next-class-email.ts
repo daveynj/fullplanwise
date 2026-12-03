@@ -1,20 +1,30 @@
 /**
- * The "Next class" reminder email.
+ * The "Next class" weekly reminder email and the Day-2 "attach a student" nudge.
  *
- * About six days after a teacher made a lesson for a student, the teacher gets
- * one short email saying the student's next lesson is one click away. Most
- * tutors see the same student at a fixed weekly time, so this lands just before
- * the next class.
+ * Weekly "Next class" reminder:
+ * About six days after a teacher made or assigned a lesson for a student, the
+ * teacher gets one short email saying the student's next lesson is one click
+ * away. Most tutors see the same student at a fixed weekly time, so this lands
+ * just before the next class.
  *
  * Rules (all must hold):
  * - Sending is switched on (NEXT_CLASS_EMAILS=on), the date is on or after
- *   NEXT_CLASS_EMAILS_START and the server is in production.
- * - The lesson was made by the teacher for a student 6 to 8 days ago, with no
- *   newer lesson for that student. Lessons the student made themselves are ignored.
+ *   NEXT_CLASS_EMAILS_START (env override or default 2026-12-14T00:00:00Z) and
+ *   the server is in production.
+ * - The lesson was made by the teacher for a student (or assigned via
+ *   student_lessons) 6 to 8 days ago, with no newer teacher lesson for that
+ *   student. Lessons the student made themselves are ignored.
  * - The student still exists and has a name.
  * - The teacher has a valid address, has not opted out and can make lessons now.
  * - No next-class email to this teacher in the last 7 days, and the last three
  *   were not all ignored. One email per lesson. One per teacher per run, 50 per run.
+ *
+ * Day-2 "attach a student" reminder:
+ * Two days after a teacher made a lesson without a student and still has no
+ * students, they can get one short nudge pointing to the attach-student panel.
+ * Off by default (requires ATTACH_STUDENT_EMAILS=on and start date passed),
+ * one nudge only per teacher, stopped after a week of silence (7 days), and
+ * honours the shared unsubscribe list.
  *
  * The tables are created here with plain SQL, as elsewhere in this project
  * (no drizzle push). The scheduler takes a Postgres advisory lock so only one
@@ -27,12 +37,14 @@ import { pool } from "./db";
 import { isFreeTrialActive } from "./features";
 import { isEmailAddress, mailConfig, sendMail, type MailMessage } from "./mailer";
 
-/** Nothing is sent before this moment, even when switched on. */
+/** Default earliest moment anything is sent, even when switched on. */
 export const NEXT_CLASS_EMAILS_START = new Date("2026-12-14T00:00:00Z");
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const MIN_LESSON_AGE_MS = 6 * DAY_MS;
 export const MAX_LESSON_AGE_MS = 8 * DAY_MS;
+export const MIN_ATTACH_AGE_MS = 2 * DAY_MS;
+export const MAX_ATTACH_AGE_MS = 7 * DAY_MS;
 export const MIN_GAP_BETWEEN_EMAILS_MS = 7 * DAY_MS;
 export const MAX_EMAILS_PER_RUN = 50;
 /** Stop after this many emails in a row with no click. */
@@ -52,19 +64,47 @@ function teacherFirstName(fullName: string | null | undefined): string {
 /* Switch and eligibility rules (pure)                                 */
 /* ------------------------------------------------------------------ */
 
+/** Parses an optional ISO date/timestamp env var; returns fallback if unset/blank, or null if invalid. */
+function parseStartDate(raw: string | undefined, fallback: Date): Date | null {
+  const trimmed = raw?.trim();
+  if (!trimmed) return fallback;
+  const parsed = new Date(trimmed);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+/** Effective start date for next-class emails (env NEXT_CLASS_EMAILS_START, else default; null if invalid). */
+export function nextClassStartDate(env: NodeJS.ProcessEnv = process.env): Date | null {
+  return parseStartDate(env.NEXT_CLASS_EMAILS_START, NEXT_CLASS_EMAILS_START);
+}
+
 /** Rule 1: the env switch is on and the start date has passed. */
 export function nextClassSendingOn(env: NodeJS.ProcessEnv = process.env, now: Date = new Date()): boolean {
-  return env.NEXT_CLASS_EMAILS === "on" && now.getTime() >= NEXT_CLASS_EMAILS_START.getTime();
+  if (env.NEXT_CLASS_EMAILS !== "on") return false;
+  const start = nextClassStartDate(env);
+  return start !== null && now.getTime() >= start.getTime();
+}
+
+/** Effective start date for Day-2 attach-student nudges (ATTACH_STUDENT_EMAILS_START, else nextClassStartDate). */
+export function attachStudentStartDate(env: NodeJS.ProcessEnv = process.env): Date | null {
+  const trimmed = env.ATTACH_STUDENT_EMAILS_START?.trim();
+  if (trimmed) return parseStartDate(trimmed, NEXT_CLASS_EMAILS_START);
+  return nextClassStartDate(env);
+}
+
+/** Day-2 attach-student reminder switch: off by default; needs ATTACH_STUDENT_EMAILS=on and start date passed. */
+export function attachStudentSendingOn(env: NodeJS.ProcessEnv = process.env, now: Date = new Date()): boolean {
+  if (env.ATTACH_STUDENT_EMAILS !== "on") return false;
+  const start = attachStudentStartDate(env);
+  return start !== null && now.getTime() >= start.getTime();
 }
 
 export interface LessonMaker {
   isAdmin: boolean | null;
   subscriptionTier: string | null;
   trialExpiresAt: Date | string | null;
-  freeCreditsRemaining: number | null;
 }
 
-/** The same rule as lesson generation in routes.ts: who can make a lesson right now. */
+/** Who can make a custom lesson right now (retired freeCreditsRemaining is not honoured). */
 export function canMakeLessonsNow(
   user: LessonMaker,
   now: Date = new Date(),
@@ -74,7 +114,7 @@ export function canMakeLessonsNow(
   if (user.subscriptionTier === "unlimited") return true;
   if (freeTrialActive) return true;
   if (user.trialExpiresAt && now < new Date(user.trialExpiresAt)) return true;
-  return (user.freeCreditsRemaining ?? 0) > 0;
+  return false;
 }
 
 /** Rule 6: the last three emails (newest first) were all left unclicked. */
@@ -89,7 +129,6 @@ export interface Candidate {
   isAdmin: boolean | null;
   subscriptionTier: string | null;
   trialExpiresAt: Date | string | null;
-  freeCreditsRemaining: number | null;
   studentId: number;
   studentName: string | null;
   lessonId: number;
@@ -101,6 +140,20 @@ export interface Candidate {
   lastClicked: boolean[];
   wordCount: number;
   recentWords: string[];
+}
+
+export interface AttachStudentCandidate {
+  teacherId: number;
+  teacherEmail: string | null;
+  teacherName: string | null;
+  isAdmin: boolean | null;
+  subscriptionTier: string | null;
+  trialExpiresAt: Date | string | null;
+  lessonId: number;
+  lessonTitle: string;
+  lessonCreatedAt: Date;
+  /** When this teacher last got a reminder email. */
+  lastEmailAt: Date | null;
 }
 
 /**
@@ -135,6 +188,36 @@ export function selectRecipients(
   return chosen;
 }
 
+/**
+ * Selects teachers for the one-off Day-2 attach-student nudge: lessons 2 to 7
+ * days old (stopped after a week of silence), at most one per teacher (newest
+ * unattached lesson first so it matches the dashboard panel), capped at `limit`.
+ */
+export function selectAttachStudentRecipients(
+  candidates: AttachStudentCandidate[],
+  now: Date = new Date(),
+  limit: number = MAX_EMAILS_PER_RUN,
+  freeTrialActive: boolean = isFreeTrialActive(),
+): AttachStudentCandidate[] {
+  const ordered = [...candidates].sort(
+    (a, b) => new Date(b.lessonCreatedAt).getTime() - new Date(a.lessonCreatedAt).getTime() || b.lessonId - a.lessonId,
+  );
+  const chosen: AttachStudentCandidate[] = [];
+  const teachers = new Set<number>();
+  for (const c of ordered) {
+    if (chosen.length >= limit) break;
+    if (teachers.has(c.teacherId)) continue;
+    if (!isEmailAddress(c.teacherEmail)) continue;
+    const age = now.getTime() - new Date(c.lessonCreatedAt).getTime();
+    if (age < MIN_ATTACH_AGE_MS || age > MAX_ATTACH_AGE_MS) continue;
+    if (c.lastEmailAt && now.getTime() - new Date(c.lastEmailAt).getTime() < MIN_GAP_BETWEEN_EMAILS_MS) continue;
+    if (!canMakeLessonsNow(c, now, freeTrialActive)) continue;
+    teachers.add(c.teacherId);
+    chosen.push(c);
+  }
+  return chosen;
+}
+
 /* ------------------------------------------------------------------ */
 /* Database                                                            */
 /* ------------------------------------------------------------------ */
@@ -143,7 +226,7 @@ export interface Queryable {
   query: (text: string, values?: unknown[]) => Promise<{ rows: any[] }>;
 }
 
-/** Creates the two tables if they are missing. Safe to call every run. */
+/** Creates the reminder tables if they are missing. Safe to call every run. */
 export async function ensureNextClassTables(db: Queryable): Promise<void> {
   await db.query(`
     CREATE TABLE IF NOT EXISTS next_class_emails (
@@ -160,6 +243,16 @@ export async function ensureNextClassTables(db: Queryable): Promise<void> {
   // One email per lesson, even if two servers ever ran at once.
   await db.query("CREATE UNIQUE INDEX IF NOT EXISTS next_class_emails_lesson_idx ON next_class_emails (lesson_id)");
   await db.query(`
+    CREATE TABLE IF NOT EXISTS attach_student_emails (
+      id serial PRIMARY KEY,
+      teacher_id integer NOT NULL UNIQUE,
+      lesson_id integer NOT NULL,
+      token text NOT NULL UNIQUE,
+      sent_at timestamptz NOT NULL DEFAULT now(),
+      clicked_at timestamptz
+    )
+  `);
+  await db.query(`
     CREATE TABLE IF NOT EXISTS next_class_email_optouts (
       teacher_id integer PRIMARY KEY,
       created_at timestamptz NOT NULL DEFAULT now()
@@ -168,53 +261,117 @@ export async function ensureNextClassTables(db: Queryable): Promise<void> {
 }
 
 /**
- * Lessons a teacher made for a student 6 to 8 days ago that have no newer
- * lesson for the same student, with the facts the other rules need. Lessons
- * the student made themselves (student_lessons.made_by_student) are ignored,
- * both as the lesson to remind about and as a "newer lesson".
+ * Lessons a teacher made for a student — or assigned via student_lessons — 6 to
+ * 8 days ago that have no newer teacher lesson for the same student, with the
+ * facts the other rules need. Lessons the student made themselves
+ * (student_lessons.made_by_student) are ignored, both as the lesson to remind
+ * about and as a "newer lesson".
  */
 export const CANDIDATE_SQL = `
+  WITH teacher_student_lessons AS (
+    SELECT DISTINCT ON (lesson_id, student_id)
+      lesson_id,
+      teacher_id,
+      student_id,
+      lesson_at
+    FROM (
+      SELECT
+        l.id AS lesson_id,
+        l.teacher_id,
+        l.student_id,
+        l.created_at AS lesson_at
+      FROM lessons l
+      WHERE l.student_id IS NOT NULL
+        AND NOT EXISTS (
+          SELECT 1 FROM student_lessons sl
+          WHERE sl.lesson_id = l.id AND sl.made_by_student
+        )
+      UNION ALL
+      SELECT
+        sl.lesson_id,
+        sl.teacher_id,
+        sl.student_id,
+        COALESCE(sl.assigned_at, l.created_at) AS lesson_at
+      FROM student_lessons sl
+      JOIN lessons l ON l.id = sl.lesson_id
+      WHERE NOT COALESCE(sl.made_by_student, false)
+    ) raw_links
+    ORDER BY lesson_id, student_id, lesson_at DESC
+  )
   SELECT
-    l.id AS lesson_id,
+    tsl.lesson_id,
     l.title AS lesson_title,
-    l.created_at AS lesson_created_at,
-    l.teacher_id,
-    l.student_id,
+    tsl.lesson_at AS lesson_created_at,
+    tsl.teacher_id,
+    tsl.student_id,
     s.name AS student_name,
     u.email AS teacher_email,
     u.full_name AS teacher_name,
     u.is_admin,
     u.subscription_tier,
     u.trial_expires_at,
-    u.free_credits_remaining,
-    (SELECT max(e.sent_at) FROM next_class_emails e WHERE e.teacher_id = l.teacher_id) AS last_email_at,
+    (SELECT max(e.sent_at) FROM next_class_emails e WHERE e.teacher_id = tsl.teacher_id) AS last_email_at,
     ARRAY(
       SELECT (e.clicked_at IS NOT NULL) FROM next_class_emails e
-      WHERE e.teacher_id = l.teacher_id ORDER BY e.sent_at DESC, e.id DESC LIMIT 3
+      WHERE e.teacher_id = tsl.teacher_id ORDER BY e.sent_at DESC, e.id DESC LIMIT 3
     ) AS last_clicked,
     (SELECT count(DISTINCT lower(v.word)) FROM student_vocabulary v WHERE v.student_id = s.id) AS word_count,
     ARRAY(
       SELECT v.word FROM student_vocabulary v WHERE v.student_id = s.id
       ORDER BY v.learned_at DESC, v.id DESC LIMIT 25
     ) AS recent_words
-  FROM lessons l
-  JOIN students s ON s.id = l.student_id AND s.teacher_id = l.teacher_id
-  JOIN users u ON u.id = l.teacher_id
-  WHERE l.student_id IS NOT NULL
-    AND l.created_at >= $1::timestamptz - interval '8 days'
-    AND l.created_at <= $1::timestamptz - interval '6 days'
+  FROM teacher_student_lessons tsl
+  JOIN lessons l ON l.id = tsl.lesson_id
+  JOIN students s ON s.id = tsl.student_id AND s.teacher_id = tsl.teacher_id
+  JOIN users u ON u.id = tsl.teacher_id
+  WHERE tsl.lesson_at >= $1::timestamptz - interval '8 days'
+    AND tsl.lesson_at <= $1::timestamptz - interval '6 days'
     AND btrim(s.name) <> ''
     AND NOT EXISTS (
-      SELECT 1 FROM student_lessons sl WHERE sl.lesson_id = l.id AND sl.made_by_student
+      SELECT 1 FROM teacher_student_lessons n
+      WHERE n.teacher_id = tsl.teacher_id
+        AND n.student_id = tsl.student_id
+        AND n.lesson_at > tsl.lesson_at
     )
+    AND NOT EXISTS (SELECT 1 FROM next_class_emails e WHERE e.lesson_id = tsl.lesson_id)
+    AND NOT EXISTS (SELECT 1 FROM next_class_email_optouts o WHERE o.teacher_id = tsl.teacher_id)
+  ORDER BY tsl.lesson_at ASC, tsl.lesson_id ASC
+`;
+
+/**
+ * Teachers who made a non-public lesson without a student 2 to 7 days ago,
+ * still have no students, have no newer lesson, have never had this nudge,
+ * and have not opted out.
+ */
+export const ATTACH_STUDENT_CANDIDATE_SQL = `
+  SELECT
+    l.id AS lesson_id,
+    l.title AS lesson_title,
+    l.created_at AS lesson_created_at,
+    l.teacher_id,
+    u.email AS teacher_email,
+    u.full_name AS teacher_name,
+    u.is_admin,
+    u.subscription_tier,
+    u.trial_expires_at,
+    (SELECT max(e.sent_at) FROM next_class_emails e WHERE e.teacher_id = l.teacher_id) AS last_email_at
+  FROM lessons l
+  JOIN users u ON u.id = l.teacher_id
+  WHERE l.student_id IS NULL
+    AND NOT COALESCE(l.is_public, false)
+    AND l.created_at >= $1::timestamptz - interval '7 days'
+    AND l.created_at <= $1::timestamptz - interval '2 days'
+    AND NOT EXISTS (SELECT 1 FROM student_lessons sl WHERE sl.lesson_id = l.id)
+    AND NOT EXISTS (SELECT 1 FROM students s WHERE s.teacher_id = l.teacher_id)
     AND NOT EXISTS (
-      SELECT 1 FROM lessons n
-      WHERE n.teacher_id = l.teacher_id AND n.student_id = l.student_id AND n.created_at > l.created_at
-        AND NOT EXISTS (SELECT 1 FROM student_lessons nsl WHERE nsl.lesson_id = n.id AND nsl.made_by_student)
+      SELECT 1 FROM lessons newer
+      WHERE newer.teacher_id = l.teacher_id
+        AND NOT COALESCE(newer.is_public, false)
+        AND newer.created_at > l.created_at
     )
-    AND NOT EXISTS (SELECT 1 FROM next_class_emails e WHERE e.lesson_id = l.id)
+    AND NOT EXISTS (SELECT 1 FROM attach_student_emails a WHERE a.teacher_id = l.teacher_id)
     AND NOT EXISTS (SELECT 1 FROM next_class_email_optouts o WHERE o.teacher_id = l.teacher_id)
-  ORDER BY l.created_at ASC, l.id ASC
+  ORDER BY l.created_at DESC, l.id DESC
 `;
 
 /** The most recent distinct words, newest first. */
@@ -240,7 +397,6 @@ function toCandidate(row: any): Candidate {
     isAdmin: row.is_admin ?? null,
     subscriptionTier: row.subscription_tier ?? null,
     trialExpiresAt: row.trial_expires_at ?? null,
-    freeCreditsRemaining: row.free_credits_remaining == null ? null : Number(row.free_credits_remaining),
     studentId: Number(row.student_id),
     studentName: row.student_name ?? null,
     lessonId: Number(row.lesson_id),
@@ -253,20 +409,46 @@ function toCandidate(row: any): Candidate {
   };
 }
 
-/** Everyone who would get an email at `now`, ignoring the on/off switch. */
+function toAttachStudentCandidate(row: any): AttachStudentCandidate {
+  return {
+    teacherId: Number(row.teacher_id),
+    teacherEmail: row.teacher_email ?? null,
+    teacherName: row.teacher_name ?? null,
+    isAdmin: row.is_admin ?? null,
+    subscriptionTier: row.subscription_tier ?? null,
+    trialExpiresAt: row.trial_expires_at ?? null,
+    lessonId: Number(row.lesson_id),
+    lessonTitle: row.lesson_title ?? "",
+    lessonCreatedAt: new Date(row.lesson_created_at),
+    lastEmailAt: row.last_email_at ? new Date(row.last_email_at) : null,
+  };
+}
+
+/** Everyone who would get a weekly next-class email at `now`, ignoring the on/off switch. */
 export async function findRecipients(db: Queryable, now: Date = new Date()): Promise<Candidate[]> {
   await ensureNextClassTables(db);
   const { rows } = await db.query(CANDIDATE_SQL, [now.toISOString()]);
   return selectRecipients(rows.map(toCandidate), now);
 }
 
+/** Everyone who would get the Day-2 attach-student nudge at `now`, ignoring the on/off switch. */
+export async function findAttachStudentRecipients(
+  db: Queryable,
+  now: Date = new Date(),
+): Promise<AttachStudentCandidate[]> {
+  await ensureNextClassTables(db);
+  const { rows } = await db.query(ATTACH_STUDENT_CANDIDATE_SQL, [now.toISOString()]);
+  return selectAttachStudentRecipients(rows.map(toAttachStudentCandidate), now);
+}
+
 /* ------------------------------------------------------------------ */
-/* The email                                                           */
+/* The emails                                                          */
 /* ------------------------------------------------------------------ */
 
 export const newToken = () => randomBytes(24).toString("base64url");
 
 export const goUrl = (token: string) => `${siteFacts.url}/api/next-class/go/${token}`;
+export const attachStudentGoUrl = (token: string) => `${siteFacts.url}/api/next-class/attach-go/${token}`;
 export const stopUrl = (token: string) => `${siteFacts.url}/api/next-class/stop/${token}`;
 
 export function buildNextClassEmail(c: Candidate, token: string): MailMessage {
@@ -318,6 +500,53 @@ ${p(flexible)}
   return { to: c.teacherEmail ?? "", subject: `${student}'s next lesson is one click away`, text, html };
 }
 
+export function buildAttachStudentEmail(c: AttachStudentCandidate, token: string): MailMessage {
+  const name = teacherFirstName(c.teacherName);
+  const hello = name ? `Hi ${name},` : "Hi there,";
+  const intro = `A couple of days ago you made "${c.lessonTitle}" on ${siteFacts.brand}, without a student attached.`;
+  const body = `Add the student's name and attach the lesson in one quick step. After class, press "We did this" and ${siteFacts.brand} will remember those words — avoiding re-teaching them and bringing them back in future readings where they fit naturally.`;
+  const buttonText = "Add a student to this lesson";
+  const oneNudge = `Just trying ${siteFacts.brand} out? No need to do anything — we won't send this nudge again.`;
+  const footerBefore = `You're getting this because you made a lesson on ${siteFacts.brand}. Don't want these reminders? `;
+  const go = attachStudentGoUrl(token);
+  const stop = stopUrl(token);
+
+  const text = [
+    hello,
+    "",
+    intro,
+    "",
+    body,
+    "",
+    `${buttonText}: ${go}`,
+    "",
+    oneNudge,
+    "",
+    "Dave",
+    siteFacts.brand,
+    "",
+    `${footerBefore}Stop them: ${stop}`,
+  ].join("\n");
+
+  const p = (value: string) => `<p style="margin:0 0 16px;">${escapeHtml(value)}</p>`;
+  const html = `<!DOCTYPE html><html><body style="margin:0;padding:24px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#222222;">
+${p(hello)}
+${p(intro)}
+${p(body)}
+<p style="margin:0 0 20px;"><a href="${escapeHtml(go)}" style="display:inline-block;background:#edc437;color:#051d40;font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:6px;">${escapeHtml(buttonText)}</a></p>
+${p(oneNudge)}
+<p style="margin:0 0 24px;">Dave<br>${escapeHtml(siteFacts.brand)}</p>
+<p style="margin:0;font-size:12px;line-height:1.5;color:#888888;">${escapeHtml(footerBefore)}<a href="${escapeHtml(stop)}" style="color:#888888;">Stop them</a></p>
+</body></html>`;
+
+  return {
+    to: c.teacherEmail ?? "",
+    subject: "Add a student so their next lesson builds on this one",
+    text,
+    html,
+  };
+}
+
 /* ------------------------------------------------------------------ */
 /* Sending                                                             */
 /* ------------------------------------------------------------------ */
@@ -336,8 +565,8 @@ export interface RunDeps {
 }
 
 /**
- * Finds the recipients and sends. A row is recorded only after the mail was
- * accepted. Logs one line with counts and no addresses or names.
+ * Finds the weekly next-class recipients and sends. A row is recorded only
+ * after the mail was accepted. Logs one line with counts and no addresses or names.
  */
 export async function runNextClassEmails(deps: RunDeps): Promise<RunResult> {
   const now = (deps.now ?? (() => new Date()))();
@@ -363,6 +592,36 @@ export async function runNextClassEmails(deps: RunDeps): Promise<RunResult> {
     }
   }
   console.log(`[NextClassEmail] qualified ${result.qualified}, sent ${result.sent}, failed ${result.failed}`);
+  return result;
+}
+
+/**
+ * Finds the Day-2 attach-student recipients and sends one nudge per teacher.
+ * Records the row only after the mail is accepted. Logs counts only.
+ */
+export async function runAttachStudentEmails(deps: RunDeps): Promise<RunResult> {
+  const now = (deps.now ?? (() => new Date()))();
+  const recipients = await findAttachStudentRecipients(deps.db, now);
+  const result: RunResult = { qualified: recipients.length, sent: 0, failed: 0 };
+  for (const c of recipients) {
+    const token = (deps.token ?? newToken)();
+    try {
+      await deps.send(buildAttachStudentEmail(c, token));
+    } catch {
+      result.failed++;
+      continue;
+    }
+    try {
+      await deps.db.query(
+        "INSERT INTO attach_student_emails (teacher_id, lesson_id, token) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
+        [c.teacherId, c.lessonId, token],
+      );
+      result.sent++;
+    } catch {
+      result.failed++;
+    }
+  }
+  console.log(`[AttachStudentEmail] qualified ${result.qualified}, sent ${result.sent}, failed ${result.failed}`);
   return result;
 }
 
@@ -401,7 +660,11 @@ const defaultDeps = (): ScheduledDeps => ({
 /** One scheduled run on at most one server. Returns null when skipped. */
 export async function runScheduledNextClassEmails(deps: ScheduledDeps = defaultDeps()): Promise<RunResult | null> {
   const now = deps.now ?? (() => new Date());
-  if (!nextClassSendingOn(deps.env ?? process.env, now())) return null;
+  const env = deps.env ?? process.env;
+  const at = now();
+  const nextClassOn = nextClassSendingOn(env, at);
+  const attachStudentOn = attachStudentSendingOn(env, at);
+  if (!nextClassOn && !attachStudentOn) return null;
   if (!(deps.hasMailConfig ?? (() => !!mailConfig()))()) return null;
 
   const client = await deps.pool.connect();
@@ -425,13 +688,25 @@ export async function runScheduledNextClassEmails(deps: ScheduledDeps = defaultD
     const elapsedMs = last.rows[0] ? Number(last.rows[0].elapsed_ms) : null;
     if (elapsedMs !== null && elapsedMs < deps.minGapMs) return null;
 
-    const result = await runNextClassEmails({ db: client, send: deps.send, now });
+    const total: RunResult = { qualified: 0, sent: 0, failed: 0 };
+    if (nextClassOn) {
+      const r = await runNextClassEmails({ db: client, send: deps.send, now });
+      total.qualified += r.qualified;
+      total.sent += r.sent;
+      total.failed += r.failed;
+    }
+    if (attachStudentOn) {
+      const r = await runAttachStudentEmails({ db: client, send: deps.send, now });
+      total.qualified += r.qualified;
+      total.sent += r.sent;
+      total.failed += r.failed;
+    }
     await client.query(
       `INSERT INTO scheduled_job_runs (name, last_completed_at) VALUES ($1, now())
        ON CONFLICT (name) DO UPDATE SET last_completed_at = EXCLUDED.last_completed_at`,
       [NEXT_CLASS_JOB_NAME],
     );
-    return result;
+    return total;
   } finally {
     if (locked) {
       try {
@@ -460,7 +735,7 @@ export function startScheduledNextClassEmails(deps: ScheduledDeps = defaultDeps(
   };
 }
 
-/** Production only. Does nothing until NEXT_CLASS_EMAILS=on and the start date has passed. */
+/** Production only. Does nothing until a reminder flag is on and the start date has passed. */
 export function scheduleNextClassEmails(): void {
   if (process.env.NODE_ENV !== "production") return;
   startScheduledNextClassEmails();
@@ -519,6 +794,29 @@ export function registerNextClassEmailRoutes(app: Express, deps: RouteDeps): voi
     return res.redirect(302, "/generate");
   });
 
+  app.get("/api/next-class/attach-go/:token", async (req, res) => {
+    res.set("Cache-Control", "private, no-store");
+    const token = String(req.params.token ?? "");
+    try {
+      if (TOKEN_SHAPE.test(token)) {
+        const { rows } = await deps.db.query(
+          "UPDATE attach_student_emails SET clicked_at = COALESCE(clicked_at, now()) WHERE token = $1 RETURNING lesson_id",
+          [token],
+        );
+        const lessonId = Number(rows[0]?.lesson_id);
+        if (Number.isInteger(lessonId) && lessonId > 0) {
+          return res.redirect(
+            302,
+            "/dashboard?utm_source=planwise&utm_medium=email&utm_campaign=attach-student#add-next-student",
+          );
+        }
+      }
+    } catch (error) {
+      console.error("[AttachStudentEmail] Click not recorded:", error instanceof Error ? error.message : "unknown error");
+    }
+    return res.redirect(302, "/dashboard#add-next-student");
+  });
+
   // Opening the link only shows a button: mail apps and link scanners open
   // links on their own, and that must not switch a teacher's reminders off.
   app.get("/api/next-class/stop/:token", (req, res) => {
@@ -536,7 +834,13 @@ export function registerNextClassEmailRoutes(app: Express, deps: RouteDeps): voi
     try {
       if (TOKEN_SHAPE.test(token)) {
         const { rows } = await deps.db.query("SELECT teacher_id FROM next_class_emails WHERE token = $1", [token]);
-        const teacherId = Number(rows[0]?.teacher_id);
+        let teacherId = Number(rows[0]?.teacher_id);
+        if (!Number.isInteger(teacherId) || teacherId <= 0) {
+          const attachRows = await deps.db.query("SELECT teacher_id FROM attach_student_emails WHERE token = $1", [
+            token,
+          ]);
+          teacherId = Number(attachRows.rows[0]?.teacher_id);
+        }
         if (Number.isInteger(teacherId) && teacherId > 0) {
           await deps.db.query(
             "INSERT INTO next_class_email_optouts (teacher_id) VALUES ($1) ON CONFLICT (teacher_id) DO NOTHING",
@@ -560,9 +864,12 @@ export function registerNextClassEmailRoutes(app: Express, deps: RouteDeps): voi
       if (!user?.isAdmin) return res.status(403).json({ message: "Unauthorized. Admin privileges required." });
       const at = now();
       const recipients = await findRecipients(deps.db, at);
+      const attachRecipients = await findAttachStudentRecipients(deps.db, at);
+      const start = nextClassStartDate(process.env);
+      const attachStart = attachStudentStartDate(process.env);
       return res.json({
         sendingOn: nextClassSendingOn(process.env, at),
-        startsAt: NEXT_CLASS_EMAILS_START.toISOString(),
+        startsAt: start ? start.toISOString() : null,
         count: recipients.length,
         recipients: recipients.map((c) => ({
           teacherId: c.teacherId,
@@ -570,6 +877,16 @@ export function registerNextClassEmailRoutes(app: Express, deps: RouteDeps): voi
           lessonId: c.lessonId,
           lessonDate: new Date(c.lessonCreatedAt).toISOString(),
         })),
+        attachStudent: {
+          sendingOn: attachStudentSendingOn(process.env, at),
+          startsAt: attachStart ? attachStart.toISOString() : null,
+          count: attachRecipients.length,
+          recipients: attachRecipients.map((c) => ({
+            teacherId: c.teacherId,
+            lessonId: c.lessonId,
+            lessonDate: new Date(c.lessonCreatedAt).toISOString(),
+          })),
+        },
       });
     } catch {
       return res.status(503).json({ message: "Preview unavailable. Try again shortly." });
