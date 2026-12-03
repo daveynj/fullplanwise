@@ -20,6 +20,7 @@ const mockStorage = vi.hoisted(() => ({
   getLesson: vi.fn(),
   getLessonByPublicSlug: vi.fn(),
   getPublicLessonSummaries: vi.fn(),
+  getPublicLessonsWithContent: vi.fn(async () => []),
   getAllBlogPosts: vi.fn(async () => ({ posts: [] })),
   updateLesson: vi.fn(),
 }));
@@ -110,8 +111,11 @@ afterAll(async () => {
   );
 });
 
-beforeEach(() => {
+beforeEach(async () => {
   vi.clearAllMocks();
+  const { clearConversationQuestionsCache } = await import("./conversation-questions");
+  clearConversationQuestionsCache();
+  mockStorage.getPublicLessonsWithContent.mockResolvedValue([]);
   currentUserId = null;
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -206,6 +210,28 @@ describe("stable public lesson URLs", () => {
     expect(body).toContain("https://planwiseesl.com/esl-lessons/b1/travel-plans");
     for (const id of ids) expect(body).not.toContain(`/esl-lessons/b2/copy-${id}<`);
     expect(body).not.toContain("speakwithdave.com");
+  });
+
+  it("excludes public lessons with empty sections (which serve noindex) from the sitemap", async () => {
+    const full = {
+      ...publicLesson(),
+      content: { sections: [{ type: "reading", paragraphs: ["Maria booked a flight."] }] },
+    };
+    const empty = lesson({
+      id: 99,
+      title: "Empty Shell",
+      isPublic: true,
+      cefrLevel: "B1",
+      publicSlug: "empty-shell",
+      publicLevel: "b1",
+      content: { sections: [] },
+    });
+    mockStorage.getPublicLessonSummaries.mockResolvedValue([full, empty]);
+    mockStorage.getPublicLessonsWithContent.mockResolvedValue([full, empty]);
+
+    const body = await (await fetch(`${baseUrl}/sitemap.xml`)).text();
+    expect(body).toContain("https://planwiseesl.com/esl-lessons/b1/travel-plans");
+    expect(body).not.toContain("https://planwiseesl.com/esl-lessons/b1/empty-shell");
   });
 });
 

@@ -96,10 +96,10 @@ describe("discussion questions only view", () => {
 describe("link from the lesson page", () => {
   const TEMPLATE = `<!DOCTYPE html><html><head><title>x</title></head><body><div id="root"></div></body></html>`;
 
-  it("adds a plain link to the questions view on public lessons only", async () => {
+  it("adds a plain nofollow link to the questions view on public lessons only", async () => {
     expect(lessonQuestionsPath(lesson)).toBe("/esl-lessons/b1/travel-plans/questions");
     const page = (await injectLessonPrerender(TEMPLATE, "/esl-lessons/b1/travel-plans", lesson))!;
-    expect(page).toContain('<a href="/esl-lessons/b1/travel-plans/questions">Print just the discussion questions</a>');
+    expect(page).toContain('<a href="/esl-lessons/b1/travel-plans/questions" rel="nofollow">Print just the discussion questions</a>');
     const linkOnly = (await injectLessonPrerender(TEMPLATE, "/esl-lessons/b1/travel-plans", { ...lesson, isPublic: false, isShared: true }))!;
     expect(linkOnly).not.toContain("Print just the discussion questions");
   });

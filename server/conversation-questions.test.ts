@@ -122,7 +122,7 @@ describe("topic page", () => {
     }
     expect(html).toContain('href="/esl-lessons/b1/booking-a-trip"');
     expect(html).toContain("Open the full free lesson (reading, 5 key words, exercises)");
-    expect(html).toContain('href="/esl-lessons/b1/booking-a-trip/questions"');
+    expect(html).toContain('href="/esl-lessons/b1/booking-a-trip/questions" rel="nofollow"');
     expect(html).toContain("Print these questions");
     expect(html).toContain('href="/esl-lessons/topics/travel"');
     expect(html).toContain('href="/conversation-questions/work"');
@@ -133,7 +133,7 @@ describe("topic page", () => {
   it("has two calls to action when there is more than one level", async () => {
     const html = (await getConversationQuestionsPage("travel"))!;
     expect(html.match(/Teaching one student\? Make a travel lesson for them: type their first name and pick their level, in 1&ndash;2 minutes/g)).toHaveLength(2);
-    expect(html).toContain("/auth?register=true&amp;source=questions&amp;redirect=%2Fgenerate%3Ftopic%3DTravel");
+    expect(html).toContain('href="/auth?register=true&amp;source=questions&amp;redirect=%2Fgenerate%3Ftopic%3DTravel" rel="nofollow"');
     // The first one comes after the first level, before the second.
     expect(html.indexOf('class="cta"')).toBeGreaterThan(html.indexOf('id="a2"'));
     expect(html.indexOf('class="cta"')).toBeLessThan(html.indexOf('id="b1"'));

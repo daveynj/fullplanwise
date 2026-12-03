@@ -528,8 +528,8 @@ export function buildLessonPageHtml(lesson: LessonForPrerender, sections: any[],
         <p class="lp-meta"><span class="lp-tag">CEFR ${e(level)}${levelName ? ` &middot; ${e(levelName)}` : ''}</span>${label ? `<span class="lp-tag">${e(label)}</span>` : ''}</p>
         <p class="lp-about"><strong>About this lesson:</strong> ${e(aboutLesson(lesson, sections))}</p>
       </header>
-      ${lesson.isPublic ? `<aside class="lp-cta lp-remix"><p>Teaching <strong>${e(lesson.title)}</strong> to one student? Make a lesson like this for your own student: type their first name, pick their level and a topic. PlanWise ESL remembers the words they learn.</p><p><a href="${e(publicLessonRemixHref(lesson.title, level, false))}">Make this lesson for your student</a></p></aside>` : ''}
-      ${lesson.isPublic && lesson.publicSlug && lesson.publicLevel ? `<p class="lp-print"><a href="${e(lessonQuestionsPath(lesson))}">Print just the discussion questions</a></p>` : ''}
+      ${lesson.isPublic ? `<aside class="lp-cta lp-remix"><p>Teaching <strong>${e(lesson.title)}</strong> to one student? Make a lesson like this for your own student: type their first name, pick their level and a topic. PlanWise ESL remembers the words they learn.</p><p><a href="${e(publicLessonRemixHref(lesson.title, level, false))}" rel="nofollow">Make this lesson for your student</a></p></aside>` : ''}
+      ${lesson.isPublic && lesson.publicSlug && lesson.publicLevel ? `<p class="lp-print"><a href="${e(lessonQuestionsPath(lesson))}" rel="nofollow">Print just the discussion questions</a></p>` : ''}
       ${lessonDesignHtml(lesson.content)}
       ${sectionsHtml(sections, lesson.isPublic ? { imagesForLessonId: lesson.id } : {})}
       ${lesson.isPublic ? `<p class="lp-licence"><strong>${e(freeLessonLicence.heading)}:</strong> ${e(freeLessonLicence.short)} <a href="${e(freeLessonLicence.path)}">What you can do with free lessons</a>.</p>` : ''}
@@ -665,6 +665,11 @@ ${discussionHtml}
 export function renderLessonQuestionsPage(lesson: LessonForPrerender | null | undefined): string | null {
   if (!lesson || !lesson.isPublic) return null;
   return buildLessonQuestionsHtml(lesson, sectionsOf(lesson.content));
+}
+
+/** True when a lesson renders at least one public section (matches prerenderLesson's noindex guard). */
+export function hasRenderableSections(content: unknown): boolean {
+  return sectionsHtml(sectionsOf(content)).trim() !== '';
 }
 
 async function prerenderLesson(template: string, id: number, preloaded?: unknown): Promise<string | null> {

@@ -47,7 +47,7 @@ import { ensureLessonUrlSchema } from "./lesson-url-schema";
 import { lessonQuestionsPath, renderLessonQuestionsPage } from "./lesson-prerender";
 import { marketingPages } from "@shared/marketing-pages";
 import { buildLlmsFullTxt, getLlmsFullTxt } from "./llms-full";
-import { getConversationQuestionsPage, getConversationQuestionSitemapEntries } from "./conversation-questions";
+import { getConversationQuestionsPage, getConversationQuestionSitemapEntries, getEmptyPublicLessonIds } from "./conversation-questions";
 import { getKeepSummary } from "./keep-summary";
 import { getStudentProgress } from "./student-progress";
 import { registerCoachRoutes } from "./coach/coach-routes";
@@ -3174,9 +3174,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Sitemaps list only canonical URLs: lessons whose original is on speakwithdave.com
-      // (shared/cross-domain-canonical.ts) are left out.
-      for (const lesson of publicLessons.filter(isSelfCanonicalLesson)) {
+      const emptyLessonIds = await getEmptyPublicLessonIds();
+
+      // Sitemaps list only canonical, indexable URLs: lessons whose original is on
+      // speakwithdave.com (shared/cross-domain-canonical.ts) or that render zero
+      // sections (and therefore serve noindex) are left out.
+      for (const lesson of publicLessons.filter((l) => isSelfCanonicalLesson(l) && !emptyLessonIds.has(l.id))) {
         entries.push({ url: lessonPath(lesson), lastmod: toDate(lesson.createdAt) });
       }
 

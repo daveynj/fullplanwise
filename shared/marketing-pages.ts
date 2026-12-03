@@ -251,7 +251,7 @@ const howItWorks: MarketingPage = {
   ],
   cta: {
     heading: 'See it in a real lesson',
-    text: `Every part described here is in this [B2 lesson on money and happiness](/lessons/1768), exactly as ${brand} made it. Or make your own: the ${trialText} needs no credit card.`,
+    text: `Every part described here is in this [B2 lesson on money and happiness](/esl-lessons/b2/can-money-buy-happiness), exactly as ${brand} made it. Or make your own: the ${trialText} needs no credit card.`,
     ...trialCta,
   },
   schemaType: 'WebPage',

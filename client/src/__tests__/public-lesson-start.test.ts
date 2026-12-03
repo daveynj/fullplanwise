@@ -63,10 +63,14 @@ describe("PublicLessonStart", () => {
     expect(analytics.trackEvent).toHaveBeenCalledWith("public_lesson_started", { lesson_id: 42, cefr_level: "B1" });
   });
 
-  it("links to making it for a student and to the printable questions", () => {
+  it("links to making it for a student and to the printable questions with nofollow", () => {
     render(h(PublicLessonStart, props));
-    expect(screen.getByText("Make it for my student").closest("a")?.getAttribute("href")).toBe(props.remixHref);
-    expect(screen.getByText("Print the questions").closest("a")?.getAttribute("href")).toBe(props.questionsHref);
+    const remix = screen.getByText("Make it for my student").closest("a");
+    const questions = screen.getByText("Print the questions").closest("a");
+    expect(remix?.getAttribute("href")).toBe(props.remixHref);
+    expect(remix?.getAttribute("rel")).toBe("nofollow");
+    expect(questions?.getAttribute("href")).toBe(props.questionsHref);
+    expect(questions?.getAttribute("rel")).toBe("nofollow noopener noreferrer");
   });
 
   it("with the teach action, shows it as the one main button and making a new lesson as a text link", () => {
@@ -75,6 +79,7 @@ describe("PublicLessonStart", () => {
     expect(screen.getByText("Teach “Robots at Work” to your student")).toBeTruthy();
     const remix = screen.getByTestId("public-lesson-remix-link");
     expect(remix.getAttribute("href")).toBe(props.remixHref);
+    expect(remix.getAttribute("rel")).toBe("nofollow");
     expect(remix.textContent).toBe("Or make a new lesson on this topic");
   });
 
@@ -88,9 +93,21 @@ describe("PublicLessonFinish", () => {
   it("offers the next step and more lessons at the same level", () => {
     render(h(PublicLessonFinish, { lessonId: 42, level: "B1", remixHref: "/generate?topic=x", questionsHref: null }));
     expect(screen.getByText("Make it for my student").closest("a")?.getAttribute("href")).toBe("/generate?topic=x");
+    expect(screen.getByText("Make it for my student").closest("a")?.getAttribute("rel")).toBeNull();
     expect(screen.getByText(/More free B1 lessons/).closest("a")?.getAttribute("href")).toBe("/esl-lessons/b1");
     fireEvent.click(screen.getByText("Make it for my student"));
     expect(analytics.trackEvent).toHaveBeenCalledWith("public_lesson_remix_clicked", { lesson_id: 42, cefr_level: "B1", location: "finish" });
+  });
+
+  it("marks /auth remix and /questions links nofollow", () => {
+    render(h(PublicLessonFinish, {
+      lessonId: 42,
+      level: "B1",
+      remixHref: "/auth?register=true&redirect=%2Fgenerate",
+      questionsHref: "/esl-lessons/b1/robots-at-work/questions",
+    }));
+    expect(screen.getByText("Make it for my student").closest("a")?.getAttribute("rel")).toBe("nofollow");
+    expect(screen.getByText("Print the questions").closest("a")?.getAttribute("rel")).toBe("nofollow noopener noreferrer");
   });
 });
 

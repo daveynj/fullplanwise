@@ -511,7 +511,7 @@ export default function LandingPage() {
                       <span className="px-3 py-1 bg-brand-yellow text-brand-navy text-sm font-bold rounded-full">
                         CEFR {lesson.cefrLevel}
                       </span>
-                      <Link href={`/lessons/${showcase.lessonId}`}>
+                      <Link href={showcase.lessonPath}>
                         <Button variant="outline" size="sm" className="bg-transparent border-white/40 text-white hover:bg-white/10 hover:text-white rounded-full">
                           {showcase.viewFullLabel} →
                         </Button>
@@ -541,7 +541,7 @@ export default function LandingPage() {
                   </Suspense>
                 ) : (
                   <div className="text-center py-12">
-                    <p className="text-slate-500">Unable to load lesson preview. <Link href={`/lessons/${showcase.lessonId}`} className="text-brand-navy font-medium underline">Click here to view the full lesson.</Link></p>
+                    <p className="text-slate-500">Unable to load lesson preview. <Link href={showcase.lessonPath} className="text-brand-navy font-medium underline">Click here to view the full lesson.</Link></p>
                   </div>
                 )}
               </div>

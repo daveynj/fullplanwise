@@ -44,6 +44,10 @@ describe("site facts stay consistent", () => {
       // Blog posts are addressed by slug; numeric ids are always 404s.
       expect(href).not.toMatch(/^\/blog\/\d+$/);
     }
+    const landingHtml = injectLandingPrerender(template);
+    expect(landingHtml).toContain('href="/esl-lessons/b2/can-money-buy-happiness"');
+    expect(landingHtml).not.toContain('href="/lessons/1768"');
+    expect(readFileSync("shared/marketing-pages.ts", "utf8")).not.toContain("/lessons/1768");
   });
 
   it("homepage copy makes no claims the product cannot back up", () => {

@@ -148,6 +148,7 @@ export const showcase = {
   viewFullLabel: 'View Full Lesson',
   cta: 'Make your first lesson free',
   lessonId: 1768,
+  lessonPath: '/esl-lessons/b2/can-money-buy-happiness',
 };
 
 export const problem = {

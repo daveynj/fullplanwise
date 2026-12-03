@@ -64,6 +64,7 @@ export function PublicLessonStart({ lessonId, level, content, remixHref, questio
   const facts = publicLessonFacts(content);
   const stages = lessonStages(content);
   const params = { lesson_id: lessonId, cefr_level: level };
+  const remixRel = remixHref.startsWith('/auth') ? 'nofollow' : undefined;
   const chips = [
     'Free · no login',
     facts.words ? `${facts.words} key words` : null,
@@ -102,6 +103,7 @@ export function PublicLessonStart({ lessonId, level, content, remixHref, questio
         {teach ?? (
           <a
             href={remixHref}
+            rel={remixRel}
             onClick={() => trackEvent('public_lesson_remix_clicked', { ...params, location: 'start' })}
             className="inline-flex items-center gap-2 rounded-full bg-brand-yellow px-4 py-2 text-sm sm:px-5 sm:py-2.5 sm:text-base font-bold text-brand-navy shadow hover:bg-amber-300"
           >
@@ -112,7 +114,7 @@ export function PublicLessonStart({ lessonId, level, content, remixHref, questio
           <a
             href={questionsHref}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="nofollow noopener noreferrer"
             onClick={() => trackEvent('public_lesson_questions_opened', params)}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-navy underline decoration-brand-yellow decoration-2 underline-offset-2"
           >
@@ -127,6 +129,7 @@ export function PublicLessonStart({ lessonId, level, content, remixHref, questio
           After class, press “We did this”: the lesson’s words join your student’s list and their next lesson builds on them.{' '}
           <a
             href={remixHref}
+            rel={remixRel}
             onClick={() => trackEvent('public_lesson_remix_clicked', { ...params, location: 'start' })}
             className="font-semibold text-brand-navy underline decoration-brand-yellow decoration-2 underline-offset-2"
             data-testid="public-lesson-remix-link"
@@ -185,6 +188,7 @@ interface PublicLessonFinishProps {
 /** Shown under the last section: the natural next step once a visitor has seen the whole lesson. */
 export function PublicLessonFinish({ lessonId, level, remixHref, questionsHref, topicQuestions }: PublicLessonFinishProps) {
   const params = { lesson_id: lessonId, cefr_level: level };
+  const remixRel = remixHref.startsWith('/auth') ? 'nofollow' : undefined;
   return (
     <section
       aria-label="Next steps"
@@ -198,6 +202,7 @@ export function PublicLessonFinish({ lessonId, level, remixHref, questionsHref, 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <a
           href={remixHref}
+          rel={remixRel}
           onClick={() => trackEvent('public_lesson_remix_clicked', { ...params, location: 'finish' })}
           className="inline-flex items-center gap-2 rounded-full bg-brand-yellow px-5 py-2.5 text-base font-bold text-brand-navy shadow hover:bg-amber-300"
         >
@@ -214,7 +219,7 @@ export function PublicLessonFinish({ lessonId, level, remixHref, questionsHref, 
           <a
             href={questionsHref}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="nofollow noopener noreferrer"
             onClick={() => trackEvent('public_lesson_questions_opened', { ...params, location: 'finish' })}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-white underline decoration-brand-yellow decoration-2 underline-offset-2"
           >

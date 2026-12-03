@@ -193,7 +193,7 @@ export const planConversationLessonGuide: MarketingPage = {
     {
       heading: 'Doing this in two minutes instead of two hours',
       paragraphs: [
-        `Planning every stage by hand for every student takes time. ${brand} writes the whole structure above for any topic and level in 1–2 minutes, avoids re-teaching words the student already knows, and reuses earlier words where they fit naturally. [See a real lesson](/lessons/1768) or read [how a PlanWise lesson is built](/how-it-works).`,
+        `Planning every stage by hand for every student takes time. ${brand} writes the whole structure above for any topic and level in 1–2 minutes, avoids re-teaching words the student already knows, and reuses earlier words where they fit naturally. [See a real lesson](/esl-lessons/b2/can-money-buy-happiness) or read [how a PlanWise lesson is built](/how-it-works).`,
       ],
     },
   ],
@@ -278,7 +278,7 @@ export const topicsByLevelGuide: MarketingPage = {
         'The future of work and AI',
         'Fast food: good or bad?',
         'Bucket lists and life goals',
-        'Free lessons: [Can Money Buy Happiness?](/lessons/1768) · [Money for Everyone? Universal Basic Income](/lessons/1802) · [AI and Tomorrow’s World](/lessons/1801) · [Bucket Lists](/lessons/1807) · [Fast Food Everywhere](/lessons/1805)',
+        'Free lessons: [Can Money Buy Happiness?](/esl-lessons/b2/can-money-buy-happiness) · [Money for Everyone? Universal Basic Income](/lessons/1802) · [AI and Tomorrow’s World](/lessons/1801) · [Bucket Lists](/lessons/1807) · [Fast Food Everywhere](/lessons/1805)',
       ],
     },
     {

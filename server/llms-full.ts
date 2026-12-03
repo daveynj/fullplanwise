@@ -157,7 +157,7 @@ function renderHomepageMarkdown(): string {
       `**${personalisation.general.label}**`,
       personalisation.general.titles.map((t, i) => `${i + 1}. ${t}`).join('\n'),
       personalisation.note,
-      `Free sample lessons: ${BASE_URL}${personalisation.href} (Example B2 lesson: ${BASE_URL}/lessons/${showcase.lessonId})`,
+      `Free sample lessons: ${BASE_URL}${personalisation.href} (Example B2 lesson: ${BASE_URL}${showcase.lessonPath})`,
     ].join('\n\n'),
   );
 

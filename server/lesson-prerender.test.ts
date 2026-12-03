@@ -402,6 +402,7 @@ describe("injectLessonPrerender: lesson pages", () => {
     expect(html).not.toContain("PRIVATE");
     expect(html).toContain("Make this lesson for your student");
     expect(html).toContain("/auth?register=true&amp;source=library-lesson&amp;redirect=");
+    expect(doc.querySelector("aside.lp-remix a")?.getAttribute("rel")).toBe("nofollow");
     expect(html).toContain("Mark lessons complete from a student's page");
   });
 

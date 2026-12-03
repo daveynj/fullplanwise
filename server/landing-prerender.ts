@@ -140,7 +140,7 @@ export function buildLandingPrerenderHtml(): string {
   <section id="sample-lesson" class="lp-section">
     <h2>${e(showcase.heading)}</h2>
     <p>${e(showcase.subheading)}</p>
-    <p><a href="/lessons/${showcase.lessonId}">${e(showcase.viewFullLabel)}</a></p>
+    <p><a href="${e(showcase.lessonPath)}">${e(showcase.viewFullLabel)}</a></p>
     <p><a class="lp-btn" href="/auth?register=true">${e(showcase.cta)}</a></p>
   </section>
 
