@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Link, useRoute } from "wouter";
+import { Link, useRoute, useSearch } from "wouter";
 import { ArrowLeft, Check, Copy, ExternalLink, Radio } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StudentLessonFinish } from "@/components/lesson/student-lesson-finish";
@@ -12,6 +12,8 @@ import {
   CLASS_LENGTHS,
   type ClassLength,
   classLink,
+  readClassLengthParam,
+  resolveInitialRoute,
   routeMinutes,
   stageById,
   stageMinutes,
@@ -70,18 +72,17 @@ export default function TeachPage() {
   }, [lesson]);
   const stages = useMemo(() => (content ? stagesInLesson(content, !!lesson?.grammarSpotlight) : []), [content, lesson]);
 
-  const [length, setLength] = useState<ClassLength>(30);
+  const search = useSearch();
+  const requestedLength = useMemo(() => readClassLengthParam(search), [search]);
+
+  const [length, setLength] = useState<ClassLength>(() => requestedLength ?? 30);
   const [route, setRoute] = useState<string[] | null>(null);
   useEffect(() => {
     if (!stages.length || route) return;
-    const saved = readSaved(lessonId);
-    if (saved) {
-      setLength(saved.length);
-      setRoute(saved.route.filter((id) => stages.some((s) => s.id === id)));
-    } else {
-      setRoute(suggestedRoute(stages, 30));
-    }
-  }, [stages, lessonId, route]);
+    const initial = resolveInitialRoute(stages, requestedLength, readSaved(lessonId));
+    setLength(initial.length);
+    setRoute(initial.route);
+  }, [stages, lessonId, route, requestedLength]);
   const activeRoute = route ?? [];
   useEffect(() => {
     if (!route) return;

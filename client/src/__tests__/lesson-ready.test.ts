@@ -134,9 +134,19 @@ describe("lesson ready", () => {
     expect(await screen.findByRole("button", { name: "Link copied" })).toBeTruthy();
   });
 
-  it("links to the presenter", () => {
+  it("shows 30, 45 and 60 minute class routes that open the presenter on that route", () => {
     renderReady(null, { lesson: { ...lesson, studentId: null } });
-    expect(screen.getByRole("link", { name: "Open your presenter" }).getAttribute("href")).toBe("/teach/300");
+    const picker = screen.getByTestId("class-length-picker");
+    expect(picker.textContent).toContain("How long is your class? Pick a route; you can change it any time.");
+    expect(screen.getByRole("link", { name: /30 min/i }).getAttribute("href")).toBe("/teach/300?length=30");
+    const route45 = screen.getByRole("link", { name: /45 min/i });
+    expect(route45.getAttribute("href")).toBe("/teach/300?length=45");
+    expect(screen.getByRole("link", { name: /60 min/i }).getAttribute("href")).toBe("/teach/300?length=60");
+    expect(screen.queryByRole("link", { name: /15 min/i })).toBeNull();
+    expect(screen.getByRole("link", { name: "your presenter" }).getAttribute("href")).toBe("/teach/300");
+
+    fireEvent.click(route45);
+    expect(api.trackEvent).toHaveBeenCalledWith("presenter_route_picked", { from: "lesson_ready", class_length: 45 });
   });
 
   it("explains the memory when the lesson isn't for a student", () => {

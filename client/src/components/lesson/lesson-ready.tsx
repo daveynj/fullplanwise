@@ -9,7 +9,7 @@ import { trackEvent } from "@/lib/analytics";
 import { earlierWordsInReading, targetWordsOf, type MarkedText } from "@shared/lesson-words";
 import { topicIdeas } from "./topic-ideas";
 import { SendStudentPageButton } from "@/components/student/send-student-page-button";
-import { classLink as withClassRoute, stagesInLesson, suggestedRoute, CLASS_LENGTHS } from "@shared/teaching-guide";
+import { classLink as withClassRoute, stagesInLesson, suggestedRoute, CLASS_LENGTHS, teachPath } from "@shared/teaching-guide";
 import { isLibraryCopy, SUBSCRIBE_PATH } from "@shared/library-teach";
 import { rememberReadyShown } from "@/components/coach/coach-memory";
 import { AddNextStudentPanel } from "@/components/lesson/add-next-student-panel";
@@ -211,10 +211,35 @@ export function LessonReady({ lesson, onMakeNext, canMakeNext, freeLessonsLeft, 
           {copyState === "failed" && !classLink && <>We couldn’t make the link. Open the lesson and use “Copy link” there.</>}
           {(copyState === "idle" || copyState === "copying") && <>Open the lesson and share your screen in class. Optional: copy the class link to engage {name ?? "your student"} and let them control the pace themselves (no account needed).</>}
         </p>
-        <p className="text-sm font-normal text-gray-600">
-          <Link href={`/teach/${lesson.id}`} className="font-semibold text-brand-navy underline underline-offset-2">Open your presenter</Link>
-          {" "}to change today’s route (30, 45 or 60 minutes) and see how to run each stage while you teach.
-        </p>
+        <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-3" data-testid="class-length-picker">
+          <p className="text-sm font-medium text-brand-navy">
+            How long is your class? Pick a route; you can change it any time.
+          </p>
+          <div className="grid grid-cols-3 gap-2">
+            {CLASS_LENGTHS.map((length) => (
+              <Link
+                key={length}
+                href={teachPath(lesson.id, length)}
+                onClick={() => trackEvent("presenter_route_picked", { from: "lesson_ready", class_length: length })}
+                className={`flex min-h-11 flex-col items-center justify-center rounded-lg border px-2 py-2 text-center transition-colors ${
+                  length === 30
+                    ? "border-brand-navy bg-brand-navy text-white hover:bg-brand-navy/90"
+                    : "border-slate-300 bg-white text-brand-navy hover:border-brand-navy hover:bg-slate-50"
+                }`}
+              >
+                <span className="text-sm font-semibold whitespace-nowrap">{length} min</span>
+                {length === 30 && <span className="text-[11px] font-normal text-white/80">Suggested</span>}
+              </Link>
+            ))}
+          </div>
+          <p className="text-xs font-normal text-gray-600">
+            Opens{" "}
+            <Link href={teachPath(lesson.id)} className="font-semibold text-brand-navy underline underline-offset-2">
+              your presenter
+            </Link>{" "}
+            with that route and how to run each stage while you teach.
+          </p>
+        </div>
         {forStudent && name && lesson.studentId != null && (
           <SendStudentPageButton
             studentId={lesson.studentId}
