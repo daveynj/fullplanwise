@@ -172,6 +172,12 @@ export interface IStorage {
 
   // Student-Lesson association methods
   assignLessonToStudent(studentId: number, lessonId: number, teacherId: number, notes?: string): Promise<StudentLesson>;
+  attachNewStudentToLesson(
+    lessonId: number,
+    teacherId: number,
+    name: string,
+    normaliseCefr?: (value: unknown) => string,
+  ): Promise<AttachNewStudentResult>;
   getStudentLessons(studentId: number): Promise<Array<StudentLesson & { lesson: Lesson }>>;
   removeStudentLesson(studentId: number, lessonId: number): Promise<boolean>;
   removeStudentLessonByAssignmentId(assignmentId: number, studentId: number): Promise<boolean>;
@@ -233,8 +239,13 @@ function withContentPreview<T extends { contentHead: string | null }>(rows: T[])
   }));
 }
 
+export type AttachNewStudentResult =
+  | { ok: true; student: Student; assignment: StudentLesson }
+  | { ok: false; code: "not_found" | "forbidden" | "public_lesson" | "already_attached" };
+
 export class DatabaseStorage implements IStorage {
   sessionStore: Store;
+  private markingLessonDone = new Map<number, Promise<{ assignment: StudentLesson; wordsAdded: number }>>();
 
   constructor() {
     this.sessionStore = createSessionStore(pool);
@@ -1491,6 +1502,74 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
+  /**
+   * Atomically creates a new student at the lesson's CEFR level, plans this
+   * lesson for them, and sets lessons.student_id inside one transaction with a
+   * FOR UPDATE lock on the lesson row so a mid-write failure never leaves an
+   * orphan student and a concurrent double submit cannot create a duplicate.
+   */
+  async attachNewStudentToLesson(
+    lessonId: number,
+    teacherId: number,
+    name: string,
+    normaliseCefr: (value: unknown) => string = (v) =>
+      typeof v === "string" && v.trim() ? v.trim().toUpperCase() : "B1",
+  ): Promise<AttachNewStudentResult> {
+    return await db.transaction(async (tx) => {
+      const [lesson] = await tx
+        .select({
+          id: lessons.id,
+          teacherId: lessons.teacherId,
+          studentId: lessons.studentId,
+          cefrLevel: lessons.cefrLevel,
+          isPublic: lessons.isPublic,
+        })
+        .from(lessons)
+        .where(eq(lessons.id, lessonId))
+        .for("update");
+
+      if (!lesson) return { ok: false, code: "not_found" as const };
+      if (lesson.teacherId !== teacherId) return { ok: false, code: "forbidden" as const };
+      if (lesson.isPublic) return { ok: false, code: "public_lesson" as const };
+      if (lesson.studentId != null) return { ok: false, code: "already_attached" as const };
+
+      const cefrLevel = normaliseCefr(lesson.cefrLevel);
+      const [student] = await tx
+        .insert(students)
+        .values({
+          teacherId,
+          name,
+          cefrLevel,
+          pageToken: randomBytes(18).toString("base64url"),
+          pageEnabled: true,
+        })
+        .returning();
+
+      const [assignment] = await tx
+        .insert(studentLessons)
+        .values({
+          studentId: student.id,
+          lessonId: lesson.id,
+          teacherId,
+          notes: null,
+          status: LESSON_STATUS_PLANNED,
+        })
+        .returning();
+
+      const [linked] = await tx
+        .update(lessons)
+        .set({ studentId: student.id })
+        .where(and(eq(lessons.id, lesson.id), isNull(lessons.studentId)))
+        .returning({ id: lessons.id });
+
+      if (!linked) {
+        throw new Error("Lesson was already attached concurrently");
+      }
+
+      return { ok: true, student, assignment };
+    });
+  }
+
   async getStudentLessons(studentId: number): Promise<Array<StudentLesson & { lesson: any }>> {
     try {
       console.log(`[getStudentLessons] Fetching lessons for student ${studentId}`);
@@ -1666,21 +1745,37 @@ export class DatabaseStorage implements IStorage {
   /**
    * "We did this": the lesson's words join the student's list and the lesson
    * counts as done. The words are added first, so a failure leaves the lesson
-   * planned and the teacher can simply try again.
+   * planned and the teacher can simply try again. Concurrent presses on the
+   * same assignment share the first run so words are never added twice.
    */
   async markStudentLessonDone(assignmentId: number): Promise<{ assignment: StudentLesson; wordsAdded: number }> {
-    const existing = await this.getStudentLessonAssignment(assignmentId);
-    if (!existing) throw new Error("Lesson assignment not found");
-    if (isLessonDone(existing.status)) return { assignment: existing, wordsAdded: 0 };
+    const inFlight = this.markingLessonDone.get(assignmentId);
+    if (inFlight) {
+      const result = await inFlight;
+      return { assignment: result.assignment, wordsAdded: 0 };
+    }
+    const run = (async () => {
+      const existing = await this.getStudentLessonAssignment(assignmentId);
+      if (!existing) throw new Error("Lesson assignment not found");
+      if (isLessonDone(existing.status)) return { assignment: existing, wordsAdded: 0 };
 
-    const wordsAdded = await this.extractAndSaveVocabulary(existing.studentId, existing.lessonId);
-    const [assignment] = await db
-      .update(studentLessons)
-      .set({ status: LESSON_STATUS_DONE, completedAt: new Date() })
-      .where(eq(studentLessons.id, assignmentId))
-      .returning();
-    console.log(`[Student lessons] Lesson ${existing.lessonId} done for student ${existing.studentId}: ${wordsAdded} words added`);
-    return { assignment, wordsAdded };
+      const wordsAdded = await this.extractAndSaveVocabulary(existing.studentId, existing.lessonId);
+      const [assignment] = await db
+        .update(studentLessons)
+        .set({ status: LESSON_STATUS_DONE, completedAt: new Date() })
+        .where(eq(studentLessons.id, assignmentId))
+        .returning();
+      console.log(`[Student lessons] Lesson ${existing.lessonId} done for student ${existing.studentId}: ${wordsAdded} words added`);
+      return { assignment, wordsAdded };
+    })();
+    this.markingLessonDone.set(assignmentId, run);
+    try {
+      return await run;
+    } finally {
+      if (this.markingLessonDone.get(assignmentId) === run) {
+        this.markingLessonDone.delete(assignmentId);
+      }
+    }
   }
 
   /**
@@ -1787,6 +1882,7 @@ export class DatabaseStorage implements IStorage {
 
               // Only add if student doesn't already know this word
               if (wordTerm && !existingWords.has(wordTerm)) {
+                existingWords.add(wordTerm);
                 vocabularyToAdd.push({
                   studentId,
                   lessonId,

@@ -71,6 +71,7 @@ import Stripe from "stripe";
 import { db, pool } from "./db";
 import { registerNextClassEmailRoutes } from "./next-class-email";
 import { registerLibraryLessonTeachRoutes } from "./library-lesson-teach";
+import { registerLessonAttachStudentRoutes } from "./lesson-attach-student";
 import { studentMemoryNoteFor } from "./student-memory-note";
 import { studentContextFor } from "./student-context";
 import { sql } from "drizzle-orm";
@@ -899,6 +900,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               title: lesson.title,
               topic: lesson.topic,
               cefrLevel: lesson.cefrLevel,
+              isPublic: lesson.isPublic,
               // Omit content field permanently from list response to prevent crash
               // content: lesson.content, 
               notes: lesson.notes,
@@ -968,6 +970,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             title: lesson.title,
             topic: lesson.topic,
             cefrLevel: lesson.cefrLevel,
+            isPublic: lesson.isPublic,
             // Omit content field permanently from list response (Dev)
             // content: lesson.content,
             notes: lesson.notes,
@@ -1511,7 +1514,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Plan the lesson for the student; its words join their list when the
-      // teacher marks it done.
+      // teacher marks it done. Do not overwrite lessons.student_id here: a
+      // lesson made without a student was not generated from their word list
+      // and must not trigger the "Built on X's earlier lessons" banner.
       console.log(`Assigning lesson ${lessonId} to student ${studentId}`);
       const studentLesson = await storage.assignLessonToStudent(
         studentId,
@@ -1525,6 +1530,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error('Error assigning lesson:', error);
       res.status(500).json({ message: error.message });
     }
+  });
+
+  // One-field "Add the student you teach next" flow for unattached lessons.
+  registerLessonAttachStudentRoutes(app, {
+    ensureAuthenticated,
+    parseId: parseIdParam,
+    attachNewStudentToLesson: (lessonId, teacherId, name, normaliseCefr) =>
+      storage.attachNewStudentToLesson(lessonId, teacherId, name, normaliseCefr),
+    onStudentAdded: (req, student) => {
+      if (!(req.user as { isAdmin?: boolean } | undefined)?.isAdmin) {
+        void sendGaEvent(req.headers.cookie, "student_added", { cefr_level: student.cefrLevel || "" });
+      }
+    },
   });
 
   // Update lesson category (PATCH /api/lessons/:id)

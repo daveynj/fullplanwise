@@ -7,8 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Lesson, Student } from "@shared/schema";
-import { StudentHome } from "@/components/home/student-home";
+import { StudentHome, type StudentProgress } from "@/components/home/student-home";
 import { TaughtItRow } from "@/components/home/taught-it-row";
+import {
+  ActivationChecklist,
+  deriveActivationChecklistState,
+  isActivationChecklistReady,
+} from "@/components/home/activation-checklist";
+import { AddNextStudentPanel } from "@/components/lesson/add-next-student-panel";
 import { useTrialStatus } from "@/hooks/use-trial-status";
 import { KeepBuildingCard, FounderOfferNote, useKeepSummary } from "@/components/keep-building-card";
 import { format } from 'date-fns';
@@ -97,20 +103,45 @@ const TrialStatusBanner = () => {
 export default function DashboardPage() {
   const { user } = useAuth();
 
-  const { data: students = [] } = useQuery<Student[]>({
+  const { data: students = [], isLoading: studentsLoading, isError: studentsError } = useQuery<Student[]>({
     queryKey: ["/api/students"],
     retry: false,
   });
 
   // Recent lessons (paginated response); also gives the total for the review ask.
-  const { data: lessonData } = useQuery<PaginatedLessons>({
+  const { data: lessonData, isLoading: lessonsLoading, isError: lessonsError } = useQuery<PaginatedLessons>({
     queryKey: ["/api/lessons"],
     retry: false,
   });
+
+  const { data: progress = [], isLoading: progressLoading, isError: progressError } = useQuery<StudentProgress[]>({
+    queryKey: ["/api/students/progress"],
+    enabled: !!user && students.length > 0,
+    retry: false,
+  });
+
   const lessons = lessonData?.lessons || [];
   const totalLessons = lessonData?.total || 0;
   // Lessons made without a student don't show on the student home, so list the latest here.
-  const otherLessons = lessons.filter((l) => !l.studentId).slice(0, 3);
+  const unattachedLessons = lessons.filter((l) => !l.studentId && !l.isPublic);
+  const latestUnattachedLesson = unattachedLessons[0] ?? null;
+  const otherLessons = unattachedLessons.slice(0, 3);
+
+  const checklistReady = isActivationChecklistReady({
+    hasUser: !!user,
+    studentsLoading,
+    studentsError,
+    lessonsLoading,
+    lessonsError,
+    studentCount: students.length,
+    progressLoading,
+    progressError,
+  });
+  const checklistState = deriveActivationChecklistState({
+    totalLessons,
+    studentCount: students.length,
+    progress,
+  });
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-[#F7F6F2]">
@@ -145,16 +176,46 @@ export default function DashboardPage() {
 
             <TrialStatusBanner />
 
+            {/* Small 3-step activation checklist; disappears once all 3 steps are done. */}
+            {checklistReady && (
+              <ActivationChecklist state={checklistState} hasUnattachedLesson={!!latestUnattachedLesson} />
+            )}
+
+            {/* After a lesson is made without a student attached: one-field add-student next step. */}
+            {user && students.length === 0 && latestUnattachedLesson && (
+              <AddNextStudentPanel
+                key={latestUnattachedLesson.id}
+                lesson={latestUnattachedLesson}
+                location="dashboard"
+                userId={user.id}
+              />
+            )}
+
             {/* Lessons made for a student but not marked "We did this" yet. */}
             {user && students.length > 0 && <TaughtItRow />}
 
-            {user && <StudentHome students={students} userId={user.id} />}
+            {user && (
+              <StudentHome
+                students={students}
+                userId={user.id}
+                hasUnattachedLesson={!!latestUnattachedLesson}
+              />
+            )}
 
             {/* Once a teacher has made enough lessons to judge, ask for an honest public review. */}
             {user && <ReviewRequestCard userId={user.id} totalLessons={totalLessons} />}
 
             {otherLessons.length > 0 && (
               <section aria-label="Lessons without a student" className="rounded-2xl border border-[#E4E2DB] bg-white px-7 py-5">
+                {user && students.length > 0 && latestUnattachedLesson && (
+                  <AddNextStudentPanel
+                    key={latestUnattachedLesson.id}
+                    lesson={latestUnattachedLesson}
+                    location="dashboard"
+                    userId={user.id}
+                    className="mb-4"
+                  />
+                )}
                 <div className="mb-3 flex items-baseline justify-between gap-3">
                   <h2 className="text-[15px] font-semibold text-brand-navy">Lessons without a student</h2>
                   <Link href="/history" className="text-sm text-[#4B5563] underline underline-offset-2">All lessons</Link>

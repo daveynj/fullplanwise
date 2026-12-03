@@ -80,6 +80,43 @@ describe("planning and finishing a student's lesson", () => {
     expect(db.update).not.toHaveBeenCalled();
   });
 
+  it("pressing 'We did this' twice in a row only extracts words once", async () => {
+    vi.spyOn(storage, "getStudentLessonAssignment")
+      .mockResolvedValueOnce(PLANNED as any)
+      .mockResolvedValueOnce(DONE as any);
+    const extract = vi.spyOn(storage, "extractAndSaveVocabulary").mockResolvedValue(5);
+
+    const first = await storage.markStudentLessonDone(77);
+    const second = await storage.markStudentLessonDone(77);
+
+    expect(first.wordsAdded).toBe(5);
+    expect(second.wordsAdded).toBe(0);
+    expect(extract).toHaveBeenCalledTimes(1);
+    expect(db.update).toHaveBeenCalledTimes(1);
+  });
+
+  it("pressing 'We did this' twice concurrently only extracts words once and never duplicates them", async () => {
+    let releaseExtract!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      releaseExtract = resolve;
+    });
+    vi.spyOn(storage, "getStudentLessonAssignment").mockResolvedValue(PLANNED as any);
+    const extract = vi.spyOn(storage, "extractAndSaveVocabulary").mockImplementation(async () => {
+      await gate;
+      return 6;
+    });
+
+    const firstPromise = storage.markStudentLessonDone(77);
+    const secondPromise = storage.markStudentLessonDone(77);
+    releaseExtract();
+    const [first, second] = await Promise.all([firstPromise, secondPromise]);
+
+    expect(first.wordsAdded).toBe(6);
+    expect(second.wordsAdded).toBe(0);
+    expect(extract).toHaveBeenCalledTimes(1);
+    expect(db.update).toHaveBeenCalledTimes(1);
+  });
+
   it("undoes \"We did this\": the lesson's words leave the list and it is planned again", async () => {
     vi.spyOn(storage, "getStudentLessonAssignment").mockResolvedValue(DONE as any);
     await storage.markStudentLessonPlanned(77);

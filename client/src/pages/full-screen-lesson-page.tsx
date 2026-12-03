@@ -16,6 +16,7 @@ import { tutorLinkFor } from "@shared/tutor-link";
 import { VocabFlashcardCTA, FreeLessonLicenceNote } from "@/components/public-lesson-ctas";
 import { StudentMemoryNoteBanner } from "@/components/lesson/student-memory-note";
 import { StudentLessonFinish } from "@/components/lesson/student-lesson-finish";
+import { AddNextStudentPanel } from "@/components/lesson/add-next-student-panel";
 import { RelatedPublicLessons } from "@/components/related-public-lessons";
 import { lessonPath } from "@shared/lesson-url";
 import { trackEvent } from "@/lib/analytics";
@@ -36,6 +37,7 @@ export default function FullScreenLessonPage() {
   const { toast } = useToast();
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [copiedShareLink, setCopiedShareLink] = useState(false);
+  const [attachedStudentId, setAttachedStudentId] = useState<number | null>(null);
   const { user } = useAuth();
   // Class link (?class=1&stages=...): the screen the student drives in class.
   const [{ classMode, stages: classStages }] = useState(() => readClassParams(window.location.search));
@@ -63,6 +65,10 @@ export default function FullScreenLessonPage() {
   });
   const isNotFound = error instanceof LessonNotFoundError;
   const lessonId = lesson?.id;
+
+  useEffect(() => {
+    setAttachedStudentId(null);
+  }, [lessonId]);
 
   // Internal numeric links can navigate without a server request. Replace
   // those too, without losing query parameters or the lesson's scroll position.
@@ -355,9 +361,23 @@ export default function FullScreenLessonPage() {
       {/* Main content */}
       <main className="flex-1 overflow-y-auto bg-white">
         <div className="flex-1 overflow-y-auto p-3 sm:p-6">
+            {/* Teacher-only activation panels: hidden on public library lessons, in fullscreen, class mode, print and for visitors. */}
+            {isOwner && !lesson.isPublic && !(lesson.studentId ?? attachedStudentId) && !isFullScreen && showExtras && (
+              <AddNextStudentPanel
+                key={lesson.id}
+                lesson={lesson}
+                location="lesson_page"
+                userId={user?.id}
+                onAttached={(result) => setAttachedStudentId(result.student.id)}
+                className="max-w-4xl mx-auto mb-4"
+              />
+            )}
             {/* A library copy wasn't made around the student's words, so it doesn't claim to build on them. */}
             {isOwner && lesson.studentId && !isLibraryCopy(lesson) && !isFullScreen && showExtras && (
               <StudentMemoryNoteBanner lessonId={lesson.id} studentId={lesson.studentId} />
+            )}
+            {isOwner && (lesson.studentId ?? attachedStudentId) && !isFullScreen && showExtras && (
+              <StudentLessonFinish lessonId={lesson.id} studentId={(lesson.studentId ?? attachedStudentId)!} variant="lesson-bar" />
             )}
             {parsedContent && (
               <LessonContent
@@ -391,8 +411,8 @@ export default function FullScreenLessonPage() {
                   <p className="mt-6 text-center text-lg text-gray-600">That’s the end of today’s lesson.</p>
                 ) : isLibraryVisit ? (
                   <PublicLessonFinish lessonId={lesson.id} level={lesson.cefrLevel} remixHref={remixHref} questionsHref={questionsHref} topicQuestions={topicQuestions} />
-                ) : isOwner && lesson.studentId && !isFullScreen ? (
-                  <StudentLessonFinish lessonId={lesson.id} studentId={lesson.studentId} />
+                ) : isOwner && (lesson.studentId ?? attachedStudentId) && !isFullScreen ? (
+                  <StudentLessonFinish lessonId={lesson.id} studentId={(lesson.studentId ?? attachedStudentId)!} />
                 ) : undefined}
                 onSectionChange={classMode ? reportStage : isLibraryVisit ? (section) => {
                   trackEvent("public_lesson_section_viewed", {

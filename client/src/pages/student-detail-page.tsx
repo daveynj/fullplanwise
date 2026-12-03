@@ -169,6 +169,9 @@ export default function StudentDetailPage() {
       queryClient.invalidateQueries({ queryKey: [`/api/students/${studentId}/lessons`] });
       queryClient.invalidateQueries({ queryKey: [`/api/students/${studentId}/vocabulary`] });
       queryClient.invalidateQueries({ queryKey: [`/api/students/${studentId}/practice`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/students/progress"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/taught-it"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/coach/next-steps"] });
       const name = student?.name ?? "the student";
       if (status === LESSON_STATUS_DONE) {
         trackEvent("lesson_marked_done", { words_added: result.wordsAdded });
@@ -485,6 +488,11 @@ export default function StudentDetailPage() {
                         </div>
                       ) : studentLessons.length > 0 ? (
                         <div className="space-y-4">
+                          {studentLessons.some((sl) => !isLessonDone(sl.status)) && (
+                            <p className="text-sm text-gray-600">
+                              Press “We did this” after class to add a lesson’s words to {possessive(student.name)} memory. Their next lesson will build on those words.
+                            </p>
+                          )}
                           {studentLessons
                             .filter((sl) => !!(sl.lesson && sl.lesson.title))
                             .map((sl) => {
