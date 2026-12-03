@@ -11,7 +11,13 @@ import { createElement as h } from "react";
 const analytics = vi.hoisted(() => ({ trackEvent: vi.fn(), trackCta: vi.fn() }));
 vi.mock("@/lib/analytics", () => analytics);
 
-import { PublicLessonStart, PublicLessonFinish, publicLessonFacts } from "@/components/lesson/public-lesson-start";
+import {
+  PublicLessonStart,
+  PublicLessonFinish,
+  SaveToStudentNudge,
+  WordSheetStudentOffer,
+  publicLessonFacts,
+} from "@/components/lesson/public-lesson-start";
 
 const content = {
   title: "Robots at Work",
@@ -73,10 +79,15 @@ describe("PublicLessonStart", () => {
     expect(questions?.getAttribute("rel")).toBe("nofollow noopener noreferrer");
   });
 
-  it("with the teach action, shows it as the one main button and making a new lesson as a text link", () => {
-    render(h(PublicLessonStart, { ...props, teach: h("a", { href: "/auth?register=true&source=library-teach" }, "Teach “Robots at Work” to your student") }));
+  it("with the teach action, shows the 'Teaching this to a regular?' box with 'Save to my student' and says 'free' without 'forever'", () => {
+    render(h(PublicLessonStart, { ...props, teach: h("a", { href: "/auth?register=true&source=library-teach" }, "Save to my student") }));
     expect(screen.queryByText("Make it for my student")).toBeNull();
-    expect(screen.getByText("Teach “Robots at Work” to your student")).toBeTruthy();
+    const box = screen.getByTestId("save-to-student-box");
+    expect(box.textContent).toContain("Teaching this to a regular?");
+    expect(box.textContent).toContain("Save it to their profile, free:");
+    expect(box.textContent).toContain("5 words are remembered");
+    expect(box.textContent).not.toMatch(/free for good|forever/i);
+    expect(screen.getByText("Save to my student")).toBeTruthy();
     const remix = screen.getByTestId("public-lesson-remix-link");
     expect(remix.getAttribute("href")).toBe(props.remixHref);
     expect(remix.getAttribute("rel")).toBe("nofollow");
@@ -86,6 +97,37 @@ describe("PublicLessonStart", () => {
   it("leaves out the print link when the lesson has no public address", () => {
     render(h(PublicLessonStart, { ...props, questionsHref: null }));
     expect(screen.queryByText("Print the questions")).toBeNull();
+  });
+});
+
+describe("SaveToStudentNudge", () => {
+  it("shows the post-teaching nudge with the same action and hides in print", () => {
+    render(h(SaveToStudentNudge, {
+      wordCount: 5,
+      teach: h("button", { type: "button" }, "Save to my student"),
+    }));
+    const nudge = screen.getByTestId("save-to-student-nudge");
+    expect(nudge.className).toContain("print:hidden");
+    expect(nudge.textContent).toContain("Taught this? Save these 5 words to your student's flashcards.");
+    expect(screen.getByRole("button", { name: "Save to my student" })).toBeTruthy();
+  });
+});
+
+describe("WordSheetStudentOffer", () => {
+  it("offers the student page alongside the word sheet download and can be dismissed", () => {
+    const onDismiss = vi.fn();
+    render(h(WordSheetStudentOffer, {
+      wordCount: 5,
+      teach: h("button", { type: "button" }, "Save to my student"),
+      onDismiss,
+    }));
+    const offer = screen.getByTestId("word-sheet-student-offer");
+    expect(offer.className).toContain("print:hidden");
+    expect(offer.textContent).toContain("their own page");
+    expect(screen.getByRole("link", { name: "See a sample student page" }).getAttribute("href")).toBe("/student-experience");
+    expect(screen.getByRole("button", { name: "Save to my student" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(onDismiss).toHaveBeenCalledOnce();
   });
 });
 
