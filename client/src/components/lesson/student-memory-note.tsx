@@ -42,13 +42,13 @@ export function StudentMemoryNoteBanner({ lessonId, studentId }: { lessonId: num
             {data.earlierWords} word{data.earlierWords === 1 ? "" : "s"} {name} has already met {data.earlierWords === 1 ? "is" : "are"} not
             taught again as new words.
             {stillLearningInReading.length > 0 && (
-              <> Back in today’s reading from flashcards (“Not yet”): <strong>{stillLearningInReading.join(", ")}</strong>.</>
+              <> Still practising in flashcards (‘Not yet’) and in today’s reading: <strong>{stillLearningInReading.join(", ")}</strong>.</>
             )}
             {otherReused.length > 0 && (
               <> {stillLearningInReading.length > 0 ? "Also back in today’s reading" : "Back in today’s reading"}: <strong>{otherReused.join(", ")}</strong>.</>
             )}
             {stillLearningInReading.length === 0 && stillLearning.length > 0 && (
-              <> Still practising in flashcards: <strong>{stillLearning.join(", ")}</strong> (reused in readings where they fit naturally).</>
+              <> Still practising in flashcards (‘Not yet’): <strong>{stillLearning.join(", ")}</strong> (none appear in today’s reading).</>
             )}
           </span>
         ) : (

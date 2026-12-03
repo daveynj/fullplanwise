@@ -118,7 +118,7 @@ describe("lesson ready", () => {
     expect(back.textContent).toContain("contract");
   });
 
-  it("shows still-learning flashcard words reused in today's reading, or notes when none fitted", async () => {
+  it("shows still-learning flashcard words that appear in today's reading, or notes when none appear", async () => {
     renderReady({
       studentName: "Maria",
       earlierWords: 12,
@@ -128,8 +128,10 @@ describe("lesson ready", () => {
       stillLearning: ["homesick", "passport"],
     });
     const fromFlashcards = await screen.findByTestId("still-learning-in-reading");
-    expect(fromFlashcards.textContent).toContain("Back from Maria’s flashcards");
+    expect(fromFlashcards.textContent).toContain("Words Maria is still practising");
+    expect(fromFlashcards.textContent).toContain("Marked ‘Not yet’ in flashcards. These appear in today’s reading:");
     expect(fromFlashcards.textContent).toContain("homesick");
+    expect(fromFlashcards.textContent).not.toContain("passport");
     expect(fromFlashcards.textContent?.toLowerCase()).not.toContain("automatically");
     expect(screen.queryByTestId("still-learning-words")).toBeNull();
     cleanup();
@@ -143,7 +145,8 @@ describe("lesson ready", () => {
       stillLearning: ["passport"],
     });
     const practising = await screen.findByTestId("still-learning-words");
-    expect(practising.textContent).toContain("Still practising in flashcards");
+    expect(practising.textContent).toContain("Words Maria is still practising");
+    expect(practising.textContent).toContain("Marked ‘Not yet’ in flashcards. None of them appear in today’s reading.");
     expect(practising.textContent).toContain("passport");
     expect(practising.textContent?.toLowerCase()).not.toContain("automatically");
     expect(screen.queryByTestId("still-learning-in-reading")).toBeNull();

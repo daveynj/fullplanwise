@@ -12,10 +12,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { LessonGenerateParams } from "@shared/schema";
 
 const execute = vi.fn(async (_query: unknown) => ({ rows: [] as unknown[] }));
+const storageMock = vi.hoisted(() => ({
+  getStudent: vi.fn(),
+  getStudentVocabulary: vi.fn(async () => [] as unknown[]),
+  getPlannedLessonWords: vi.fn(async () => [] as string[]),
+}));
 vi.mock("./db", () => ({ db: { execute: (query: unknown) => execute(query) } }));
-vi.mock("./storage", () => ({ storage: {} }));
+vi.mock("./storage", () => ({ storage: storageMock }));
 
-import { writeLessonText } from "./lesson-generation";
+import { studentHistoryForTeacher, writeLessonText } from "./lesson-generation";
 import { knownWordCheckLogLine, recordKnownWordCheck } from "./known-word-checks";
 import { completeLesson } from "./services/lesson-check.fixture";
 
@@ -63,6 +68,11 @@ const inserts = () =>
 beforeEach(() => {
   execute.mockReset();
   execute.mockImplementation(async () => ({ rows: [] }));
+  storageMock.getStudent.mockReset();
+  storageMock.getStudentVocabulary.mockReset();
+  storageMock.getStudentVocabulary.mockResolvedValue([]);
+  storageMock.getPlannedLessonWords.mockReset();
+  storageMock.getPlannedLessonWords.mockResolvedValue([]);
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -116,7 +126,7 @@ describe("making a lesson for a student", () => {
     expect(knownWordCheck).toEqual({ knownWords: 3, leaks: 0, words: [] });
   });
 
-  it("passes still-learning practice words to generateLesson and still flags them if re-taught as target words", async () => {
+  it("passes still-learning practice words to generateLesson without inflating recorded known-word stats", async () => {
     const model = stubModel();
     const { knownWordCheck } = await writeLessonText(model, PARAMS, ["negotiate"], "test-model", "job6", ["commute"]);
 
@@ -124,7 +134,35 @@ describe("making a lesson for a student", () => {
       logPrefix: "[Job job6]",
       stillLearning: ["commute"],
     });
-    expect(knownWordCheck).toEqual({ knownWords: 2, leaks: 1, words: ["commute"] });
+    expect(knownWordCheck).toEqual({ knownWords: 1, leaks: 0, words: [] });
+  });
+});
+
+describe("studentHistoryForTeacher", () => {
+  it("yields no words when studentId belongs to another teacher", async () => {
+    storageMock.getStudent.mockResolvedValue({ id: 7, teacherId: 99 });
+
+    const history = await studentHistoryForTeacher(7, 10, "[Job x]");
+
+    expect(history).toEqual({ avoidWords: [], stillLearning: [] });
+    expect(storageMock.getStudentVocabulary).not.toHaveBeenCalled();
+    expect(storageMock.getPlannedLessonWords).not.toHaveBeenCalled();
+    expect(execute).not.toHaveBeenCalled();
+  });
+
+  it("loads avoid words and still-learning words for the teacher's own student", async () => {
+    storageMock.getStudent.mockResolvedValue({ id: 7, teacherId: 10 });
+    storageMock.getStudentVocabulary.mockResolvedValue([
+      { word: "mitigate", source: "lesson", learnedAt: new Date("2026-11-20T10:00:00Z") },
+    ]);
+    storageMock.getPlannedLessonWords.mockResolvedValue(["deadline"]);
+    execute.mockResolvedValueOnce({
+      rows: [{ student_id: 7, word: "mitigate", practice_level: 0, again_count: 2 }],
+    });
+
+    const history = await studentHistoryForTeacher(7, 10, "[Job y]");
+
+    expect(history).toEqual({ avoidWords: ["mitigate", "deadline"], stillLearning: ["mitigate"] });
   });
 });
 

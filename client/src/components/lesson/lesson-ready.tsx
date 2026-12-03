@@ -324,23 +324,24 @@ export function LessonReady({ lesson, onMakeNext, canMakeNext, freeLessonsLeft, 
           </div>
         )}
 
-        {stillLearningInReading.length > 0 && name && (
-          <div className="space-y-2" data-testid="still-learning-in-reading">
-            <h3 className="text-base font-semibold text-brand-navy">Back from {name}’s flashcards</h3>
-            <p className="text-sm font-normal text-gray-600">
-              Marked “Not yet” in flashcards and reused in today’s reading:
-            </p>
-            <WordChips words={stillLearningInReading} kind="known" />
-          </div>
-        )}
-
-        {stillLearningInReading.length === 0 && stillLearning.length > 0 && name && (
-          <div className="space-y-2" data-testid="still-learning-words">
-            <h3 className="text-base font-semibold text-brand-navy">Still practising in flashcards</h3>
-            <p className="text-sm font-normal text-gray-600">
-              Marked “Not yet” by {name}. None fitted today’s topic naturally; future readings can bring them back where they fit.
-            </p>
-            <WordChips words={stillLearning} kind="known" />
+        {stillLearning.length > 0 && name && (
+          <div className="space-y-2" data-testid={stillLearningInReading.length > 0 ? "still-learning-in-reading" : "still-learning-words"}>
+            <h3 className="text-base font-semibold text-brand-navy">Words {name} is still practising</h3>
+            {stillLearningInReading.length > 0 ? (
+              <>
+                <p className="text-sm font-normal text-gray-600">
+                  Marked ‘Not yet’ in flashcards. These appear in today’s reading:
+                </p>
+                <WordChips words={stillLearningInReading} kind="known" />
+              </>
+            ) : (
+              <>
+                <p className="text-sm font-normal text-gray-600">
+                  Marked ‘Not yet’ in flashcards. None of them appear in today’s reading.
+                </p>
+                <WordChips words={stillLearning} kind="known" />
+              </>
+            )}
           </div>
         )}
 

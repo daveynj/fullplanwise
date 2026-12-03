@@ -67,6 +67,28 @@ export async function stillLearningWords(studentId: number, logPrefix: string): 
 }
 
 /**
+ * Words to avoid and still-learning practice words for a teacher's own
+ * student. Returns empty lists when the student does not exist or belongs
+ * to another teacher.
+ */
+export async function studentHistoryForTeacher(
+  studentId: number | undefined,
+  teacherId: number,
+  logPrefix: string,
+): Promise<{ avoidWords: string[]; stillLearning: string[] }> {
+  if (!studentId) return { avoidWords: [], stillLearning: [] };
+  const student = await storage.getStudent(studentId);
+  if (!student || student.teacherId !== teacherId) {
+    return { avoidWords: [], stillLearning: [] };
+  }
+  const [avoidWords, stillLearning] = await Promise.all([
+    wordsToAvoid(student.id, logPrefix),
+    stillLearningWords(student.id, logPrefix),
+  ]);
+  return { avoidWords, stillLearning };
+}
+
+/**
  * The text model for a lesson its teacher owns. Admin accounts may override
  * it; everyone else always uses the server default. The allowlist is checked
  * again so a stored preference for a since-removed model falls back to the
@@ -123,13 +145,7 @@ export async function writeLessonText(
   // Measure only, and never fails the lesson.
   let knownWordCheck: KnownWordCheckResult | null = null;
   try {
-    const knownForCheck = stillLearning.length > 0
-      ? [
-          ...avoidWords,
-          ...stillLearning.filter((word) => !avoidWords.some((known) => known.toLowerCase() === word.toLowerCase())),
-        ]
-      : avoidWords;
-    knownWordCheck = measureKnownWords(content, knownForCheck);
+    knownWordCheck = measureKnownWords(content, avoidWords);
   } catch (error) {
     console.error(`[Job ${jobId}] Known words: the check failed unexpectedly:`, error);
   }
