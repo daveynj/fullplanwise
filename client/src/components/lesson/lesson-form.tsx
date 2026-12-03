@@ -25,6 +25,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { TaughtPrompt } from "@/components/lesson/taught-prompt";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { initialStudentMode, type StudentMode } from "@/components/lesson/student-mode";
+import { Link } from "wouter";
 import { buildLessonRequest, includesExpressions } from "@/components/lesson/lesson-request";
 
 // CEFR levels, with the name a teacher would say out loud.
@@ -58,6 +59,8 @@ type FormValues = z.infer<typeof formSchema>;
 interface LessonFormProps {
   students: Student[];
   onSubmit: (data: any) => void;
+  /** Called when an expired teacher clicks the main button, so the page can open KeepBuildingCard. */
+  onUpgradeRequired?: () => void;
   initialStudentId?: string;
   /** Filled in when making a lesson from a student's idea. */
   initialTopic?: string;
@@ -69,13 +72,13 @@ interface LessonFormProps {
 export { topicIdeas } from "./topic-ideas";
 import { topicIdeas } from "./topic-ideas";
 
-export function LessonForm({ students, onSubmit, initialStudentId, initialTopic, initialCefrLevel, initialNewStudentName }: LessonFormProps) {
+export function LessonForm({ students, onSubmit, onUpgradeRequired, initialStudentId, initialTopic, initialCefrLevel, initialNewStudentName }: LessonFormProps) {
   const presetName = initialStudentId ? "" : (initialNewStudentName ?? "").trim().slice(0, 60);
   const levelFromLink = isLevel(initialCefrLevel) ? initialCefrLevel : "";
   // The level follows the chosen student until the teacher picks one.
   const [levelChosenByTeacher, setLevelChosenByTeacher] = useState(!!levelFromLink);
   const [moreOpen, setMoreOpen] = useState(false);
-  const { canGenerateLessons, isInTrial, isSubscriber, freeCreditsRemaining } = useTrialStatus();
+  const { canGenerateLessons, isLoading: trialStatusLoading } = useTrialStatus();
   const { user } = useAuth();
 
   const form = useForm<FormValues>({
@@ -255,7 +258,8 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
     }
   };
 
-  const canGenerate = canGenerateLessons || user?.isAdmin;
+  const canGenerate = canGenerateLessons || !!user?.isAdmin;
+  const freeTimeEnded = !trialStatusLoading && !canGenerate;
   const lessonFor =
     studentMode === "new" ? newStudentName.trim() : studentMode === "existing" ? selectedStudent?.name?.trim() ?? "" : "";
   const levelName = cefrLevels.find((level) => level.value === cefrLevel)?.label;
@@ -521,20 +525,46 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
 
         {/* The one main button on the screen */}
         <div className="space-y-2">
-          <Button
-            type="submit"
-            className="h-12 w-full rounded-lg bg-brand-yellow text-base font-semibold text-brand-navy hover:bg-brand-yellow-light"
-            disabled={!canGenerate || form.formState.isSubmitting || creatingStudent}
-          >
-            {lessonFor ? `Make ${lessonFor}’s lesson` : "Make the lesson"}
-          </Button>
-          {canGenerate ? (
-            <p className="text-center text-sm font-normal text-gray-600">
-              Ready to teach in 1–2 minutes.
+          {freeTimeEnded ? (
+            onUpgradeRequired ? (
+              <Button
+                type="button"
+                className="h-12 w-full rounded-lg bg-brand-yellow text-base font-semibold text-brand-navy hover:bg-brand-yellow-light"
+                onClick={onUpgradeRequired}
+              >
+                {lessonFor ? `Make ${lessonFor}’s lesson` : "Make the lesson"}
+              </Button>
+            ) : (
+              <Button
+                asChild
+                className="h-12 w-full rounded-lg bg-brand-yellow text-base font-semibold text-brand-navy hover:bg-brand-yellow-light"
+              >
+                <Link href="/buy-credits">Subscribe to keep making lessons</Link>
+              </Button>
+            )
+          ) : (
+            <Button
+              type="submit"
+              className="h-12 w-full rounded-lg bg-brand-yellow text-base font-semibold text-brand-navy hover:bg-brand-yellow-light"
+              disabled={trialStatusLoading || form.formState.isSubmitting || creatingStudent}
+            >
+              {lessonFor ? `Make ${lessonFor}’s lesson` : "Make the lesson"}
+            </Button>
+          )}
+          {freeTimeEnded ? (
+            <p className="text-center text-sm text-slate-700" data-testid="free-time-ended-note">
+              Your free time has ended.{" "}
+              <Link
+                href="/buy-credits"
+                className="font-semibold text-brand-navy underline decoration-brand-yellow decoration-2 underline-offset-2"
+              >
+                Subscribe to Unlimited
+              </Link>{" "}
+              to keep making lessons for your students.
             </p>
           ) : (
-            <p className="text-destructive text-sm text-center">
-              Your free time has ended. Subscribe to keep making lessons for your students.
+            <p className="text-center text-sm font-normal text-gray-600">
+              Ready to teach in 1–2 minutes.
             </p>
           )}
         </div>

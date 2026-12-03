@@ -48,14 +48,12 @@ const PlanNote = ({ lead, detail, action, children }: { lead: string; detail: st
   </div>
 );
 
-const TrialStatusBanner = () => {
+export const TrialStatusBanner = () => {
   const {
     isSubscriber,
-    isInTrial,
     isPersonalTrial,
     isGlobalTrial,
     trialDaysRemaining,
-    freeCreditsRemaining,
     canGenerateLessons,
     isLoading,
   } = useTrialStatus();
@@ -85,7 +83,9 @@ const TrialStatusBanner = () => {
         lead={`Free trial: ${trialDaysRemaining} day${trialDaysRemaining !== 1 ? 's' : ''} left.`}
         detail="Make as many lessons as you like until then."
         action="Subscribe"
-      />
+      >
+        <FounderOfferNote className="mt-1.5 bg-white/70" />
+      </PlanNote>
     );
   }
 

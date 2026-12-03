@@ -131,12 +131,21 @@ describe("scoreboard queries", () => {
     expect(userQueries.every((s) => /NOT COALESCE\(is_admin, false\)/.test(s))).toBe(true);
     expect(statements.some((s) => /\b(email|full_name|password)\b/.test(s))).toBe(false);
     expect(statements.some((s) => /FROM class_events/.test(s))).toBe(false);
+    expect(statements.some((s) => /FROM stripe\.subscriptions/.test(s))).toBe(false);
+
+    const signupsSql = statements.find((s) => /signups_7d/.test(s))!;
+    expect(signupsSql).toContain("FROM student_lessons sl");
+    const teachingSql = statements.find((s) => /weekly_teaching/.test(s))!;
+    expect(teachingSql).toContain("student_lesson_pairs");
+    expect(teachingSql).toContain("FROM student_lessons sl");
+    expect(teachingSql).toContain("GROUP BY teacher_id, student_id, lesson_id");
   });
 
   it("reads the optional tables once they exist", async () => {
     execute.mockImplementation(async (query: unknown) => {
       const text = sqlText([query]);
       if (/to_regclass/.test(text)) return { rows: [{ present: true }] };
+      if (/FROM stripe\.subscriptions/.test(text)) return { rows: [{ n: 2 }] };
       if (/FROM class_events/.test(text)) return { rows: [{ opened: 7, last_stage: 4 }] };
       if (/FROM teacher_feedback/.test(text)) return { rows: [{ kind: "nps", choice: "yes", count: 2 }] };
       if (/FROM cancel_reasons/.test(text)) return { rows: [{ reason: "too_expensive", count: 1 }] };
@@ -145,6 +154,7 @@ describe("scoreboard queries", () => {
       return { rows: [{}] };
     });
     const board = await getScoreboard();
+    expect(board.paying.newSubscriptionsLast7Days).toBe(2);
     expect(board.classEvents).toEqual({ available: true, lessonsOpened7d: 7, lessonsReachedLastStage7d: 4 });
     expect(board.teacherFeedback.last7DaysByKind).toEqual([{ kind: "nps", choice: "yes", count: 2 }]);
     expect(board.cancelReasons.last7DaysByReason).toEqual([{ reason: "too_expensive", count: 1 }]);
