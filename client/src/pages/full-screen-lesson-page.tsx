@@ -33,7 +33,7 @@ class LessonNotFoundError extends Error {
 }
 
 export default function FullScreenLessonPage() {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const { toast } = useToast();
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [copiedShareLink, setCopiedShareLink] = useState(false);
@@ -268,10 +268,13 @@ export default function FullScreenLessonPage() {
               variant="ghost"
               className="flex items-center text-gray-600 hover:text-primary mr-4 p-2"
               onClick={() => {
-                // If user is authenticated, go to their lesson history
+                // If user is authenticated, return to the teacher dashboard
                 // If not authenticated (viewing shared lesson), close or go to homepage
                 if (user) {
-                  window.location.replace("/history");
+                  if (document.fullscreenElement && document.exitFullscreen) {
+                    void document.exitFullscreen().catch(() => {});
+                  }
+                  setLocation("/dashboard");
                 } else {
                   // For shared lessons, try to close the tab or go to homepage
                   if (window.history.length > 1) {
@@ -376,7 +379,7 @@ export default function FullScreenLessonPage() {
             {isOwner && lesson.studentId && !isLibraryCopy(lesson) && !isFullScreen && showExtras && (
               <StudentMemoryNoteBanner lessonId={lesson.id} studentId={lesson.studentId} />
             )}
-            {isOwner && (lesson.studentId ?? attachedStudentId) && !isFullScreen && showExtras && (
+            {isOwner && !lesson.isPublic && (lesson.studentId ?? attachedStudentId) && !isFullScreen && showExtras && (
               <StudentLessonFinish lessonId={lesson.id} studentId={(lesson.studentId ?? attachedStudentId)!} variant="lesson-bar" />
             )}
             {parsedContent && (
@@ -412,7 +415,7 @@ export default function FullScreenLessonPage() {
                   <p className="mt-6 text-center text-lg text-gray-600">That’s the end of today’s lesson.</p>
                 ) : isLibraryVisit ? (
                   <PublicLessonFinish lessonId={lesson.id} level={lesson.cefrLevel} remixHref={remixHref} questionsHref={questionsHref} topicQuestions={topicQuestions} />
-                ) : isOwner && (lesson.studentId ?? attachedStudentId) && !isFullScreen ? (
+                ) : isOwner && !lesson.isPublic && (lesson.studentId ?? attachedStudentId) && !isFullScreen ? (
                   <StudentLessonFinish lessonId={lesson.id} studentId={(lesson.studentId ?? attachedStudentId)!} />
                 ) : undefined}
                 onSectionChange={classMode ? reportStage : isLibraryVisit ? (section) => {
