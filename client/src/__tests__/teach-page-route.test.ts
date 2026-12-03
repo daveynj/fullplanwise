@@ -3,7 +3,7 @@
  * class length route, overriding a saved route of a different length.
  */
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
-import { render, cleanup, screen, waitFor } from "@testing-library/react";
+import { render, cleanup, screen, waitFor, fireEvent } from "@testing-library/react";
 import { createElement as h } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Router, Route } from "wouter";
@@ -36,7 +36,7 @@ const fullLesson = {
   },
 };
 
-function renderTeach(path: string) {
+function renderTeach(pathOrLocation: string | ReturnType<typeof memoryLocation>) {
   const client = new QueryClient({
     defaultOptions: {
       queries: {
@@ -50,14 +50,15 @@ function renderTeach(path: string) {
       },
     },
   });
-  const { hook, searchHook } = memoryLocation({ path });
-  return render(
+  const loc = typeof pathOrLocation === "string" ? memoryLocation({ path: pathOrLocation }) : pathOrLocation;
+  const view = render(
     h(
       QueryClientProvider,
       { client },
-      h(Router, { hook, searchHook }, h(Route, { path: "/teach/:id", component: TeachPage })),
+      h(Router, { hook: loc.hook, searchHook: loc.searchHook }, h(Route, { path: "/teach/:id", component: TeachPage })),
     ),
   );
+  return { ...view, loc };
 }
 
 beforeEach(() => {
@@ -79,6 +80,32 @@ describe("presenter route from URL length", () => {
     const btn60 = await screen.findByRole("button", { name: "60 min" });
     await waitFor(() => expect(btn60.getAttribute("aria-pressed")).toBe("true"));
     expect(screen.getByText("Route: 60 of 60 min")).toBeTruthy();
+  });
+
+  it("keeps the newly chosen length and stages after a mid-class refresh", async () => {
+    const loc = memoryLocation({ path: "/teach/300?length=45" });
+    renderTeach(loc);
+
+    const btn45 = await screen.findByRole("button", { name: "45 min" });
+    await waitFor(() => expect(btn45.getAttribute("aria-pressed")).toBe("true"));
+
+    // Switch to 60 min inside the presenter and toggle Quiz off.
+    fireEvent.click(screen.getByRole("button", { name: "60 min" }));
+    const btn60 = screen.getByRole("button", { name: "60 min" });
+    await waitFor(() => expect(btn60.getAttribute("aria-pressed")).toBe("true"));
+    const quizCheckbox = screen.getByLabelText(/Quiz/i) as HTMLInputElement;
+    expect(quizCheckbox.checked).toBe(true);
+    fireEvent.click(quizCheckbox);
+    expect(quizCheckbox.checked).toBe(false);
+
+    // Simulate a page refresh at the current URL.
+    cleanup();
+    renderTeach(loc);
+
+    const refreshedBtn60 = await screen.findByRole("button", { name: "60 min" });
+    await waitFor(() => expect(refreshedBtn60.getAttribute("aria-pressed")).toBe("true"));
+    expect((screen.getByLabelText(/Quiz/i) as HTMLInputElement).checked).toBe(false);
+    expect(screen.getByText("Route: 58 of 60 min")).toBeTruthy();
   });
 
   it("defaults to the 30-minute route when no length is in the URL", async () => {

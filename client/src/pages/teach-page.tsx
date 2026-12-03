@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Link, useRoute, useSearch } from "wouter";
+import { Link, useLocation, useRoute, useSearch } from "wouter";
 import { ArrowLeft, Check, Copy, ExternalLink, Radio } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StudentLessonFinish } from "@/components/lesson/student-lesson-finish";
@@ -58,6 +58,7 @@ function formatClock(seconds: number) {
  * making their next lesson.
  */
 export default function TeachPage() {
+  const [, setLocation] = useLocation();
   const [, params] = useRoute("/teach/:id");
   const lessonId = Number(params?.id);
   const { data: lesson, isLoading, error } = useQuery<Lesson>({ queryKey: [`/api/lessons/${lessonId}`], enabled: !!lessonId });
@@ -96,6 +97,9 @@ export default function TeachPage() {
   const chooseLength = (l: ClassLength) => {
     setLength(l);
     setRoute(suggestedRoute(stages, l));
+    const nextParams = new URLSearchParams(search);
+    nextParams.set("length", String(l));
+    setLocation(`/teach/${lessonId}?${nextParams.toString()}`, { replace: true });
   };
   const toggleStage = (id: string) => {
     setRoute((r) => {
