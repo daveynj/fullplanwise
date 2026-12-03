@@ -44,7 +44,17 @@ export async function getKeepSummary(teacherId: number): Promise<KeepSummary> {
     db.execute(sql`SELECT count(*)::int AS n FROM lessons WHERE teacher_id = ${teacherId}`),
     db.execute(sql`
       SELECT s.id, s.name, s.cefr_level,
-        (SELECT count(*)::int FROM lessons l WHERE l.student_id = s.id AND l.teacher_id = s.teacher_id) AS lessons,
+        (
+          SELECT count(DISTINCT lesson_id)::int FROM (
+            SELECT l.id AS lesson_id
+            FROM lessons l
+            WHERE l.student_id = s.id AND l.teacher_id = s.teacher_id
+            UNION
+            SELECT sl.lesson_id
+            FROM student_lessons sl
+            WHERE sl.student_id = s.id AND sl.teacher_id = s.teacher_id
+          ) student_lesson_ids
+        ) AS lessons,
         (SELECT count(*)::int FROM student_vocabulary v WHERE v.student_id = s.id) AS words
       FROM students s
       WHERE s.teacher_id = ${teacherId}

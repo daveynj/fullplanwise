@@ -115,7 +115,7 @@ export interface Scoreboard {
   };
   paying: {
     payingTeachers: number;
-    /** No subscription start date is stored on users, so this cannot be counted yet. */
+    /** New unlimited subscriptions created in the last 7 days (from stripe.subscriptions when synced). */
     newSubscriptionsLast7Days: number | null;
   };
   generation: { failedJobsLast24h: number | null };
@@ -168,10 +168,18 @@ export async function getScoreboard(): Promise<Scoreboard> {
       ),
       made AS (
         SELECT u.id, u.created_at,
-          EXISTS (
-            SELECT 1 FROM lessons l
-            WHERE l.teacher_id = u.id AND l.student_id IS NOT NULL
-              AND l.created_at <= u.created_at + interval '24 hours'
+          (
+            EXISTS (
+              SELECT 1 FROM lessons l
+              WHERE l.teacher_id = u.id AND l.student_id IS NOT NULL
+                AND l.created_at <= u.created_at + interval '24 hours'
+            )
+            OR EXISTS (
+              SELECT 1 FROM student_lessons sl
+              WHERE sl.teacher_id = u.id
+                AND NOT COALESCE(sl.made_by_student, false)
+                AND sl.assigned_at <= u.created_at + interval '24 hours'
+            )
           ) AS fast
         FROM u
       )
@@ -192,11 +200,23 @@ export async function getScoreboard(): Promise<Scoreboard> {
         FROM student_lessons x JOIN t ON t.id = x.teacher_id
         WHERE x.completed_at IS NOT NULL AND NOT COALESCE(x.made_by_student, false)
       ),
+      student_lesson_pairs AS (
+        SELECT teacher_id, student_id, lesson_id, min(event_at) AS created_at
+        FROM (
+          SELECT l.teacher_id, l.student_id, l.id AS lesson_id, l.created_at AS event_at
+          FROM lessons l JOIN t ON t.id = l.teacher_id
+          WHERE l.student_id IS NOT NULL
+          UNION ALL
+          SELECT sl.teacher_id, sl.student_id, sl.lesson_id, sl.assigned_at AS event_at
+          FROM student_lessons sl JOIN t ON t.id = sl.teacher_id
+          WHERE NOT COALESCE(sl.made_by_student, false)
+        ) all_pairs
+        GROUP BY teacher_id, student_id, lesson_id
+      ),
       nth AS (
-        SELECT l.teacher_id, l.student_id, l.created_at,
-          row_number() OVER (PARTITION BY l.teacher_id, l.student_id ORDER BY l.created_at, l.id) AS n
-        FROM lessons l JOIN t ON t.id = l.teacher_id
-        WHERE l.student_id IS NOT NULL
+        SELECT p.teacher_id, p.student_id, p.created_at,
+          row_number() OVER (PARTITION BY p.teacher_id, p.student_id ORDER BY p.created_at, p.lesson_id) AS n
+        FROM student_lesson_pairs p
       )
       SELECT
         (SELECT count(DISTINCT teacher_id) FROM done WHERE completed_at >= now() - interval '7 days')::int AS weekly_teaching,
@@ -221,6 +241,27 @@ export async function getScoreboard(): Promise<Scoreboard> {
       WHERE NOT COALESCE(is_admin, false) AND subscription_tier = 'unlimited'
     `)
   ).rows[0] as Row;
+
+  const newSubscriptionsLast7Days = await optional<number | null>(
+    "stripe.subscriptions",
+    async () =>
+      num(
+        (
+          (
+            await db.execute(sql`
+              SELECT count(DISTINCT u.id)::int AS n
+              FROM stripe.subscriptions s
+              JOIN users u ON u.stripe_subscription_id = s.id
+              WHERE NOT COALESCE(u.is_admin, false)
+                AND u.subscription_tier = 'unlimited'
+                AND s.created IS NOT NULL
+                AND to_timestamp(s.created) >= now() - interval '7 days'
+            `)
+          ).rows[0] as Row
+        ).n,
+      ),
+    null,
+  );
 
   const failedJobs = await optional<number | null>(
     "lesson_generation_jobs",
@@ -338,7 +379,7 @@ export async function getScoreboard(): Promise<Scoreboard> {
       studentPagesEnabled: num(teaching.pages),
       lessonsMadeLast7Days: num(teaching.lessons_7d),
     },
-    paying: { payingTeachers: num(paying.paying), newSubscriptionsLast7Days: null },
+    paying: { payingTeachers: num(paying.paying), newSubscriptionsLast7Days },
     generation: { failedJobsLast24h: failedJobs },
     classEvents,
     teacherFeedback,

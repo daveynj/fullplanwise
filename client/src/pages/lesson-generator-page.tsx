@@ -26,11 +26,12 @@ export default function LessonGeneratorPage() {
   const [generatingLesson, setGeneratingLesson] = useState(false);
   const [pollingJobId, setPollingJobId] = useState<string | null>(null);
   const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const { canGenerateLessons, isInTrial, isSubscriber, freeCreditsRemaining, refetch: refetchTrialStatus } = useTrialStatus();
+  const { canGenerateLessons, isLoading: trialStatusLoading, refetch: refetchTrialStatus } = useTrialStatus();
   // When a teacher's free time is over, the lesson maker shows what they've
   // built and how to keep building, instead of an error.
+  const freeTimeEnded = !trialStatusLoading && !canGenerateLessons && !user?.isAdmin;
   const [upgradeOpen, setUpgradeOpen] = useState(false);
-  const { data: keepSummary } = useKeepSummary(upgradeOpen);
+  const { data: keepSummary } = useKeepSummary(upgradeOpen || freeTimeEnded);
 
   const urlParams = new URLSearchParams(useSearch());
   const studentIdFromUrl = urlParams.get('studentId');
@@ -305,10 +306,16 @@ export default function LessonGeneratorPage() {
                   Every lesson teaches five new words through a levelled reading, practice activities and a deep conversation — ready to teach in 1–2 minutes.
                 </p>
               </div>
+              {freeTimeEnded && (
+                <div className="mb-6">
+                  <KeepBuildingCard summary={keepSummary} mode="ended" location="lesson_maker" />
+                </div>
+              )}
               <LessonForm
                 key={`${studentIdFromUrl ?? ""}|${topicFromUrl ?? ""}|${levelFromUrl ?? ""}`}
                 students={students}
                 onSubmit={handleGenerateLesson}
+                onUpgradeRequired={() => setUpgradeOpen(true)}
                 initialStudentId={studentIdFromUrl || undefined}
                 initialTopic={topicFromUrl ?? draft?.topic}
                 initialCefrLevel={levelFromUrl ?? draft?.level}
