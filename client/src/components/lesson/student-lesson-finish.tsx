@@ -19,6 +19,15 @@ export function assignmentForLesson<T extends StudentLessonRow>(rows: T[], lesso
   return rows.find((r) => r.lessonId === lessonId) ?? null;
 }
 
+/**
+ * Plain explanation shown next to the "N new words added" confirmation:
+ * server/storage.ts (extractAndSaveVocabulary) saves the vocabulary section's
+ * 5 new words plus any items from the optional expressions section (idioms,
+ * phrasal verbs and expressions). Collocations are not counted separately.
+ */
+export const WORDS_ADDED_EXPLANATION =
+  "This counts the five new words plus any idioms, phrasal verbs and expressions taught in the lesson.";
+
 /** Where "Make their next lesson" goes: the lesson maker with this student already chosen. */
 export function nextLessonHref(studentId: number): string {
   return `/generate?studentId=${studentId}`;
@@ -82,6 +91,7 @@ export function StudentLessonFinish({
   const row = assignmentForLesson(rows, lessonId);
   const done = mark.isSuccess || (row !== null && isLessonDone(row.status));
   const added = mark.data?.wordsAdded ?? 0;
+  const showWordsExplanation = mark.isSuccess && added > 0;
   const markDone = (assignmentId: number) =>
     mark.mutate({ assignmentId, studentId, lessonId }, { onSuccess: () => onDone?.() });
 
@@ -118,12 +128,17 @@ export function StudentLessonFinish({
       >
         {done ? (
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="flex items-start gap-2 text-sm" role="status">
+            <div className="flex items-start gap-2 text-sm" role="status">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
-              <span>
-                <strong className="font-semibold">{savedLine}</strong> Their next lesson will build on those words.
-              </span>
-            </p>
+              <div>
+                <p>
+                  <strong className="font-semibold">{savedLine}</strong> Their next lesson can build on those words.
+                </p>
+                {showWordsExplanation && (
+                  <p className="mt-0.5 text-xs text-emerald-900/80">{WORDS_ADDED_EXPLANATION}</p>
+                )}
+              </div>
+            </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <Link
                 href={nextLessonHref(studentId)}
@@ -140,7 +155,7 @@ export function StudentLessonFinish({
             <div className="min-w-0 text-sm">
               <p className="font-semibold text-brand-navy">Taught this with {name}?</p>
               <p className="text-[#4A3B12]">
-                Press “We did this” to add this lesson’s words to {name}’s memory. Their next lesson will build on those words.
+                Press “We did this” to add this lesson’s words to {name}’s memory. Their next lesson can build on those words.
               </p>
               {mark.isError && (
                 <p className="mt-1 text-sm text-red-700" role="alert">
@@ -172,10 +187,15 @@ export function StudentLessonFinish({
       <section aria-label={`End of class with ${name}`} className="space-y-4 p-4" data-testid="class-end">
         {done ? (
           <>
-            <p className="flex items-start gap-2 text-lg font-semibold text-gray-900">
-              <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
-              {savedLine}
-            </p>
+            <div className="space-y-1">
+              <p className="flex items-start gap-2 text-lg font-semibold text-gray-900">
+                <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
+                {savedLine}
+              </p>
+              {showWordsExplanation && (
+                <p className="pl-7 text-xs text-gray-600">{WORDS_ADDED_EXPLANATION}</p>
+              )}
+            </div>
             <p className="text-sm text-gray-700">{name}’s next lesson uses their word list and avoids re-teaching words they already know.</p>
             <div className="flex flex-col items-start gap-3">
               <SendStudentPageButton studentId={studentId} studentName={name} lessonId={lessonId} when="after_class" location="presenter_class_end" />
@@ -225,6 +245,9 @@ export function StudentLessonFinish({
             <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
             {savedLine}
           </p>
+          {showWordsExplanation && (
+            <p className="mt-1 pl-7 text-xs text-gray-600">{WORDS_ADDED_EXPLANATION}</p>
+          )}
           <p className="mt-1 text-sm text-gray-700">
             {name}’s next lesson uses their word list: it avoids re-teaching words they already know and can bring some back in the reading.
           </p>

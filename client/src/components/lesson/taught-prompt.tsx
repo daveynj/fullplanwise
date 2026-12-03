@@ -4,6 +4,7 @@ import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { isLessonDone, LESSON_STATUS_DONE } from "@shared/student-page";
+import { WORDS_ADDED_EXPLANATION } from "@/components/lesson/student-lesson-finish";
 
 interface StudentLessonRow {
   id: number;
@@ -43,13 +44,16 @@ export function TaughtPrompt({ studentId, studentName }: { studentId: number; st
   if (mark.isSuccess) {
     const added = mark.data?.wordsAdded ?? 0;
     return (
-      <p className="flex items-start gap-2 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
+      <div className="flex items-start gap-2 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-        <span>
-          Done. {added > 0 ? `${added} words were added to ${studentName}’s list` : `${studentName}’s list is up to date`}, so this
-          lesson avoids re-teaching them.
-        </span>
-      </p>
+        <div>
+          <p>
+            Done. {added > 0 ? `${added} words were added to ${studentName}’s list` : `${studentName}’s list is up to date`}, so this
+            lesson avoids re-teaching them.
+          </p>
+          {added > 0 && <p className="mt-0.5 text-xs text-emerald-900/80">{WORDS_ADDED_EXPLANATION}</p>}
+        </div>
+      </div>
     );
   }
   if (!last || dismissed) return null;

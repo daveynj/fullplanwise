@@ -144,6 +144,13 @@ describe("lesson ready", () => {
     expect(screen.getByText("Your lesson is ready")).toBeTruthy();
     expect(screen.getByText(/This lesson isn’t saved to a student/)).toBeTruthy();
   });
+  it("presents screen-sharing as the normal path and the class link as optional", async () => {
+    renderReady({ studentName: "Maria", earlierWords: 0, reusedInReading: [], earlierWordList: [] });
+    const status = await screen.findByRole("status");
+    expect(status.textContent).toMatch(/share your screen/i);
+    expect(status.textContent).toMatch(/optional/i);
+    expect(status.textContent).toMatch(/control the pace/i);
+  });
 });
 
 describe("next week's lesson request", () => {
@@ -160,11 +167,15 @@ describe("next week's lesson request", () => {
 });
 
 describe("the wait", () => {
-  it("never shows the bar full, and says how a class runs", () => {
+  it("never shows the bar full, and presents screen-share first with an optional class link", () => {
     expect(waitProgress(0)).toBe(0);
     expect(waitProgress(50)).toBeCloseTo(0.45);
     expect(waitProgress(100)).toBeCloseTo(0.9);
     expect(waitProgress(10_000)).toBeLessThan(1);
     expect(HOW_THE_CLASS_RUNS).toHaveLength(3);
+    expect(HOW_THE_CLASS_RUNS[0]).toMatch(/share your screen/i);
+    expect(HOW_THE_CLASS_RUNS[2]).toMatch(/^Optional:/i);
+    expect(HOW_THE_CLASS_RUNS[2]).toMatch(/class link/i);
+    expect(HOW_THE_CLASS_RUNS[2]).toMatch(/control the pace/i);
   });
 });

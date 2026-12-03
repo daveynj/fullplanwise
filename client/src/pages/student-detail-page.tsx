@@ -34,6 +34,7 @@ import { ToastAction } from "@/components/ui/toast";
 import { Loader2, BookOpen, Edit, ArrowLeft, Plus, User, AlertTriangle, LogOut, BookMarked, Library, Check, Star } from "lucide-react";
 import { Student, Lesson } from "@shared/schema";
 import { LESSON_STATUS_DONE, LESSON_STATUS_PLANNED, isLessonDone } from "@shared/student-page";
+import { WORDS_ADDED_EXPLANATION } from "@/components/lesson/student-lesson-finish";
 
 interface StudentLessonAssignment {
   id: number;
@@ -179,7 +180,7 @@ export default function StudentDetailPage() {
         toast({
           title: "Marked as done",
           description: result.wordsAdded > 0
-            ? `${result.wordsAdded} new ${result.wordsAdded === 1 ? "word" : "words"} added to ${name}'s list.`
+            ? `${result.wordsAdded} new ${result.wordsAdded === 1 ? "word" : "words"} added to ${name}'s list. ${WORDS_ADDED_EXPLANATION}`
             : `Its words were already in ${name}'s list.`,
           action: (
             <ToastAction
@@ -490,7 +491,7 @@ export default function StudentDetailPage() {
                         <div className="space-y-4">
                           {studentLessons.some((sl) => !isLessonDone(sl.status)) && (
                             <p className="text-sm text-gray-600">
-                              Press “We did this” after class to add a lesson’s words to {possessive(student.name)} memory. Their next lesson will build on those words.
+                              Press “We did this” after class to add a lesson’s words to {possessive(student.name)} memory. Their next lesson can build on those words.
                             </p>
                           )}
                           {studentLessons

@@ -206,10 +206,10 @@ export function LessonReady({ lesson, onMakeNext, canMakeNext, freeLessonsLeft, 
           </Button>
         </div>
         <p className="text-sm font-normal text-gray-600" role="status">
-          {copyState === "copied" && <>Send it to {name ?? "your student"}. In class they open it and share the screen, and you follow along.</>}
+          {copyState === "copied" && <>Optional class link copied. Send it to {name ?? "your student"} if you’d like them to open the lesson themselves (no account needed) and control the pace.</>}
           {copyState === "failed" && classLink && <>Copy it yourself: <span className="select-all break-all font-semibold text-brand-navy">{classLink}</span></>}
           {copyState === "failed" && !classLink && <>We couldn’t make the link. Open the lesson and use “Copy link” there.</>}
-          {(copyState === "idle" || copyState === "copying") && <>In class, {name ?? "your student"} opens the link and shares the screen, and you follow along.</>}
+          {(copyState === "idle" || copyState === "copying") && <>Open the lesson and share your screen in class. Optional: copy the class link to engage {name ?? "your student"} and let them control the pace themselves (no account needed).</>}
         </p>
         <p className="text-sm font-normal text-gray-600">
           <Link href={`/teach/${lesson.id}`} className="font-semibold text-brand-navy underline underline-offset-2">Open your presenter</Link>

@@ -22,9 +22,9 @@ export const LESSON_CONTENTS = [
 
 // How a class with a PlanWise lesson runs, for a teacher who hasn't taught one yet.
 export const HOW_THE_CLASS_RUNS = [
-  "Send your student the class link. No account needed.",
-  "They open it and share their screen.",
-  "You coach from the conversation questions and the words.",
+  "Open the lesson and share your screen in class.",
+  "Coach your student through the words, reading and discussion.",
+  "Optional: send the class link (no account needed) to engage your student and let them control the pace.",
 ];
 
 /** Most lessons are ready within this time; the bar slows near the end instead of claiming to know. */
