@@ -151,7 +151,17 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
   const expressionsOn = !!cefrLevel && includesExpressions(cefrLevel, expressionsChoice);
   const category = form.watch("category");
 
-  const handleSubmit = async (values: FormValues) => {
+  // Gentle, non-blocking check when a teacher enters a grammar point instead
+  // of a conversation topic. Never blocks: "Keep my topic" or a second submit
+  // proceeds with whatever they wrote.
+  const topicValue = form.watch("topic") || "";
+  const normalizedTopic = topicValue.trim().toLowerCase();
+  const [keptGrammarTopic, setKeptGrammarTopic] = useState<string | null>(null);
+  const [grammarCheckPending, setGrammarCheckPending] = useState(false);
+  const activeGrammarHint =
+    keptGrammarTopic === normalizedTopic ? null : grammarTopicHint(topicValue);
+
+  const runSubmit = async (values: FormValues, skipGrammarCheck = false) => {
     setStudentError(null);
     if (studentMode === "new") {
       const name = newStudentName.trim();
@@ -161,6 +171,17 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
         setAskedForName(true);
         return;
       }
+    }
+
+    const norm = values.topic.trim().toLowerCase();
+    if (!skipGrammarCheck && grammarTopicHint(values.topic) && keptGrammarTopic !== norm && !grammarCheckPending) {
+      setGrammarCheckPending(true);
+      return;
+    }
+    setGrammarCheckPending(false);
+
+    if (studentMode === "new") {
+      const name = newStudentName.trim();
       if (name) {
         setCreatingStudent(true);
         try {
@@ -215,6 +236,25 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
     onSubmit(request);
   };
 
+  const handleUseSuggestedTopic = (suggestion: string) => {
+    const wasPending = grammarCheckPending;
+    setGrammarCheckPending(false);
+    setKeptGrammarTopic(null);
+    form.setValue("topic", suggestion, { shouldValidate: true, shouldDirty: true });
+    if (wasPending) {
+      void form.handleSubmit((values) => runSubmit(values, true))();
+    }
+  };
+
+  const handleKeepMyTopic = (norm: string) => {
+    const wasPending = grammarCheckPending;
+    setGrammarCheckPending(false);
+    setKeptGrammarTopic(norm);
+    if (wasPending) {
+      void form.handleSubmit((values) => runSubmit(values, true))();
+    }
+  };
+
   const canGenerate = canGenerateLessons || user?.isAdmin;
   const lessonFor =
     studentMode === "new" ? newStudentName.trim() : studentMode === "existing" ? selectedStudent?.name?.trim() ?? "" : "";
@@ -227,7 +267,7 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
   return (
     <Form {...form}>
       <form
-        onSubmit={form.handleSubmit(handleSubmit)}
+        onSubmit={form.handleSubmit((values) => runSubmit(values, false))}
         className="rounded-xl border border-gray-200 bg-white p-5 md:p-6 space-y-4"
         noValidate
       >
@@ -402,54 +442,78 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
           name="topic"
           render={({ field }) => (
             <FormItem className="space-y-2">
-              <div>
-                <FormLabel className="text-base font-semibold text-brand-navy">What will you talk about?</FormLabel>
-                <p className="text-sm font-normal text-gray-600">
-                  A real-world topic, plus anything about them: age, job or studies, interests. The lesson is written around it.
-                </p>
-              </div>
+              <FormLabel className="text-base font-semibold text-brand-navy">What will you talk about?</FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="e.g. Advances in AI. She's 16 and studies computing at school"
+                  placeholder="e.g. Job interviews in tech, or travel plans for Japan"
                   rows={2}
                   {...field}
+                  aria-describedby="topic-helper-text"
+                  onChange={(e) => {
+                    field.onChange(e);
+                    if (grammarCheckPending) setGrammarCheckPending(false);
+                  }}
                   className="min-h-[4.5rem] resize-none bg-white text-base"
                 />
               </FormControl>
+              <p id="topic-helper-text" className="text-sm font-normal text-gray-600" data-testid="topic-helper-text">
+                Choose a conversation topic your student wants to talk about, like job interviews or travel. PlanWise teaches new vocabulary through conversation, not grammar drills.
+              </p>
               {!(field.value || "").trim() && (
                 <div className="flex flex-wrap items-center gap-2" data-testid="topic-ideas">
-                  <span className="text-sm font-normal text-gray-600">Or start from one:</span>
+                  <span className="text-sm font-normal text-gray-600">Try a topic:</span>
                   {topicIdeas.slice(0, 3).map((idea) => (
                     <button
                       key={idea}
                       type="button"
                       className="rounded-full border border-gray-300 bg-white px-3 py-1 text-sm text-brand-navy hover:border-brand-navy"
-                      onClick={() => form.setValue("topic", idea, { shouldValidate: true, shouldDirty: true })}
+                      onClick={() => {
+                        setGrammarCheckPending(false);
+                        setKeptGrammarTopic(null);
+                        form.setValue("topic", idea, { shouldValidate: true, shouldDirty: true });
+                      }}
                     >
                       {idea}
                     </button>
                   ))}
                 </div>
               )}
-              {(() => {
-                const hint = grammarTopicHint(field.value || "");
-                if (!hint) return null;
-                return (
-                  <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" data-testid="grammar-topic-hint">
-                    <p>
-                      PlanWise makes <strong>conversation lessons</strong>: grammar is practised in the sentence frames, not taught as rules.
-                      To practise {hint.grammar}, try a topic where your student will naturally use it, for example:
-                    </p>
-                    <button
+              {activeGrammarHint && (
+                <div
+                  className={`rounded-md border p-3.5 text-sm text-amber-950 ${
+                    grammarCheckPending
+                      ? "border-amber-500 bg-amber-50 ring-2 ring-amber-300"
+                      : "border-amber-300 bg-amber-50"
+                  }`}
+                  role={grammarCheckPending ? "alert" : "status"}
+                  data-testid="grammar-topic-hint"
+                >
+                  <p>
+                    PlanWise makes <strong>conversation lessons</strong> that teach vocabulary, not grammar lessons.
+                    To practise {activeGrammarHint.grammar}, try a conversation topic like{" "}
+                    <strong>“{activeGrammarHint.suggestion}”</strong>.
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Button
                       type="button"
-                      className="mt-2 font-semibold underline decoration-amber-500 underline-offset-2 hover:text-amber-700"
-                      onClick={() => form.setValue("topic", hint.suggestion, { shouldValidate: true, shouldDirty: true })}
+                      size="sm"
+                      className="bg-brand-navy text-white hover:bg-brand-navy/90"
+                      onClick={() => handleUseSuggestedTopic(activeGrammarHint.suggestion)}
                     >
-                      Use "{hint.suggestion}"
-                    </button>
+                      Use this topic
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="border-amber-400 bg-white text-amber-950 hover:bg-amber-100"
+                      onClick={() => handleKeepMyTopic(normalizedTopic)}
+                    >
+                      Keep my topic
+                    </Button>
                   </div>
-                );
-              })()}
+                </div>
+              )}
               <FormMessage />
             </FormItem>
           )}

@@ -14,10 +14,11 @@ const template = readFileSync("client/index.html", "utf8");
 // Search engines and AI assistants compare what pages say. These checks stop
 // the trial, price and timing claims drifting apart again.
 describe("site facts stay consistent", () => {
-  it("llms.txt states the same trial, price and timing as the homepage", () => {
+  it("llms.txt states the same trial, price, timing and lesson focus as site-facts", () => {
     expect(llms).toContain(`${siteFacts.trialDays}-day free trial`);
     expect(llms).toContain(priceText);
     expect(llms).toContain(siteFacts.generationTime);
+    expect(llms).toContain(siteFacts.lessonFocus);
     expect(homepageMeta.description).toContain(trialText);
     expect(pricing.plans.find((p) => p.highlighted)?.price).toBe(siteFacts.price);
   });

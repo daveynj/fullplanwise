@@ -28,6 +28,8 @@ export const siteFacts = {
   generationTime: '1–2 minutes',
   levels: 'A1–C2',
   email: 'dave@planwiseesl.com',
+  /** What every PlanWise ESL lesson is: mirrored in public/llms.txt so pages and AI summaries stay in step. */
+  lessonFocus: 'topic-based conversation lessons that teach vocabulary',
   /**
    * A floor for the number of free public lessons, used in copy as "190+" or
    * "over 190". The library pages show the live count. Raise this when the

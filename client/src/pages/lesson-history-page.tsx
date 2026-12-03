@@ -788,8 +788,8 @@ export default function LessonHistoryPage() {
                     ) : (
                       <>
                         <h3 className="text-xl font-nunito font-semibold mb-2">No lessons yet</h3>
-                        <p className="text-gray-500 text-center mb-4">
-                          You haven't created any lessons yet. Generate your first lesson to get started.
+                        <p className="text-gray-500 text-center max-w-md mb-4">
+                          You haven&apos;t made any lessons yet. Each lesson gives your student five new words, a levelled reading, practice activities and a deep conversation.
                         </p>
                         <Link href="/generate">
                           <Button className="bg-primary hover:bg-primary/90">

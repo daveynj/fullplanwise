@@ -4,9 +4,10 @@
  * conversation classes; the teacher can edit the text after choosing.
  */
 export const topicIdeas = [
+  "Job interviews",
   "Travel plans and dream trips",
-  "A typical day at work",
   "Food and eating out",
+  "A typical day at work",
   "Health and daily habits",
   "Technology in everyday life",
   "Holidays and celebrations",
