@@ -207,4 +207,68 @@ describe("lesson tabs", () => {
     expect(afterNext[1].hasAttribute("hidden")).toBe(false);
     expect(afterNext[1].getAttribute("tabindex")).toBe("0");
   });
+
+  it("lazy-loads images inside hidden force-mounted tabs while keeping the first visible tab's LCP image eager", () => {
+    const lessonWithImages = {
+      ...lesson(),
+      sections: lesson().sections.map((s) => {
+        if (s.type === "vocabulary") {
+          return {
+            ...s,
+            words: [
+              {
+                term: "commute",
+                partOfSpeech: "noun",
+                definition: "a journey to work",
+                example: "My commute is long.",
+                imageUrl: "/api/images/lesson-images/1/commute.png",
+              },
+            ],
+          };
+        }
+        if (s.type === "discussion") {
+          return {
+            ...s,
+            questions: [
+              { question: "Would you like a shorter commute?", imageUrl: "/api/images/lesson-images/1/d1.png" },
+              { question: "Do you prefer trains or buses?", imageUrl: "/api/images/lesson-images/1/d2.png" },
+            ],
+          };
+        }
+        return s;
+      }),
+    };
+
+    // Default load: Warmup overview is first (no images), so all hidden tab images are lazy.
+    const defaultView = render(h(LessonContent, { content: lessonWithImages }));
+    const defaultImgs = [...defaultView.container.querySelectorAll("img")];
+    expect(defaultImgs).toHaveLength(4);
+    for (const img of defaultImgs) {
+      expect(img.getAttribute("loading"), img.getAttribute("alt") ?? "").toBe("lazy");
+      expect(img.getAttribute("decoding"), img.getAttribute("alt") ?? "").toBe("async");
+    }
+    cleanup();
+
+    // Class mode starting on Vocab Intro: Vocab Intro image is eager; hidden Discussion images stay lazy.
+    const warmupFirst = render(h(LessonContent, { content: lessonWithImages, stageIds: ["warmup", "reading", "discussion"] }));
+    const warmupImg = warmupFirst.container.querySelector('img[alt="Image for commute"]');
+    const hiddenDiscussionImgs = [...warmupFirst.container.querySelectorAll('img[alt="Illustration for discussion question"]')];
+    expect(warmupImg?.getAttribute("loading")).toBe("eager");
+    expect(warmupImg?.getAttribute("decoding")).toBe("async");
+    expect(hiddenDiscussionImgs).toHaveLength(2);
+    for (const img of hiddenDiscussionImgs) {
+      expect(img.getAttribute("loading")).toBe("lazy");
+    }
+    cleanup();
+
+    // Class mode starting on Discussion: only the first discussion image is eager; subsequent ones stay lazy.
+    const discussionFirst = render(h(LessonContent, { content: lessonWithImages, stageIds: ["discussion"] }));
+    const discussionImgs = [...discussionFirst.container.querySelectorAll('img[alt="Illustration for discussion question"]')];
+    expect(discussionImgs).toHaveLength(2);
+    expect(discussionImgs[0].getAttribute("loading")).toBe("eager");
+    expect(discussionImgs[0].getAttribute("decoding")).toBe("async");
+    expect(discussionImgs[1].getAttribute("loading")).toBe("lazy");
+    expect(discussionImgs[1].getAttribute("decoding")).toBe("async");
+  });
 });
+

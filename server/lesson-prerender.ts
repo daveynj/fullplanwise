@@ -953,7 +953,7 @@ export function buildLessonIndexHtml(
   <main class="lp-main">
     <nav aria-label="Breadcrumb">${breadcrumb}</nav>
     <h1>${e(heading)}</h1>
-    <p>${e(intro)} <a href="${e(lessonDesign.href)}">${e(lessonDesign.linkLabel)}</a>.</p>
+    <p data-hub-intro="${e(intro)}">${e(intro)} <a href="${e(lessonDesign.href)}">${e(lessonDesign.linkLabel)}</a>.</p>
     ${levelLinksHtml(level, level ? topic : undefined, counts)}
     ${conversationQuestionsLinkHtml(level, topic, topicLabel)}
     ${themeSection}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { trackPublicLibraryEvent } from "@/lib/public-library-analytics";
 import { trackCta, trackEvent } from "@/lib/analytics";
+import { getPrerenderHubIntro } from "@/lib/prerender-hub-intro";
 import { lessonPath } from "@shared/lesson-url";
 import { Link, useRoute } from "wouter";
 import { libraryDesign, lessonDesign, freeLibraryTeachingGuide, freeLibraryFaq, soloLearnerAiGuide } from "@shared/lesson-pedagogy";
@@ -526,6 +527,13 @@ export default function PublicLessonsIndexPage() {
   const newestLessons = useMemo(() => (lessons.length > NEWEST_MIN_LIBRARY ? lessons.slice(0, NEWEST_SHOWN) : []), [lessons]);
 
   const isMainIndex = !level && !activeTopic;
+  const canonicalPath = level && activeTopic
+    ? levelTopicPath(level, activeTopic)
+    : activeTopic
+      ? `/esl-lessons/topics/${activeTopic}`
+      : level
+        ? `/esl-lessons/${level.toLowerCase()}`
+        : "/esl-lessons";
   const heading = level && activeTopic
     ? levelTopicTitle(level, activeTopic)
     : activeTopic
@@ -533,13 +541,14 @@ export default function PublicLessonsIndexPage() {
       : level
         ? libraryLevelHeading(level)
         : LIBRARY_INDEX_HEADING;
-  const intro = level && activeTopic
+  const computedIntro = level && activeTopic
     ? libraryLevelTopicHubIntro(level, activeTopic, lessons.length)
     : activeTopic
       ? libraryTopicHubIntro(activeTopic, lessons)
       : level
         ? libraryLevelHubIntro(level, lessons.length)
         : `${libraryIndexIntro()} ${libraryDesign}`;
+  const intro = !isSuccess ? (getPrerenderHubIntro(canonicalPath) ?? computedIntro) : computedIntro;
 
   const renderCard = (lesson: LessonSummary) => (
     <LessonCard
@@ -579,15 +588,7 @@ export default function PublicLessonsIndexPage() {
                 ? libraryLevelDescription(level, lessons.length)
                 : libraryIndexDescription(lessons.length)
         }
-        canonicalUrl={
-          level && activeTopic
-            ? levelTopicPath(level, activeTopic)
-            : activeTopic
-              ? `/esl-lessons/topics/${activeTopic}`
-              : level
-                ? `/esl-lessons/${level.toLowerCase()}`
-                : "/esl-lessons"
-        }
+        canonicalUrl={canonicalPath}
         // Only when the data really came back empty. A failed or pending request
         // (e.g. a crawler that can't fetch the API) must not noindex the page.
         noindex={isSuccess && lessons.length === 0}

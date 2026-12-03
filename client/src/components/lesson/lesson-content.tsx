@@ -865,7 +865,7 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
   };
 
   // Components for each section type
-  const WarmupSection = () => {
+  const WarmupSection = ({ eagerImages = false }: { eagerImages?: boolean }) => {
     // Try to find the warm-up section from multiple possible types/locations
     const section = 
       findSection("warmup") || 
@@ -1070,6 +1070,8 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
                         <img 
                           src={lessonImageSrc(currentWord) || undefined}
                           alt={`Image for ${currentWord.word}`}
+                          loading={eagerImages ? "eager" : "lazy"}
+                          decoding="async"
                           className="w-full object-contain"
                           style={{ minHeight: '200px', maxHeight: '280px' }}
                         />
@@ -1404,7 +1406,7 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
     return <ReadingSection section={section ?? undefined} />;
   };
 
-  const VocabularySection = () => {
+  const VocabularySection = ({ eagerImages = false }: { eagerImages?: boolean }) => {
     const section = findSection('vocabulary') ?? ({} as LessonSection);
     
     // Log raw vocabulary section data to examine its structure
@@ -1558,6 +1560,8 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
                         <img 
                           src={lessonImageSrc(currentWord) || undefined}
                           alt={`Illustration for ${currentWord.word}`}
+                          loading={eagerImages ? "eager" : "lazy"}
+                          decoding="async"
                           className="h-full w-full object-cover"
                         />
                       ) : (
@@ -1963,6 +1967,28 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
   // section; its title follows the lesson's level (shared/lesson-expressions.ts).
   const expressionsData = parsedContent.sections.find((s: LessonSection) => s && s.type === 'expressions');
 
+  // Determine the first visible tab so only its images load eagerly (protecting LCP)
+  // while force-mounted hidden tabs defer their images with loading="lazy".
+  const presentSectionIds = [
+    'overview',
+    (hasSectionType('warmup') || hasSectionType('warm-up')) ? 'warmup' : null,
+    hasSectionType('reading') ? 'reading' : null,
+    hasSectionType('vocabulary') ? 'vocabulary' : null,
+    hasSectionType('comprehension') ? 'comprehension' : null,
+    expressionsData ? 'expressions' : null,
+    findSection('sentenceFrames') ? 'sentenceFrames' : null,
+    (!content?.grammarSpotlight && findSection('grammar')) ? 'grammar' : null,
+    content?.grammarSpotlight ? 'grammarSpotlight' : null,
+    hasSectionType('cloze') ? 'cloze' : null,
+    hasSectionType('sentenceUnscramble') ? 'sentenceUnscramble' : null,
+    findSection('discussion') ? 'discussion' : null,
+    hasSectionType('quiz') ? 'quiz' : null,
+  ].filter((id): id is string => id !== null);
+  const routedSectionIds = stageIds && stageIds.length
+    ? presentSectionIds.filter((id) => stageIds.includes(id))
+    : presentSectionIds;
+  const firstVisibleId = (routedSectionIds.length ? routedSectionIds : presentSectionIds)[0];
+
   // Creating the main render tree for the lesson
   const renderTree = [
     {
@@ -1978,7 +2004,7 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
       render: (
         (() => {
           if (!(hasSectionType('warmup') || hasSectionType('warm-up'))) return null;
-          return <WarmupSection />;
+          return <WarmupSection eagerImages={firstVisibleId === 'warmup'} />;
         })()
       )
     },
@@ -2000,7 +2026,7 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
       render: (
         (() => {
           if (!hasSectionType('vocabulary')) return null;
-          return <VocabularySection />;
+          return <VocabularySection eagerImages={firstVisibleId === 'vocabulary'} />;
         })()
       )
     },
@@ -2214,7 +2240,7 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
         (() => {
           const discussionData = findSection('discussion');
           if (!discussionData) return null;
-          return <DiscussionSection section={discussionData} />;
+          return <DiscussionSection section={discussionData} eagerImages={firstVisibleId === 'discussion'} />;
         })()
       )
     },

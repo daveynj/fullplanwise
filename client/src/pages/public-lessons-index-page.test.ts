@@ -14,6 +14,7 @@ vi.mock("wouter", () => ({
 vi.mock("@/components/SEOHead", () => ({ SEOHead: () => null }));
 vi.mock("@/components/layout/blog-header", () => ({ BlogHeader: () => null }));
 import PublicLessonsIndexPage from "./public-lessons-index-page";
+import { capturePrerenderHubIntro, resetPrerenderHubIntro } from "@/lib/prerender-hub-intro";
 
 const lessons = [
   { id: 1, title: "Planning a trip with artificial intelligence", cefrLevel: "B1", publicCategory: "general-english", tags: ["travel", "artificial-intelligence"] },
@@ -30,7 +31,7 @@ beforeEach(() => {
   routeMocks.matches = {};
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ lessons }) }));
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); resetPrerenderHubIntro(); vi.unstubAllGlobals(); });
 
 describe("public lesson topic tags", () => {
   it("updates topic counts and matches after reviewed corrections and clearing are refreshed", async () => {
@@ -196,4 +197,32 @@ describe("public lesson topic tags", () => {
     expect(levelTopicView.container.querySelector('a[href="/esl-lessons/topics/work"]')).not.toBeNull();
     expect(levelTopicView.container.querySelector('a[href="/esl-lessons/topics/travel"]')).not.toBeNull();
   });
+
+  it("renders the server-prerendered hub intro on first paint while lessons are loading, only for the matching path", () => {
+    const serverIntro = "12 free B1 (Intermediate) ESL lessons ready to teach today, with no login required.";
+    window.history.replaceState({}, "", "/esl-lessons/b1");
+    const prerender = document.createElement("div");
+    prerender.id = "lesson-prerender";
+    const p = document.createElement("p");
+    p.setAttribute("data-hub-intro", serverIntro);
+    prerender.appendChild(p);
+    document.body.appendChild(prerender);
+    capturePrerenderHubIntro();
+    prerender.remove();
+
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+
+    // Matching path uses the captured server intro immediately instead of flashing the 0-count fallback.
+    routeMocks.matches = { "/esl-lessons/:level": { level: "b1" } };
+    const b1View = show();
+    expect(b1View.container.textContent).toContain(serverIntro);
+    cleanup();
+
+    // A different hub path must not reuse the B1 intro.
+    routeMocks.matches = { "/esl-lessons/:level": { level: "b2" } };
+    const b2View = show();
+    expect(b2View.container.textContent).not.toContain(serverIntro);
+    expect(b2View.container.textContent).toContain("B2");
+  });
 });
+

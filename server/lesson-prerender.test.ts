@@ -819,6 +819,18 @@ describe("CollectionPage free-access and dual-audience metadata", () => {
     expect(html).toContain("AI is great for solo practice between classes");
     expect(html).toContain('href="https://speakwithdave.com"');
   });
+
+  it("exposes data-hub-intro on prerendered hub pages so the client renders the same intro on first paint", async () => {
+    getPublicLessonSummaries.mockResolvedValue([
+      { ...baseLesson, id: 1, publicSlug: "travel-plans", publicLevel: "b1", tags: ["travel"] },
+      { ...baseLesson, id: 2, publicSlug: "office-talk", publicLevel: "b1", tags: ["work"] },
+    ]);
+    const html = await injectLessonPrerender(TEMPLATE, "/esl-lessons/b1");
+    const doc = new DOMParser().parseFromString(html!, "text/html");
+    const introEl = doc.querySelector("#lesson-prerender [data-hub-intro]");
+    expect(introEl).not.toBeNull();
+    expect(introEl!.getAttribute("data-hub-intro")).toContain("2 free B1 (intermediate) ESL conversation lessons");
+  });
 });
 
 describe("lesson meta descriptions", () => {
