@@ -9,7 +9,7 @@ import { topicIdeas } from "@/components/lesson/topic-ideas";
 import type { Student } from "@shared/schema";
 import { CoachPanel } from "@/components/coach/CoachPanel";
 import { StudentPracticeLine } from "@/components/student/student-practice-line";
-import { useMarkLessonDone } from "@/components/lesson/student-lesson-finish";
+import { useMarkLessonDone, WORDS_ADDED_EXPLANATION } from "@/components/lesson/student-lesson-finish";
 
 /** One student's progress, from GET /api/students/progress (server/student-progress.ts). */
 export interface StudentProgress {
@@ -267,7 +267,7 @@ function StudentPanel({ student, progress }: { student: Student; progress: Stude
             <h3 className="text-[15px] font-semibold text-brand-navy">{name}'s lessons</h3>
             {hasUntaughtRecent && (
               <p className="mt-1 text-sm text-[#5B6473]">
-                Press “We did this” after class to add a lesson’s words to {name}’s memory. Their next lesson will build on those words.
+                Press “We did this” after class to add a lesson’s words to {name}’s memory. Their next lesson can build on those words.
               </p>
             )}
           </div>
@@ -294,10 +294,15 @@ function StudentPanel({ student, progress }: { student: Student; progress: Stude
             })}
           </ol>
           {savedWords !== null && (
-            <p role="status" className="flex items-center gap-2 rounded-xl bg-[#E9F3EC] px-4 py-2.5 text-sm text-[#1F5136]">
-              <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
-              {savedWords > 0 ? `Saved: ${savedWords} new ${savedWords === 1 ? "word" : "words"} added to ${name}'s list and flashcards.` : `Saved. These words were already on ${name}'s list.`}
-            </p>
+            <div role="status" className="flex items-start gap-2 rounded-xl bg-[#E9F3EC] px-4 py-2.5 text-sm text-[#1F5136]">
+              <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+              <div>
+                <p>
+                  {savedWords > 0 ? `Saved: ${savedWords} new ${savedWords === 1 ? "word" : "words"} added to ${name}'s list and flashcards.` : `Saved. These words were already on ${name}'s list.`}
+                </p>
+                {savedWords > 0 && <p className="mt-0.5 text-xs text-[#1F5136]/80">{WORDS_ADDED_EXPLANATION}</p>}
+              </div>
+            </div>
           )}
           {mark.isError && <p role="alert" className="text-sm text-red-700">That didn't save. Try again, or mark it on {name}'s page.</p>}
           {lessons.length > recent.length && (

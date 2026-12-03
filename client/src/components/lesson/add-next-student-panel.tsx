@@ -139,7 +139,7 @@ export function AddNextStudentPanel({
             maxLength={60}
             autoComplete="off"
             disabled={attach.isPending}
-            className="h-11 min-w-0 flex-1 bg-white border-[#D9CEB0] text-base text-brand-navy placeholder:text-[#6B7280]"
+            className="h-11 min-w-0 flex-1 bg-white border-[#D9CEB0] text-base text-brand-navy placeholder:font-normal placeholder:text-slate-400"
           />
           <Button
             type="submit"

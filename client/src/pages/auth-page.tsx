@@ -305,6 +305,7 @@ export default function AuthPage() {
                               <Input
                                 autoComplete="name"
                                 placeholder="e.g. Sarah Jenkins"
+                                className="text-brand-navy placeholder:font-normal placeholder:text-slate-400"
                                 {...field}
                               />
                             </FormControl>
@@ -323,6 +324,7 @@ export default function AuthPage() {
                                 type="email"
                                 autoComplete="email"
                                 placeholder="you@example.com"
+                                className="text-brand-navy placeholder:font-normal placeholder:text-slate-400"
                                 {...field}
                               />
                             </FormControl>
@@ -342,7 +344,7 @@ export default function AuthPage() {
                                   type={showRegisterPassword ? "text" : "password"}
                                   autoComplete="new-password"
                                   placeholder="At least 8 characters"
-                                  className="pr-10"
+                                  className="pr-10 text-brand-navy placeholder:font-normal placeholder:text-slate-400"
                                   {...field}
                                 />
                                 <button
@@ -369,7 +371,14 @@ export default function AuthPage() {
                                 Your student’s first name <span className="font-normal text-slate-500">(optional)</span>
                               </FormLabel>
                               <FormControl>
-                                <Input autoComplete="off" maxLength={40} placeholder="e.g. Maria" data-testid="register-student-name" {...field} />
+                                <Input
+                                  autoComplete="off"
+                                  maxLength={40}
+                                  placeholder="e.g. Maria"
+                                  className="text-brand-navy placeholder:font-normal placeholder:text-slate-400"
+                                  data-testid="register-student-name"
+                                  {...field}
+                                />
                               </FormControl>
                               <p className="text-xs text-slate-500">Their first lesson opens ready for them. First names only.</p>
                               <FormMessage />

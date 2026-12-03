@@ -119,8 +119,8 @@ describe("We did this bar on the lesson page", () => {
   const STUDENT_ID = 7;
   const LESSON_ID = 300;
 
-  it("reuses the existing mark-done endpoint and explains that the next lesson will build on those words", async () => {
-    api.apiRequest.mockResolvedValue({ json: async () => ({ wordsAdded: 5 }) });
+  it("reuses the existing mark-done endpoint and explains that the next lesson can build on those words", async () => {
+    api.apiRequest.mockResolvedValue({ json: async () => ({ wordsAdded: 8 }) });
 
     renderWithQuery(
       h(StudentLessonFinish, { lessonId: LESSON_ID, studentId: STUDENT_ID, variant: "lesson-bar" }),
@@ -131,7 +131,8 @@ describe("We did this bar on the lesson page", () => {
     );
 
     const bar = await screen.findByTestId("student-lesson-bar");
-    expect(bar.textContent).toContain("next lesson will build on those words");
+    expect(bar.textContent).toContain("next lesson can build on those words");
+    expect(bar.textContent).not.toContain("next lesson will build on those words");
     expect(bar.textContent).not.toMatch(/lesson planner|plan lessons|automatically/i);
 
     fireEvent.click(screen.getByRole("button", { name: "We did this" }));
@@ -139,7 +140,10 @@ describe("We did this bar on the lesson page", () => {
     await waitFor(() =>
       expect(api.apiRequest).toHaveBeenCalledWith("PUT", "/api/students/lessons/21/status", { status: "completed" }),
     );
-    expect(await screen.findByText(/Saved: 5 new words added to Maria’s list/)).toBeTruthy();
+    expect(await screen.findByText(/Saved: 8 new words added to Maria’s list/)).toBeTruthy();
+    expect(screen.getByText(/five new words plus any idioms, phrasal verbs and expressions/i)).toBeTruthy();
+    expect(bar.textContent).toContain("next lesson can build on those words");
+    expect(bar.textContent).not.toMatch(/automatically|collocations/i);
     expect(screen.getByRole("link", { name: /Make Maria’s next lesson/ }).getAttribute("href")).toBe("/generate?studentId=7");
     expect(api.invalidateQueries).toHaveBeenCalledWith({ queryKey: ["/api/students/progress"] });
   });

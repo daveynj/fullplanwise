@@ -5,7 +5,7 @@ import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { trackEvent } from "@/lib/analytics";
-import { useMarkLessonDone } from "@/components/lesson/student-lesson-finish";
+import { useMarkLessonDone, WORDS_ADDED_EXPLANATION } from "@/components/lesson/student-lesson-finish";
 import { studentPageMessage } from "@shared/class-loop";
 import { readyShownLessonId } from "./coach-memory";
 
@@ -70,7 +70,11 @@ export function CoachPanel({ studentId, studentName }: { studentId: number | nul
       {
         onSuccess: (result) => {
           const added = result?.wordsAdded ?? 0;
-          setNote(added > 0 ? `Saved: ${added} new ${added === 1 ? "word" : "words"} on ${name}’s list.` : `Saved. These words were already on ${name}’s list.`);
+          setNote(
+            added > 0
+              ? `Saved: ${added} new ${added === 1 ? "word" : "words"} on ${name}’s list. ${WORDS_ADDED_EXPLANATION}`
+              : `Saved. These words were already on ${name}’s list.`,
+          );
           refresh();
         },
         onError: () => setFailed(true),

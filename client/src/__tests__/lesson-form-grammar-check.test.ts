@@ -175,4 +175,36 @@ describe("lesson form conversation helper and grammar check", () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
     expect(onSubmit.mock.calls[0][0].topic).toBe("Job interviews");
   });
+
+  it("submits on the first click on ?studentId=none after picking B1 and clicking 'Food and eating out'", async () => {
+    const onSubmit = vi.fn();
+    renderForm({ students: [student], initialStudentId: "none", onSubmit });
+
+    fireEvent.click(screen.getByRole("button", { name: "B1" }));
+    fireEvent.click(screen.getByRole("button", { name: "Food and eating out" }));
+    expect(screen.queryByTestId("grammar-topic-hint")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Make the lesson" }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({
+      cefrLevel: "B1",
+      topic: "Food and eating out",
+      studentId: undefined,
+    });
+  });
+
+  it("renders placeholders visibly lighter than typed text on the lesson form", () => {
+    renderForm({ students: [], onSubmit: vi.fn() });
+
+    const nameInput = screen.getByLabelText("Student’s first name") as HTMLInputElement;
+    expect(nameInput.placeholder).toContain("Maria");
+    expect(nameInput.className).toContain("placeholder:text-slate-400");
+    expect(nameInput.className).toContain("placeholder:font-normal");
+    expect(nameInput.className).toContain("text-brand-navy");
+
+    const topicBox = topicInput();
+    expect(topicBox.className).toContain("placeholder:text-slate-400");
+    expect(topicBox.className).toContain("placeholder:font-normal");
+  });
 });

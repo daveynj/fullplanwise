@@ -78,6 +78,7 @@ describe("end of a student's lesson", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "We did this" }));
     await waitFor(() => expect(screen.getByText(/Saved: 5 new words added to Maria’s list/)).toBeTruthy());
+    expect(screen.getByText(/five new words plus any idioms, phrasal verbs and expressions/i)).toBeTruthy();
     expect(api.apiRequest).toHaveBeenCalledWith("PUT", "/api/students/lessons/2/status", { status: "completed" });
     expect(api.trackEvent).toHaveBeenCalledWith("lesson_marked_done", { words_added: 5, location: "lesson_end" });
 

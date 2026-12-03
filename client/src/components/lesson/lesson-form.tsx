@@ -329,7 +329,7 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
                     setNewStudentName(e.target.value);
                     setAskedForName(false);
                   }}
-                  className="bg-white"
+                  className="bg-white text-brand-navy placeholder:font-normal placeholder:text-slate-400"
                   maxLength={60}
                 />
                 <Input
@@ -337,7 +337,7 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
                   placeholder="Optional: job, interests, why they’re learning"
                   value={newStudentAbout}
                   onChange={(e) => setNewStudentAbout(e.target.value)}
-                  className="bg-white"
+                  className="bg-white text-brand-navy placeholder:font-normal placeholder:text-slate-400"
                   maxLength={200}
                 />
                 <p className="text-xs text-slate-500 mt-1">
@@ -453,7 +453,7 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
                     field.onChange(e);
                     if (grammarCheckPending) setGrammarCheckPending(false);
                   }}
-                  className="min-h-[4.5rem] resize-none bg-white text-base"
+                  className="min-h-[4.5rem] resize-none bg-white text-base text-brand-navy placeholder:font-normal placeholder:text-slate-400"
                 />
               </FormControl>
               <p id="topic-helper-text" className="text-sm font-normal text-gray-600" data-testid="topic-helper-text">
@@ -590,7 +590,7 @@ export function LessonForm({ students, onSubmit, initialStudentId, initialTopic,
                       placeholder="e.g. sustainable, recycle, ecosystem, conservation"
                       rows={2}
                       {...field}
-                      className="min-h-[4.5rem] resize-none bg-white text-base"
+                      className="min-h-[4.5rem] resize-none bg-white text-base text-brand-navy placeholder:font-normal placeholder:text-slate-400"
                     />
                   </FormControl>
                   <p className="text-sm font-normal text-gray-600">Separate words with commas.</p>

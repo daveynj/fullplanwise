@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useMarkLessonDone } from "@/components/lesson/student-lesson-finish";
+import { useMarkLessonDone, WORDS_ADDED_EXPLANATION } from "@/components/lesson/student-lesson-finish";
 
 /** One row of GET /api/taught-it (server/class-loop.ts). */
 export interface TaughtItLesson {
@@ -46,10 +46,15 @@ export function TaughtItRow() {
 
   if (lessons.length === 0) {
     return saved !== null ? (
-      <p className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm text-emerald-900" role="status">
-        <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-        All marked. {saved > 0 ? `${saved} new ${saved === 1 ? "word" : "words"} saved.` : "The word lists are up to date."}
-      </p>
+      <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm text-emerald-900" role="status">
+        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        <div>
+          <p>
+            All marked. {saved > 0 ? `${saved} new ${saved === 1 ? "word" : "words"} saved.` : "The word lists are up to date."}
+          </p>
+          {saved > 0 && <p className="mt-0.5 text-xs text-emerald-900/80">{WORDS_ADDED_EXPLANATION}</p>}
+        </div>
+      </div>
     ) : null;
   }
 
@@ -129,9 +134,12 @@ export function TaughtItRow() {
         ))}
       </ul>
       {saved !== null && !failed && (
-        <p className="mt-2 text-sm text-emerald-800" role="status">
-          Saved. {saved > 0 ? `${saved} new ${saved === 1 ? "word" : "words"} added so far.` : "The word lists are up to date."}
-        </p>
+        <div className="mt-2 text-sm text-emerald-800" role="status">
+          <p>
+            Saved. {saved > 0 ? `${saved} new ${saved === 1 ? "word" : "words"} added so far.` : "The word lists are up to date."}
+          </p>
+          {saved > 0 && <p className="mt-0.5 text-xs text-emerald-800/80">{WORDS_ADDED_EXPLANATION}</p>}
+        </div>
       )}
       {failed && (
         <p className="mt-2 text-sm text-red-700" role="alert">
