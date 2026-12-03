@@ -52,6 +52,10 @@ interface StudentMemoryNote {
   earlierWordList?: string[];
   /** Earlier words the server found in this lesson's reading (it checks all of them, not only the named ones). */
   reusedInReading?: string[];
+  /** Earlier words marked "Not yet" in flashcards that appear in this lesson's reading. */
+  stillLearningInReading?: string[];
+  /** Earlier words marked "Not yet" in flashcards. */
+  stillLearning?: string[];
 }
 
 interface LessonReadyProps {
@@ -139,10 +143,12 @@ export function LessonReady({ lesson, onMakeNext, canMakeNext, freeLessonsLeft, 
   // doesn't claim to build on them.
   const fromLibrary = isLibraryCopy(lesson);
   const buildsOnEarlier = earlierCount > 0 && !fromLibrary;
+  const stillLearning = buildsOnEarlier ? (note?.stillLearning ?? []) : [];
+  const stillLearningInReading = buildsOnEarlier ? (note?.stillLearningInReading ?? []) : [];
   // The named list stops at 40 words, so also look for the earlier words the
   // server already found in the reading.
   const backInReading = buildsOnEarlier
-    ? earlierWordsInReading(lesson.content, [...earlierList, ...(note?.reusedInReading ?? [])])
+    ? earlierWordsInReading(lesson.content, [...earlierList, ...(note?.reusedInReading ?? []), ...stillLearningInReading])
     : { words: [], sentences: [] };
   const hiddenEarlier = earlierCount - Math.min(earlierList.length, EARLIER_WORDS_SHOWN);
 
@@ -315,6 +321,26 @@ export function LessonReady({ lesson, onMakeNext, canMakeNext, freeLessonsLeft, 
             </p>
             <WordChips words={earlierList.slice(0, EARLIER_WORDS_SHOWN)} kind="known" />
             {hiddenEarlier > 0 && <p className="text-sm font-normal text-gray-600">and {hiddenEarlier} more</p>}
+          </div>
+        )}
+
+        {stillLearningInReading.length > 0 && name && (
+          <div className="space-y-2" data-testid="still-learning-in-reading">
+            <h3 className="text-base font-semibold text-brand-navy">Back from {name}’s flashcards</h3>
+            <p className="text-sm font-normal text-gray-600">
+              Marked “Not yet” in flashcards and reused in today’s reading:
+            </p>
+            <WordChips words={stillLearningInReading} kind="known" />
+          </div>
+        )}
+
+        {stillLearningInReading.length === 0 && stillLearning.length > 0 && name && (
+          <div className="space-y-2" data-testid="still-learning-words">
+            <h3 className="text-base font-semibold text-brand-navy">Still practising in flashcards</h3>
+            <p className="text-sm font-normal text-gray-600">
+              Marked “Not yet” by {name}. None fitted today’s topic naturally; future readings can bring them back where they fit.
+            </p>
+            <WordChips words={stillLearning} kind="known" />
           </div>
         )}
 

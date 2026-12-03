@@ -115,6 +115,17 @@ describe("making a lesson for a student", () => {
     expect(content).toBe(odd);
     expect(knownWordCheck).toEqual({ knownWords: 3, leaks: 0, words: [] });
   });
+
+  it("passes still-learning practice words to generateLesson and still flags them if re-taught as target words", async () => {
+    const model = stubModel();
+    const { knownWordCheck } = await writeLessonText(model, PARAMS, ["negotiate"], "test-model", "job6", ["commute"]);
+
+    expect(model.generateLesson).toHaveBeenCalledWith(PARAMS, ["negotiate"], "test-model", {
+      logPrefix: "[Job job6]",
+      stillLearning: ["commute"],
+    });
+    expect(knownWordCheck).toEqual({ knownWords: 2, leaks: 1, words: ["commute"] });
+  });
 });
 
 describe("recording", () => {

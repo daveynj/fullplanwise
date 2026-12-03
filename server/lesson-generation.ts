@@ -5,6 +5,7 @@ import { storage } from "./storage";
 import { resolveGrammarSpotlight } from "./grammarSpotlightRetry";
 import { stripBackedUpBase64 } from "./services/image-storage";
 import { wordsToAvoidFrom } from "./student-known-words";
+import { stillLearningWordsFor } from "./student-progress";
 import { measureKnownWords, type KnownWordCheckResult } from "@shared/known-word-check";
 
 /**
@@ -47,6 +48,25 @@ export async function wordsToAvoid(studentId: number, logPrefix: string): Promis
 }
 
 /**
+ * Words the student marked "Not yet" in flashcard practice and is due to
+ * review (server/student-progress.ts): preferred earlier words to reuse in
+ * the next lesson's reading only where they fit naturally, never re-taught as
+ * target words.
+ */
+export async function stillLearningWords(studentId: number, logPrefix: string): Promise<string[]> {
+  try {
+    const words = await stillLearningWordsFor(studentId);
+    if (words.length > 0) {
+      console.log(`${logPrefix} Found ${words.length} still-learning practice words for reading reuse`);
+    }
+    return words;
+  } catch (practiceError) {
+    console.error(`${logPrefix} Error fetching still-learning practice words:`, practiceError);
+    return [];
+  }
+}
+
+/**
  * The text model for a lesson its teacher owns. Admin accounts may override
  * it; everyone else always uses the server default. The allowlist is checked
  * again so a stored preference for a since-removed model falls back to the
@@ -72,10 +92,14 @@ export async function writeLessonText(
   avoidWords: string[],
   model: string,
   jobId: string,
+  stillLearning: string[] = [],
 ): Promise<{ content: any; grammarSpotlight: GrammarSpotlight | null; knownWordCheck: KnownWordCheckResult | null }> {
-  const content = await openRouter.generateLesson(params, avoidWords, model, {
+  const options: { logPrefix: string; stillLearning?: string[] } = {
     logPrefix: `[Job ${jobId}]`,
-  });
+  };
+  if (stillLearning.length > 0) options.stillLearning = stillLearning;
+
+  const content = await openRouter.generateLesson(params, avoidWords, model, options);
 
   let grammarSpotlight: GrammarSpotlight | null = null;
   if (content.grammarSpotlight) {
@@ -99,7 +123,13 @@ export async function writeLessonText(
   // Measure only, and never fails the lesson.
   let knownWordCheck: KnownWordCheckResult | null = null;
   try {
-    knownWordCheck = measureKnownWords(content, avoidWords);
+    const knownForCheck = stillLearning.length > 0
+      ? [
+          ...avoidWords,
+          ...stillLearning.filter((word) => !avoidWords.some((known) => known.toLowerCase() === word.toLowerCase())),
+        ]
+      : avoidWords;
+    knownWordCheck = measureKnownWords(content, knownForCheck);
   } catch (error) {
     console.error(`[Job ${jobId}] Known words: the check failed unexpectedly:`, error);
   }

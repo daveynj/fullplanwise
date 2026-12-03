@@ -118,6 +118,37 @@ describe("lesson ready", () => {
     expect(back.textContent).toContain("contract");
   });
 
+  it("shows still-learning flashcard words reused in today's reading, or notes when none fitted", async () => {
+    renderReady({
+      studentName: "Maria",
+      earlierWords: 12,
+      reusedInReading: ["homesick"],
+      earlierWordList: ["homesick", "contract"],
+      stillLearningInReading: ["homesick"],
+      stillLearning: ["homesick", "passport"],
+    });
+    const fromFlashcards = await screen.findByTestId("still-learning-in-reading");
+    expect(fromFlashcards.textContent).toContain("Back from Maria’s flashcards");
+    expect(fromFlashcards.textContent).toContain("homesick");
+    expect(fromFlashcards.textContent?.toLowerCase()).not.toContain("automatically");
+    expect(screen.queryByTestId("still-learning-words")).toBeNull();
+    cleanup();
+
+    renderReady({
+      studentName: "Maria",
+      earlierWords: 12,
+      reusedInReading: [],
+      earlierWordList: ["passport"],
+      stillLearningInReading: [],
+      stillLearning: ["passport"],
+    });
+    const practising = await screen.findByTestId("still-learning-words");
+    expect(practising.textContent).toContain("Still practising in flashcards");
+    expect(practising.textContent).toContain("passport");
+    expect(practising.textContent?.toLowerCase()).not.toContain("automatically");
+    expect(screen.queryByTestId("still-learning-in-reading")).toBeNull();
+  });
+
   it("copies the class link that opens without an account, with today's route", async () => {
     const writeText = vi.fn(async () => {});
     Object.assign(navigator, { clipboard: { writeText } });

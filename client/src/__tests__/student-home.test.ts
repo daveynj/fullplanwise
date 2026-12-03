@@ -74,9 +74,10 @@ describe("home rules", () => {
     expect(initialStudentId([], progress, null)).toBeNull();
   });
 
-  it("links the next lesson to the lesson maker with the student and topic", () => {
+  it("links the next lesson to the lesson maker with the student, topic and ideaId when chosen", () => {
     expect(nextLessonLink(1, null)).toBe("/generate?studentId=1");
     expect(nextLessonLink(1, "Job interviews")).toBe("/generate?studentId=1&topic=Job+interviews");
+    expect(nextLessonLink(2, "Explaining a delay to a client", 5)).toBe("/generate?studentId=2&topic=Explaining+a+delay+to+a+client&ideaId=5");
   });
 
   it("starts the lesson maker in 'just exploring' from a no-student link", () => {
@@ -109,13 +110,25 @@ describe("student-first home", () => {
     expect(api.trackEvent).toHaveBeenCalledWith("lesson_marked_done", { words_added: 5, location: "home" });
   });
 
-  it("offers the student's own topic ideas and carries the chosen one to the lesson maker", async () => {
+  it("offers the student's own topic ideas and carries the chosen one and its ideaId to the lesson maker", async () => {
     renderHome([kenji, maria]);
     fireEvent.click(await screen.findByRole("button", { name: /Kenji/ }));
     const panel = await screen.findByRole("region", { name: "Kenji, selected student" });
     fireEvent.click(await within(panel).findByRole("button", { name: "Explaining a delay to a client" }));
     const cta = within(panel).getByRole("link", { name: /Make Kenji's next lesson/ });
-    expect(cta.getAttribute("href")).toBe("/generate?studentId=2&topic=Explaining+a+delay+to+a+client");
+    expect(cta.getAttribute("href")).toBe("/generate?studentId=2&topic=Explaining+a+delay+to+a+client&ideaId=5");
+  });
+
+  it("does not add ideaId when picking a built-in topic suggestion", async () => {
+    renderHome([maria]);
+    const panel = await screen.findByRole("region", { name: "Maria, selected student" });
+    const group = await within(panel).findByRole("group", { name: "Topic ideas" });
+    const firstChip = within(group).getAllByRole("button")[0];
+    fireEvent.click(firstChip);
+    const cta = within(panel).getByRole("link", { name: /Make Maria's next lesson/ });
+    const href = cta.getAttribute("href") ?? "";
+    expect(href).toContain("/generate?studentId=1&topic=");
+    expect(href).not.toContain("ideaId=");
   });
 
   it("shows how the student is practising on their card, only when their page is on", async () => {

@@ -13,7 +13,7 @@ import {
 import { mailchimpService } from "./services/mailchimp.service";
 import { testOpenRouterConnection } from "./services/openRouter";
 import { validateGrammarSpotlightForStorage } from "../types/lessonContentTypes";
-import { addLessonPictures, lessonModelFor, wordsToAvoid, writeLessonText } from "./lesson-generation";
+import { addLessonPictures, lessonModelFor, stillLearningWords, wordsToAvoid, writeLessonText } from "./lesson-generation";
 import { recordKnownWordCheck } from "./known-word-checks";
 import { testImageGeneration } from "./services/image-generation.service";
 import { toPublicLessonView } from "./public-lesson-view";
@@ -1346,16 +1346,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         try {
           console.log(`[Job ${jobId}] Starting lesson generation, topic: ${validatedData.topic}, level: ${validatedData.cefrLevel}`);
 
-          const studentVocabulary = validatedData.studentId && validatedData.useStudentHistory !== false
-            ? await wordsToAvoid(validatedData.studentId, `[Job ${jobId}]`)
-            : [];
+          const [studentVocabulary, practiceWords] = validatedData.studentId && validatedData.useStudentHistory !== false
+            ? await Promise.all([
+                wordsToAvoid(validatedData.studentId, `[Job ${jobId}]`),
+                stillLearningWords(validatedData.studentId, `[Job ${jobId}]`),
+              ])
+            : [[], []];
 
           const generationModel = lessonModelFor(user);
           console.log(`[Job ${jobId}] Using text model: ${generationModel}`);
 
           const openRouter = await getOpenRouterService();
           const { content: generatedContent, grammarSpotlight: grammarVisualization, knownWordCheck } =
-            await writeLessonText(openRouter, { ...validatedData, studentContext: await studentContextFor(validatedData.studentId, teacherId) }, studentVocabulary, generationModel, jobId);
+            await writeLessonText(
+              openRouter,
+              { ...validatedData, studentContext: await studentContextFor(validatedData.studentId, teacherId) },
+              studentVocabulary,
+              generationModel,
+              jobId,
+              practiceWords,
+            );
 
           // Never save an error placeholder as a lesson: failing here refunds the credit.
           if (!generatedContent || generatedContent.error || !generatedContent.title || !Array.isArray(generatedContent.sections)) {

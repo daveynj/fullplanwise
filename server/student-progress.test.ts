@@ -137,3 +137,29 @@ describe("getStudentProgress", () => {
     expect(database.execute).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("stillLearningWordsFor", () => {
+  const dialect = new PgDialect();
+  const queries = () => database.execute.mock.calls.map(([query]) => dialect.sqlToQuery(query as any));
+
+  beforeEach(() => database.execute.mockReset());
+
+  it("returns up to 3 due words marked 'Not yet' for one student in priority order", async () => {
+    database.execute.mockResolvedValueOnce({
+      rows: [
+        { student_id: 7, word: "deadline", practice_level: 2, again_count: 0 },
+        { student_id: 7, word: "mitigate", practice_level: 0, again_count: 3 },
+        { student_id: 7, word: "bottleneck", practice_level: 0, again_count: 1 },
+        { student_id: 7, word: "leverage", practice_level: 1, again_count: 1 },
+        { student_id: 7, word: "outsource", practice_level: 2, again_count: 1 },
+        { student_id: 99, word: "other-student", practice_level: 0, again_count: 9 },
+      ],
+    });
+
+    const { stillLearningWordsFor } = await import("./student-progress");
+    expect(await stillLearningWordsFor(7, NOW)).toEqual(["mitigate", "bottleneck", "leverage"]);
+    const [sent] = queries();
+    expect(sent.sql).toMatch(/v\.student_id = \$1/);
+    expect(sent.params[0]).toBe(7);
+  });
+});
