@@ -32,6 +32,37 @@ export function deriveActivationChecklistState({
   return { madeLesson, addedStudent, markedTaught };
 }
 
+/**
+ * Only show the checklist once every query it depends on has succeeded. If
+ * /api/students/progress (or students/lessons) errors, stay quiet so an
+ * existing teacher who already finished all 3 steps never sees the checklist
+ * reappear with empty fallback data.
+ */
+export function isActivationChecklistReady({
+  hasUser,
+  studentsLoading,
+  studentsError,
+  lessonsLoading,
+  lessonsError,
+  studentCount,
+  progressLoading,
+  progressError,
+}: {
+  hasUser: boolean;
+  studentsLoading: boolean;
+  studentsError: boolean;
+  lessonsLoading: boolean;
+  lessonsError: boolean;
+  studentCount: number;
+  progressLoading: boolean;
+  progressError: boolean;
+}): boolean {
+  if (!hasUser) return false;
+  if (studentsLoading || studentsError || lessonsLoading || lessonsError) return false;
+  if (studentCount > 0 && (progressLoading || progressError)) return false;
+  return true;
+}
+
 export const ACTIVATION_STEPS = [
   { key: "madeLesson" as const, label: "Make a lesson" },
   { key: "addedStudent" as const, label: "Add a student" },

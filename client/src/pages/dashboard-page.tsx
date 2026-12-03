@@ -9,7 +9,11 @@ import { useQuery } from "@tanstack/react-query";
 import { Lesson, Student } from "@shared/schema";
 import { StudentHome, type StudentProgress } from "@/components/home/student-home";
 import { TaughtItRow } from "@/components/home/taught-it-row";
-import { ActivationChecklist, deriveActivationChecklistState } from "@/components/home/activation-checklist";
+import {
+  ActivationChecklist,
+  deriveActivationChecklistState,
+  isActivationChecklistReady,
+} from "@/components/home/activation-checklist";
 import { AddNextStudentPanel } from "@/components/lesson/add-next-student-panel";
 import { useTrialStatus } from "@/hooks/use-trial-status";
 import { KeepBuildingCard, FounderOfferNote, useKeepSummary } from "@/components/keep-building-card";
@@ -99,18 +103,18 @@ const TrialStatusBanner = () => {
 export default function DashboardPage() {
   const { user } = useAuth();
 
-  const { data: students = [], isLoading: studentsLoading } = useQuery<Student[]>({
+  const { data: students = [], isLoading: studentsLoading, isError: studentsError } = useQuery<Student[]>({
     queryKey: ["/api/students"],
     retry: false,
   });
 
   // Recent lessons (paginated response); also gives the total for the review ask.
-  const { data: lessonData, isLoading: lessonsLoading } = useQuery<PaginatedLessons>({
+  const { data: lessonData, isLoading: lessonsLoading, isError: lessonsError } = useQuery<PaginatedLessons>({
     queryKey: ["/api/lessons"],
     retry: false,
   });
 
-  const { data: progress = [], isLoading: progressLoading } = useQuery<StudentProgress[]>({
+  const { data: progress = [], isLoading: progressLoading, isError: progressError } = useQuery<StudentProgress[]>({
     queryKey: ["/api/students/progress"],
     enabled: !!user && students.length > 0,
     retry: false,
@@ -123,7 +127,16 @@ export default function DashboardPage() {
   const latestUnattachedLesson = unattachedLessons[0] ?? null;
   const otherLessons = unattachedLessons.slice(0, 3);
 
-  const checklistReady = !!user && !studentsLoading && !lessonsLoading && (students.length === 0 || !progressLoading);
+  const checklistReady = isActivationChecklistReady({
+    hasUser: !!user,
+    studentsLoading,
+    studentsError,
+    lessonsLoading,
+    lessonsError,
+    studentCount: students.length,
+    progressLoading,
+    progressError,
+  });
   const checklistState = deriveActivationChecklistState({
     totalLessons,
     studentCount: students.length,

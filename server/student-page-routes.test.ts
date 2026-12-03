@@ -247,6 +247,40 @@ describe("the teacher's controls", () => {
     expect(mockStorage.assignLessonToStudent).not.toHaveBeenCalled();
   });
 
+  it("assigning a student-less lesson does not set lessons.studentId or show the 'Built on earlier lessons' banner", async () => {
+    currentUserId = OWNER_ID;
+    mockStorage.getLesson.mockResolvedValueOnce({
+      id: 50,
+      teacherId: OWNER_ID,
+      studentId: null,
+      title: "Coffee shops",
+      topic: "Ordering coffee",
+      cefrLevel: "B1",
+      isPublic: false,
+      grammarSpotlight: null,
+      content: CONTENT,
+    } as any);
+    mockStorage.checkLessonAssignment.mockResolvedValueOnce(undefined);
+    mockStorage.assignLessonToStudent.mockResolvedValueOnce({
+      id: 91,
+      studentId: 5,
+      lessonId: 50,
+      teacherId: OWNER_ID,
+      status: "assigned",
+    });
+
+    const assignRes = await send("PUT", "/api/lessons/50/assign", { studentId: 5 });
+    expect(assignRes.status).toBe(200);
+    expect(mockStorage.assignLessonToStudent).toHaveBeenCalledWith(5, 50, OWNER_ID);
+    // Must never overwrite lessons.studentId for a lesson made without a student.
+    expect(mockStorage.updateLesson).not.toHaveBeenCalled();
+
+    // Without lessons.student_id set, /api/lessons/:id/student-memory returns 404
+    // so StudentMemoryNoteBanner ("Built on X's earlier lessons") is not shown.
+    const memoryRes = await send("GET", "/api/lessons/50/student-memory");
+    expect(memoryRes.status).toBe(404);
+  });
+
   it("won't attach another teacher's lesson to a student", async () => {
     currentUserId = OWNER_ID;
     const res = await send("POST", "/api/students/5/lessons", { lessonId: 99 });

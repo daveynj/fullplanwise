@@ -1514,16 +1514,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Plan the lesson for the student; its words join their list when the
-      // teacher marks it done.
+      // teacher marks it done. Do not overwrite lessons.student_id here: a
+      // lesson made without a student was not generated from their word list
+      // and must not trigger the "Built on X's earlier lessons" banner.
       console.log(`Assigning lesson ${lessonId} to student ${studentId}`);
       const studentLesson = await storage.assignLessonToStudent(
         studentId,
         lessonId,
         req.user!.id
       );
-      if (lesson.studentId == null) {
-        await storage.updateLesson(lessonId, { studentId });
-      }
       console.log(`✅ Assignment successful:`, studentLesson);
 
       res.json(studentLesson);
@@ -1537,11 +1536,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerLessonAttachStudentRoutes(app, {
     ensureAuthenticated,
     parseId: parseIdParam,
-    getLesson: (id) => storage.getLesson(id),
-    createStudent: (data) => storage.createStudent(data),
-    assignLessonToStudent: (studentId, lessonId, teacherId) =>
-      storage.assignLessonToStudent(studentId, lessonId, teacherId),
-    updateLessonStudent: (lessonId, studentId) => storage.updateLesson(lessonId, { studentId }),
+    attachNewStudentToLesson: (lessonId, teacherId, name, normaliseCefr) =>
+      storage.attachNewStudentToLesson(lessonId, teacherId, name, normaliseCefr),
     onStudentAdded: (req, student) => {
       if (!(req.user as { isAdmin?: boolean } | undefined)?.isAdmin) {
         void sendGaEvent(req.headers.cookie, "student_added", { cefr_level: student.cefrLevel || "" });

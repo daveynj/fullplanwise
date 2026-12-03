@@ -3,9 +3,8 @@
  * One-field "Add the student you teach next" endpoint:
  * POST /api/lessons/:id/attach-student
  *
- * Creates a student at the lesson's CEFR level, attaches the lesson via the
- * existing assignment method, updates lessons.student_id, and enforces
- * ownership, validation and privacy.
+ * Tests validation, ownership, privacy, concurrent double-submit protection,
+ * and retry after failure.
  */
 import express from "express";
 import { createServer, type Server } from "node:http";
@@ -15,14 +14,13 @@ import {
   cleanStudentName,
   normaliseCefrLevel,
   registerLessonAttachStudentRoutes,
-  type AttachStudentLesson,
+  type AttachNewStudentOutcome,
 } from "./lesson-attach-student";
 
 const OWNER_ID = 10;
 const OTHER_ID = 20;
 
 let currentUserId: number | null = OWNER_ID;
-let lessonsById: Record<number, AttachStudentLesson & { topic?: string; notes?: string }>;
 
 const deps = {
   ensureAuthenticated: (req: any, res: any, next: any) => {
@@ -31,19 +29,9 @@ const deps = {
     next();
   },
   parseId: (raw: string) => (/^\d{1,9}$/.test(raw) && Number(raw) > 0 ? Number(raw) : null),
-  getLesson: vi.fn(async (id: number) => lessonsById[id]),
-  createStudent: vi.fn(async (data: { teacherId: number; name: string; cefrLevel: string }) => ({
-    id: 55,
-    name: data.name,
-    cefrLevel: data.cefrLevel,
-  })),
-  assignLessonToStudent: vi.fn(async (studentId: number, lessonId: number) => ({
-    id: 88,
-    studentId,
-    lessonId,
-    status: "assigned",
-  })),
-  updateLessonStudent: vi.fn(async () => ({})),
+  attachNewStudentToLesson: vi.fn<
+    (lessonId: number, teacherId: number, name: string, normaliseCefr: (v: unknown) => string) => Promise<AttachNewStudentOutcome>
+  >(),
   onStudentAdded: vi.fn(),
 };
 
@@ -74,36 +62,18 @@ afterAll(async () => {
 
 beforeEach(() => {
   currentUserId = OWNER_ID;
-  lessonsById = {
-    42: {
-      id: 42,
-      teacherId: OWNER_ID,
-      studentId: null,
-      cefrLevel: "b2",
-      topic: "PRIVATE_TOPIC_SECRET",
-      notes: "PRIVATE_NOTES_SECRET",
-    },
-    43: {
-      id: 43,
-      teacherId: OWNER_ID,
-      studentId: 7,
-      cefrLevel: "B1",
-    },
-    44: {
-      id: 44,
-      teacherId: OWNER_ID,
-      studentId: null,
-      cefrLevel: "B1",
-      isPublic: true,
-    },
-    99: {
-      id: 99,
-      teacherId: OTHER_ID,
-      studentId: null,
-      cefrLevel: "A2",
-    },
-  };
   vi.clearAllMocks();
+  deps.attachNewStudentToLesson.mockImplementation(async (lessonId, teacherId, name, normaliseCefr) => {
+    if (lessonId === 999) return { ok: false, code: "not_found" };
+    if (lessonId === 99 && teacherId !== OTHER_ID) return { ok: false, code: "forbidden" };
+    if (lessonId === 44) return { ok: false, code: "public_lesson" };
+    if (lessonId === 43) return { ok: false, code: "already_attached" };
+    return {
+      ok: true,
+      student: { id: 55, name, cefrLevel: normaliseCefr("b2") },
+      assignment: { id: 88, studentId: 55, lessonId, status: "assigned" },
+    };
+  });
 });
 
 describe("attach-student helpers", () => {
@@ -125,7 +95,13 @@ describe("attach-student helpers", () => {
 });
 
 describe("POST /api/lessons/:id/attach-student", () => {
-  it("creates the student at the lesson's level, assigns the lesson, and links lessons.student_id", async () => {
+  it("calls the atomic storage helper and returns only safe student and assignment fields", async () => {
+    deps.attachNewStudentToLesson.mockResolvedValueOnce({
+      ok: true,
+      student: { id: 55, name: "Maria", cefrLevel: "B2", notes: "PRIVATE_NOTES_SECRET" } as any,
+      assignment: { id: 88, studentId: 55, lessonId: 42, status: "assigned", topic: "PRIVATE_TOPIC_SECRET" } as any,
+    });
+
     const res = await post("/api/lessons/42/attach-student", { name: "  Maria  " });
     expect(res.status).toBe(201);
     const body = await res.json();
@@ -136,48 +112,85 @@ describe("POST /api/lessons/:id/attach-student", () => {
     expect(JSON.stringify(body)).not.toContain("PRIVATE_TOPIC_SECRET");
     expect(JSON.stringify(body)).not.toContain("PRIVATE_NOTES_SECRET");
 
-    expect(deps.createStudent).toHaveBeenCalledWith({
-      teacherId: OWNER_ID,
-      name: "Maria",
-      cefrLevel: "B2",
-    });
-    expect(deps.assignLessonToStudent).toHaveBeenCalledWith(55, 42, OWNER_ID);
-    expect(deps.updateLessonStudent).toHaveBeenCalledWith(42, 55);
+    expect(deps.attachNewStudentToLesson).toHaveBeenCalledWith(42, OWNER_ID, "Maria", normaliseCefrLevel);
     expect(deps.onStudentAdded).toHaveBeenCalledTimes(1);
+  });
+
+  it("blocks a concurrent fast double submit so only one student is created", async () => {
+    let releaseFirst!: () => void;
+    const firstGate = new Promise<void>((resolve) => {
+      releaseFirst = resolve;
+    });
+    let startedFirst!: () => void;
+    const firstStarted = new Promise<void>((resolve) => {
+      startedFirst = resolve;
+    });
+
+    deps.attachNewStudentToLesson.mockImplementationOnce(async (lessonId, _teacherId, name, normaliseCefr) => {
+      startedFirst();
+      await firstGate;
+      return {
+        ok: true,
+        student: { id: 55, name, cefrLevel: normaliseCefr("B1") },
+        assignment: { id: 88, studentId: 55, lessonId, status: "assigned" },
+      };
+    });
+
+    const firstReq = post("/api/lessons/42/attach-student", { name: "Maria" });
+    await firstStarted;
+    const secondReq = post("/api/lessons/42/attach-student", { name: "Maria" });
+    const secondRes = await secondReq;
+    releaseFirst();
+    const firstRes = await firstReq;
+
+    expect(firstRes.status).toBe(201);
+    expect(secondRes.status).toBe(409);
+    expect(deps.attachNewStudentToLesson).toHaveBeenCalledTimes(1);
+    expect(deps.onStudentAdded).toHaveBeenCalledTimes(1);
+  });
+
+  it("releases the in-flight lock after a failure so a retry can succeed", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    deps.attachNewStudentToLesson.mockRejectedValueOnce(new Error("db hiccup"));
+
+    const failed = await post("/api/lessons/42/attach-student", { name: "Maria" });
+    expect(failed.status).toBe(500);
+
+    const retried = await post("/api/lessons/42/attach-student", { name: "Maria" });
+    expect(retried.status).toBe(201);
+    expect(deps.attachNewStudentToLesson).toHaveBeenCalledTimes(2);
+    vi.restoreAllMocks();
   });
 
   it("rejects empty names with 400 and does not touch storage", async () => {
     const res = await post("/api/lessons/42/attach-student", { name: "   " });
     expect(res.status).toBe(400);
-    expect(deps.createStudent).not.toHaveBeenCalled();
-    expect(deps.assignLessonToStudent).not.toHaveBeenCalled();
+    expect(deps.attachNewStudentToLesson).not.toHaveBeenCalled();
   });
 
   it("rejects unauthenticated requests with 401", async () => {
     currentUserId = null;
     const res = await post("/api/lessons/42/attach-student", { name: "Maria" });
     expect(res.status).toBe(401);
-    expect(deps.createStudent).not.toHaveBeenCalled();
+    expect(deps.attachNewStudentToLesson).not.toHaveBeenCalled();
   });
 
   it("rejects another teacher's lesson with 403", async () => {
     const res = await post("/api/lessons/99/attach-student", { name: "Maria" });
     expect(res.status).toBe(403);
-    expect(deps.createStudent).not.toHaveBeenCalled();
+    expect(deps.onStudentAdded).not.toHaveBeenCalled();
   });
 
   it("rejects a lesson that already has a student attached with 409", async () => {
     const res = await post("/api/lessons/43/attach-student", { name: "Maria" });
     expect(res.status).toBe(409);
-    expect(deps.createStudent).not.toHaveBeenCalled();
-    expect(deps.assignLessonToStudent).not.toHaveBeenCalled();
+    expect(deps.onStudentAdded).not.toHaveBeenCalled();
   });
 
   it("rejects a public library lesson with 409", async () => {
     const res = await post("/api/lessons/44/attach-student", { name: "Maria" });
     expect(res.status).toBe(409);
-    expect(deps.createStudent).not.toHaveBeenCalled();
-    expect(deps.assignLessonToStudent).not.toHaveBeenCalled();
+    expect(deps.onStudentAdded).not.toHaveBeenCalled();
   });
 
   it("returns 404 for invalid or missing lesson IDs", async () => {

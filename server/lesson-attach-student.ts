@@ -5,10 +5,9 @@ import type { Express, NextFunction, Request, Response } from "express";
  *
  *   POST /api/lessons/:id/attach-student   { name }
  *
- * Creates a student at the lesson's CEFR level (using the existing student
- * creation and assignment methods), links the lesson to that student on both
- * student_lessons and lessons.student_id, and leaves the lesson planned until
- * the teacher presses "We did this".
+ * Runs atomically via `attachNewStudentToLesson` (one DB transaction with a
+ * row lock on the lesson) so a mid-write failure never leaves an orphan
+ * student and a fast double submit cannot create a duplicate.
  */
 
 const ALLOWED_CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
@@ -27,14 +26,6 @@ export function normaliseCefrLevel(value: unknown): string {
   return (ALLOWED_CEFR_LEVELS as readonly string[]).includes(upper) ? upper : DEFAULT_CEFR_LEVEL;
 }
 
-export interface AttachStudentLesson {
-  id: number;
-  teacherId: number;
-  studentId: number | null;
-  cefrLevel: string | null;
-  isPublic?: boolean | null;
-}
-
 export interface AttachStudentRecord {
   id: number;
   name: string;
@@ -48,18 +39,29 @@ export interface AttachAssignmentRecord {
   status: string | null;
 }
 
+export type AttachNewStudentOutcome =
+  | { ok: true; student: AttachStudentRecord; assignment: AttachAssignmentRecord }
+  | { ok: false; code: "not_found" | "forbidden" | "public_lesson" | "already_attached" };
+
 export interface LessonAttachStudentDeps {
   ensureAuthenticated: (req: Request, res: Response, next: NextFunction) => void;
   parseId: (raw: string) => number | null;
-  getLesson: (id: number) => Promise<AttachStudentLesson | undefined>;
-  createStudent: (data: { teacherId: number; name: string; cefrLevel: string }) => Promise<AttachStudentRecord>;
-  assignLessonToStudent: (studentId: number, lessonId: number, teacherId: number) => Promise<AttachAssignmentRecord>;
-  updateLessonStudent: (lessonId: number, studentId: number) => Promise<unknown>;
+  attachNewStudentToLesson: (
+    lessonId: number,
+    teacherId: number,
+    name: string,
+    normaliseCefr: (value: unknown) => string,
+  ) => Promise<AttachNewStudentOutcome>;
   onStudentAdded?: (req: Request, student: AttachStudentRecord) => void;
 }
 
 export function registerLessonAttachStudentRoutes(app: Express, deps: LessonAttachStudentDeps): void {
+  // Fast in-process guard against overlapping double submits for the same lesson
+  // (in addition to the Postgres FOR UPDATE row lock inside the transaction).
+  const inFlightLessons = new Set<number>();
+
   app.post("/api/lessons/:id/attach-student", deps.ensureAuthenticated, async (req, res) => {
+    let lockedLessonId: number | null = null;
     try {
       const teacherId = (req.user as { id?: number } | undefined)?.id;
       if (typeof teacherId !== "number") {
@@ -76,30 +78,47 @@ export function registerLessonAttachStudentRoutes(app: Express, deps: LessonAtta
         return res.status(400).json({ message: "Type your student's name." });
       }
 
-      const lesson = await deps.getLesson(lessonId);
-      if (!lesson) {
-        return res.status(404).json({ message: "Lesson not found" });
-      }
-      if (lesson.teacherId !== teacherId) {
-        return res.status(403).json({ message: "Unauthorized access to lesson" });
-      }
-      if (lesson.isPublic) {
-        return res.status(409).json({ message: "Public library lessons cannot be attached directly." });
-      }
-      if (lesson.studentId != null) {
+      if (inFlightLessons.has(lessonId)) {
         return res.status(409).json({ message: "This lesson already has a student attached." });
       }
+      inFlightLessons.add(lessonId);
+      lockedLessonId = lessonId;
 
-      const cefrLevel = normaliseCefrLevel(lesson.cefrLevel);
-      const student = await deps.createStudent({ teacherId, name, cefrLevel });
-      const assignment = await deps.assignLessonToStudent(student.id, lesson.id, teacherId);
-      await deps.updateLessonStudent(lesson.id, student.id);
+      const outcome = await deps.attachNewStudentToLesson(lessonId, teacherId, name, normaliseCefrLevel);
+      if (!outcome.ok) {
+        switch (outcome.code) {
+          case "not_found":
+            return res.status(404).json({ message: "Lesson not found" });
+          case "forbidden":
+            return res.status(403).json({ message: "Unauthorized access to lesson" });
+          case "public_lesson":
+            return res.status(409).json({ message: "Public library lessons cannot be attached directly." });
+          case "already_attached":
+            return res.status(409).json({ message: "This lesson already has a student attached." });
+        }
+      }
+
+      const student: AttachStudentRecord = {
+        id: outcome.student.id,
+        name: outcome.student.name,
+        cefrLevel: outcome.student.cefrLevel,
+      };
+      const assignment: AttachAssignmentRecord = {
+        id: outcome.assignment.id,
+        studentId: outcome.assignment.studentId,
+        lessonId: outcome.assignment.lessonId,
+        status: outcome.assignment.status,
+      };
 
       deps.onStudentAdded?.(req, student);
       return res.status(201).json({ student, assignment });
     } catch (error: any) {
       console.error("Error attaching student to lesson:", error);
       return res.status(500).json({ message: "Could not add that student. Please try again." });
+    } finally {
+      if (lockedLessonId !== null) {
+        inFlightLessons.delete(lockedLessonId);
+      }
     }
   });
 }

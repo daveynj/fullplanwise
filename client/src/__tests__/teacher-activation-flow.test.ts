@@ -26,6 +26,7 @@ import { StudentLessonFinish } from "@/components/lesson/student-lesson-finish";
 import {
   ActivationChecklist,
   deriveActivationChecklistState,
+  isActivationChecklistReady,
 } from "@/components/home/activation-checklist";
 
 function renderWithQuery(element: ReturnType<typeof h>, data: Record<string, unknown> = {}) {
@@ -221,5 +222,25 @@ describe("3-step dashboard activation checklist", () => {
       }),
     );
     expect(screen.queryByTestId("activation-checklist")).toBeNull();
+  });
+
+  it("treats a /api/students/progress error as not ready so an existing teacher does not see the checklist", () => {
+    const base = {
+      hasUser: true,
+      studentsLoading: false,
+      studentsError: false,
+      lessonsLoading: false,
+      lessonsError: false,
+      studentCount: 2,
+      progressLoading: false,
+      progressError: false,
+    };
+    expect(isActivationChecklistReady(base)).toBe(true);
+    expect(isActivationChecklistReady({ ...base, progressError: true })).toBe(false);
+    expect(isActivationChecklistReady({ ...base, progressLoading: true })).toBe(false);
+    expect(isActivationChecklistReady({ ...base, studentsError: true })).toBe(false);
+    expect(isActivationChecklistReady({ ...base, lessonsError: true })).toBe(false);
+    // When the teacher has 0 students, /api/students/progress is disabled and not needed.
+    expect(isActivationChecklistReady({ ...base, studentCount: 0, progressError: true })).toBe(true);
   });
 });
