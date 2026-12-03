@@ -1881,17 +1881,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Session not found" });
       }
 
+      // Verify that the checkout session belongs to the signed-in user and is complete
+      if (session.metadata?.userId !== String(userId) || session.status !== "complete") {
+        return res.status(409).json({ message: "Checkout session cannot be applied to this account" });
+      }
+
       // Check if this is a subscription session
       if (session.mode !== 'subscription' || !session.subscription) {
         return res.status(400).json({ message: "Not a subscription session" });
       }
 
-      const planId = session.metadata?.planId;
-      const subscriptionId = session.subscription as string;
+      const customerId = typeof session.customer === "string"
+        ? session.customer
+        : session.customer?.id ?? null;
+
+      if (customerId) {
+        const linkedUser = await storage.getUserByStripeCustomerId(customerId);
+        if (linkedUser && linkedUser.id !== userId) {
+          return res.status(409).json({ message: "Checkout session cannot be applied to this account" });
+        }
+      }
+
+      const subscriptionId = typeof session.subscription === "string"
+        ? session.subscription
+        : session.subscription.id;
 
       // Update user with subscription info
       await storage.updateUserStripeInfo(userId, {
-        stripeCustomerId: session.customer as string,
+        stripeCustomerId: customerId ?? (session.customer as string),
         stripeSubscriptionId: subscriptionId
       });
 
