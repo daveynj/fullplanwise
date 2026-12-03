@@ -155,7 +155,7 @@ const howItWorks: MarketingPage = {
     {
       heading: '5. Guided practice: quiz, sentence frames, fill-in-the-blanks and sentence unscramble',
       paragraphs: [
-        'Once the student has a firm grasp of the vocabulary, four focused practice stages lock in accuracy, grammar and recall:',
+        'Once the student has a firm grasp of the vocabulary, four focused practice stages lock in accuracy, word order and recall:',
       ],
       bullets: [
         '**Quiz:** a five-question check that brings every target word back in fresh scenarios.',

@@ -565,8 +565,8 @@ export default function StudentDetailPage() {
                         <div className="text-center py-12">
                           <BookOpen className="h-12 w-12 text-gray-300 mx-auto mb-4" />
                           <h3 className="text-lg font-semibold mb-2">No lessons yet</h3>
-                          <p className="text-gray-500 mb-6">
-                            No lessons have been created for this student yet.
+                          <p className="text-gray-500 max-w-md mx-auto mb-6">
+                            No lessons have been made for this student yet. Each lesson gives them five new words, a levelled reading, practice activities and a deep conversation.
                           </p>
                           <Link href={`/generate?studentId=${student.id}`}>
                             <Button className="bg-primary hover:bg-primary/90">

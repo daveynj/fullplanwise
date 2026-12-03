@@ -69,7 +69,7 @@ function stageFor(section: any): LessonStage | null {
     case 'cloze':
       return { type: 'cloze', name: 'Gap-fill', purpose: 'The new words again, in a shuffled order, so the student recalls them by meaning in context.' };
     case 'sentenceUnscramble':
-      return { type: 'sentenceUnscramble', name: 'Sentence unscramble', purpose: 'Natural sentences with the new words to put back in order, reinforcing grammar and collocation.' };
+      return { type: 'sentenceUnscramble', name: 'Sentence unscramble', purpose: 'Natural sentences with the new words to put back in order, reinforcing word order and collocation.' };
     case 'discussion':
     case 'speaking': {
       const n = arr(section.questions).length;

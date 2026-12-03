@@ -301,7 +301,9 @@ export default function LessonGeneratorPage() {
             <div className="max-w-3xl mx-auto">
               <div className="mb-5">
                 <h1 className="text-2xl md:text-3xl font-nunito font-bold text-brand-navy">Make a lesson</h1>
-                <p className="text-gray-600">A finished lesson for your student, ready to teach in 1–2 minutes</p>
+                <p className="text-gray-600">
+                  Every lesson teaches five new words through a levelled reading, practice activities and a deep conversation — ready to teach in 1–2 minutes.
+                </p>
               </div>
               <LessonForm
                 key={`${studentIdFromUrl ?? ""}|${topicFromUrl ?? ""}|${levelFromUrl ?? ""}`}
