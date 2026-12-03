@@ -60,7 +60,7 @@ import {
 } from "lucide-react";
 import { filterPublicLessons, PUBLIC_LESSON_TAGS, PUBLIC_LESSON_TAG_DESCRIPTIONS, FEATURED_SEASONAL_TAGS, isPublicLessonTag, publicTags, type PublicLessonTag } from "@shared/public-lesson-tags";
 import type { LessonPreview } from "@shared/lesson-preview";
-import { levelTopicDescription, levelTopicPath, levelTopicTitle } from "@shared/library-browse";
+import { hasLevelTopicPage, levelTopicCount, levelTopicCounts, levelTopicDescription, levelTopicPath, levelTopicTitle, themeHrefFor } from "@shared/library-browse";
 
 interface ThemeCardStyle {
   card: string;
@@ -223,7 +223,6 @@ const LEVEL_BADGE_STYLES: Record<string, string> = {
   C2: "bg-violet-700 hover:bg-violet-700",
 };
 
-const THEMES_SHOWN_FIRST = 6;
 const NEWEST_SHOWN = 3;
 const NEWEST_MIN_LIBRARY = 12;
 
@@ -387,7 +386,6 @@ export default function PublicLessonsIndexPage() {
   const [selectedTag, setSelectedTag] = useState<string>("all");
   const [selectedThemeLevel, setSelectedThemeLevel] = useState<string>("all");
   const [copiedAiPrompt, setCopiedAiPrompt] = useState(false);
-  const [showAllThemes, setShowAllThemes] = useState(false);
   const pendingFilterAction = useRef<{ level: string | undefined; delay: number } | null>(null);
 
   const copyAiPrompt = async () => {
@@ -405,20 +403,30 @@ export default function PublicLessonsIndexPage() {
     setSelectedThemeLevel("all");
   }, [activeTopic]);
 
+  const queryLevel = level && !activeTopic ? level : undefined;
   const { data, isLoading, isFetching, isSuccess, isError, error, refetch } = useQuery<{ lessons: LessonSummary[] }>({
-    queryKey: ["public-lesson-index", level ?? "all"],
+    queryKey: ["public-lesson-index", queryLevel ?? "all"],
     queryFn: async () => {
-      const res = await fetch(`/api/public-lesson-index${level ? `?level=${level}` : ""}`);
+      const res = await fetch(`/api/public-lesson-index${queryLevel ? `?level=${queryLevel}` : ""}`);
       if (!res.ok) throw new Error("Failed to load lessons");
       return res.json();
     },
   });
 
   const allLessons = data?.lessons ?? [];
+  const levelTopicMap = useMemo(() => levelTopicCounts(allLessons), [allLessons]);
   const lessons = useMemo(() => {
     if (!activeTopic) return allLessons;
-    return allLessons.filter((l) => publicTags(l.tags).includes(activeTopic));
-  }, [allLessons, activeTopic]);
+    return allLessons.filter((l) => (!level || l.cefrLevel === level) && publicTags(l.tags).includes(activeTopic));
+  }, [allLessons, level, activeTopic]);
+
+  const levelThemeLinks = useMemo(() => {
+    if (!level) return [];
+    return (Object.keys(PUBLIC_LESSON_TAGS) as PublicLessonTag[])
+      .map((tag) => [tag, levelTopicCount(levelTopicMap, level, tag)] as const)
+      .filter(([tag, count]) => count > 0 && tag !== activeTopic)
+      .sort((a, b) => b[1] - a[1] || PUBLIC_LESSON_TAGS[a[0]].localeCompare(PUBLIC_LESSON_TAGS[b[0]]));
+  }, [level, levelTopicMap, activeTopic]);
 
   const availableCategories = useMemo(() => {
     const counts = new Map<string, number>();
@@ -654,7 +662,36 @@ export default function PublicLessonsIndexPage() {
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 mr-1">
                 CEFR Level:
               </span>
-              {activeTopic ? (
+              {activeTopic && level ? (
+                <>
+                  <Link href={`/esl-lessons/topics/${activeTopic}`}>
+                    <Button variant="outline" size="sm">
+                      All levels
+                    </Button>
+                  </Link>
+                  {LEVELS.map((lv) => {
+                    if (lv === level) {
+                      return (
+                        <Button key={lv} type="button" variant="default" size="sm" aria-current="page">
+                          {lv} {LEVEL_NAMES[lv]} ({lessons.length})
+                        </Button>
+                      );
+                    }
+                    if (!hasLevelTopicPage(levelTopicMap, lv, activeTopic)) return null;
+                    const count = levelTopicCount(levelTopicMap, lv, activeTopic);
+                    return (
+                      <Link key={lv} href={levelTopicPath(lv, activeTopic)}>
+                        <Button variant="outline" size="sm">
+                          {lv} {LEVEL_NAMES[lv]} ({count})
+                        </Button>
+                      </Link>
+                    );
+                  })}
+                  <Link href="/esl-lessons" className="ml-auto text-xs font-semibold text-brand-navy hover:text-amber-700 underline">
+                    ← All free lessons
+                  </Link>
+                </>
+              ) : activeTopic ? (
                 <>
                   <Button
                     type="button"
@@ -667,6 +704,15 @@ export default function PublicLessonsIndexPage() {
                   {LEVELS.map((lv) => {
                     const count = lessons.filter((l) => l.cefrLevel === lv).length;
                     if (!count) return null;
+                    if (hasLevelTopicPage(levelTopicMap, lv, activeTopic)) {
+                      return (
+                        <Link key={lv} href={levelTopicPath(lv, activeTopic)}>
+                          <Button variant="outline" size="sm">
+                            {lv} {LEVEL_NAMES[lv]} ({count})
+                          </Button>
+                        </Link>
+                      );
+                    }
                     return (
                       <Button
                         key={lv}
@@ -805,7 +851,7 @@ export default function PublicLessonsIndexPage() {
                 <span className="text-xs font-medium text-slate-600">Dedicated collections across CEFR A1–C2</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {(showAllThemes ? availableTags : availableTags.slice(0, THEMES_SHOWN_FIRST)).map(([tag, count]) => {
+                {availableTags.map(([tag, count]) => {
                   const isSeasonal = FEATURED_SEASONAL_TAGS.includes(tag);
                   const themeStyle = THEME_CARD_STYLES[tag];
                   const Icon = themeStyle.icon;
@@ -845,14 +891,27 @@ export default function PublicLessonsIndexPage() {
                   );
                 })}
               </div>
-              {availableTags.length > THEMES_SHOWN_FIRST && (
-                <div className="mt-4 text-center">
-                  <Button type="button" variant="outline" size="sm" aria-expanded={showAllThemes} onClick={() => setShowAllThemes(!showAllThemes)}>
-                    <ChevronDown className={`h-4 w-4 mr-1 transition-transform ${showAllThemes ? "rotate-180" : ""}`} aria-hidden="true" />
-                    {showAllThemes ? "Show fewer themes" : `Show all ${availableTags.length} themes`}
-                  </Button>
-                </div>
-              )}
+            </section>
+          )}
+
+          {level && !hasActiveFilters && levelThemeLinks.length > 0 && (
+            <section className="mb-8" aria-label={activeTopic ? `Other ${level} themes` : `Browse ${level} Lessons by Theme`}>
+              <h2 className="text-lg font-bold text-brand-navy mb-3">
+                {activeTopic ? `Other ${level} themes` : `Browse ${level} Lessons by Theme`}
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                {levelThemeLinks.map(([tag, count]) => (
+                  <Link
+                    key={tag}
+                    href={themeHrefFor(levelTopicMap, level, tag)}
+                    onClick={() => trackPublicLibraryEvent("public_library_theme_clicked", { tag, category: "", level, resultCount: count })}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-brand-navy shadow-sm transition-colors hover:border-brand-yellow hover:bg-amber-50/70"
+                  >
+                    <span>{PUBLIC_LESSON_TAGS[tag]}</span>
+                    <span className="text-xs text-slate-500">({count})</span>
+                  </Link>
+                ))}
+              </div>
             </section>
           )}
 
@@ -915,13 +974,18 @@ export default function PublicLessonsIndexPage() {
                 LEVELS.map((lv) => {
                   const inLevel = filteredLessons.filter((l) => l.cefrLevel === lv);
                   if (inLevel.length === 0) return null;
+                  const toLevelTopic = !!activeTopic && hasLevelTopicPage(levelTopicMap, lv, activeTopic);
+                  const headingHref = toLevelTopic ? levelTopicPath(lv, activeTopic!) : `/esl-lessons/${lv.toLowerCase()}`;
+                  const headingLabel = toLevelTopic
+                    ? `${PUBLIC_LESSON_TAGS[activeTopic!]} lessons`
+                    : LEVEL_NAMES[lv];
                   return (
                     <section key={lv} className="mb-12">
                       <div className="flex items-center justify-between mb-4 pb-3 border-b-2 border-slate-200">
                         <h2 className="text-2xl font-bold text-brand-navy">
-                          <Link href={`/esl-lessons/${lv.toLowerCase()}`} className="inline-flex items-center gap-3 hover:underline">
+                          <Link href={headingHref} className="inline-flex items-center gap-3 hover:underline">
                             <span className={`inline-flex h-9 min-w-[2.75rem] items-center justify-center rounded-lg px-2 text-base text-white ${LEVEL_BADGE_STYLES[lv]}`}>{lv}</span>
-                            {LEVEL_NAMES[lv]}
+                            {headingLabel}
                           </Link>
                         </h2>
                         <span className="text-sm text-slate-500">

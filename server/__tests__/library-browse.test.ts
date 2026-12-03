@@ -84,4 +84,36 @@ describe("related lesson groups for a lesson page", () => {
     expect(groups.otherLevels).toEqual([]);
     expect(groups.browse).toEqual([{ label: "All A1 lessons", href: "/esl-lessons/a1" }]);
   });
+
+  it("varies peer links deterministically so older lessons receive incoming links too", () => {
+    // Ordered newest first (id 20 down to 1), like getPublicLessonSummaries().
+    const pool = Array.from({ length: 12 }, (_, i) => lesson(20 - i, "B1", ["work"]));
+    const inbound = new Map<number, number>(pool.map((l) => [l.id, 0]));
+
+    for (const item of pool) {
+      const first = relatedLessonGroups(item, pool);
+      const second = relatedLessonGroups(item, pool);
+      expect(first.sameLevel.map((l) => l.id)).toEqual(second.sameLevel.map((l) => l.id));
+      expect(first.sameLevel).toHaveLength(6);
+      expect(first.sameLevel.some((l) => l.id === item.id)).toBe(false);
+      for (const peer of first.sameLevel) {
+        inbound.set(peer.id, (inbound.get(peer.id) ?? 0) + 1);
+      }
+    }
+
+    // Every lesson — including the oldest (id 9) — receives incoming peer links, not only the newest 6.
+    for (const item of pool) {
+      expect(inbound.get(item.id), `lesson ${item.id}`).toBeGreaterThanOrEqual(1);
+    }
+    expect(relatedLessonGroups(pool[0], pool).sameLevel.map((l) => l.id))
+      .not.toEqual(relatedLessonGroups(pool[5], pool).sameLevel.map((l) => l.id));
+  });
+
+  it("varies other-level picks deterministically across older lessons on the same theme", () => {
+    const b1 = Array.from({ length: 5 }, (_, i) => lesson(100 - i, "B1", ["work"]));
+    const b2 = Array.from({ length: 5 }, (_, i) => lesson(200 - i, "B2", ["work"]));
+    const all = [...b1, ...b2];
+    const pickedB2Ids = new Set(b1.map((item) => relatedLessonGroups(item, all).otherLevels[0]?.id));
+    expect(pickedB2Ids.size).toBe(5);
+  });
 });

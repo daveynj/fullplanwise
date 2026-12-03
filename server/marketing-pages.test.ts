@@ -91,6 +91,8 @@ describe("public information pages", () => {
   });
 
   it("prerenders experience-level ICP hubs (/for/new-esl-teachers and /for/experienced-esl-teachers) with verdicts and valid JSON-LD", () => {
+    const publicFooter = readFileSync("client/src/components/layout/public-footer.tsx", "utf8");
+    const homepageContent = readFileSync("shared/homepage-content.ts", "utf8");
     for (const path of ["/for/new-esl-teachers", "/for/experienced-esl-teachers"]) {
       const html = injectMarketingPrerender(template, path);
       expect(html, path).toBeTruthy();
@@ -99,6 +101,8 @@ describe("public information pages", () => {
       expect(html).toContain('href="https://speakwithdave.com"');
       const blocks = [...doc.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent!));
       expect(blocks.length).toBeGreaterThanOrEqual(1);
+      expect(publicFooter).toContain(`'${path}'`);
+      expect(homepageContent).toContain(`'${path}'`);
     }
   });
 
