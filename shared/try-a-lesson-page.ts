@@ -54,7 +54,7 @@ export function tryDoorLessonHref(path: string): string {
 }
 
 export const tryDoorHonestLine =
-  "From our free library. Making one for your own student's name and level needs a free account.";
+  `From our free library. To make one for your own student's name and level, sign up free: custom lessons then need the ${trialText} or a subscription.`;
 
 export const tryALessonPage: MarketingPage = {
   path: TRY_DOOR_PATH,
