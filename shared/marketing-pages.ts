@@ -15,6 +15,7 @@ import { cefrLevelsGuide, planConversationLessonGuide, topicsByLevelGuide, perso
 import { icpPages } from './icp-pages';
 import { comparisonPages } from './comparison-pages';
 import { studentExperiencePage } from './student-experience-page';
+import { tryALessonPage } from './try-a-lesson-page';
 import { legalPages } from './legal-pages';
 
 export interface MarketingTable {
@@ -502,7 +503,7 @@ export const guidePages: MarketingPage[] = [planConversationLessonGuide, topicsB
 
 export { icpPages, comparisonPages, studentExperiencePage };
 
-export const marketingPages: MarketingPage[] = [howItWorks, studentExperiencePage, about, pricing, ...icpPages, ...comparisonPages, compareChatGpt, guidesIndex(guidePages), ...guidePages, ...legalPages];
+export const marketingPages: MarketingPage[] = [howItWorks, studentExperiencePage, tryALessonPage, about, pricing, ...icpPages, ...comparisonPages, compareChatGpt, guidesIndex(guidePages), ...guidePages, ...legalPages];
 
 /**
  * The sign-up link for a page's call to action. Comparison pages carry

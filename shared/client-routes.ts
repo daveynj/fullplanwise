@@ -64,6 +64,7 @@ export const clientRoutePaths: string[] = [
   "/terms",
   "/pricing",
   "/student-experience",
+  "/try-a-lesson",
   "/for/online-tutors",
   "/for/preply-tutors",
   "/for/italki-tutors",

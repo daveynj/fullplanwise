@@ -105,6 +105,7 @@ function Router() {
       <Route path="/terms" component={MarketingPage} />
       <Route path="/pricing" component={MarketingPage} />
       <Route path="/student-experience" component={MarketingPage} />
+      <Route path="/try-a-lesson" component={MarketingPage} />
       <Route path="/for/online-tutors" component={MarketingPage} />
       <Route path="/for/preply-tutors" component={MarketingPage} />
       <Route path="/for/italki-tutors" component={MarketingPage} />
