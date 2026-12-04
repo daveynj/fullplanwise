@@ -72,9 +72,13 @@ let deployPingSent = false;
 
 /** Tells IndexNow about recently changed information pages, once per server start. Production only, never throws. */
 export function notifyDeployedPages(): void {
-  if (deployPingSent) return;
+  if (deployPingSent || !isProduction()) return;
   deployPingSent = true;
-  notifyIndexNow(recentlyChangedPagePaths());
+  try {
+    notifyIndexNow(recentlyChangedPagePaths());
+  } catch (error) {
+    console.warn("[IndexNow] Deploy notification failed:", error);
+  }
 }
 
 export type IndexNowResult =

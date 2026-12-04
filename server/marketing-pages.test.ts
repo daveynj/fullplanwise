@@ -43,7 +43,8 @@ describe("public information pages", () => {
         const text = JSON.stringify(page);
         for (const [, href] of text.matchAll(/\]\(([^)\s]+)\)/g)) {
           if (/^(https?:|mailto:)/.test(href)) continue;
-          expect(isPage(href), href).toBe(true);
+          // /conversation-questions and its topic pages are served by the server, not the app router (routes.ts).
+          expect(href.startsWith("/conversation-questions") || isPage(href), href).toBe(true);
         }
         expect(isPage(page.cta.href)).toBe(true);
       });

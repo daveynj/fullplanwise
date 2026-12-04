@@ -185,7 +185,11 @@ app.use((req, res, next) => {
     log(`serving on port 5000`);
 
     // Production only: tell IndexNow about information pages changed in the last week.
-    notifyDeployedPages();
+    try {
+      notifyDeployedPages();
+    } catch (error) {
+      console.warn('[IndexNow] Deploy notification skipped:', error);
+    }
 
     // Stripe set-up (schema migrations, webhook registration, backfill) takes
     // a few seconds of network calls. Run it after the server is answering so
