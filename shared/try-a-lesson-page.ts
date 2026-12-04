@@ -9,7 +9,7 @@
  * shared/marketing-pages.ts) and the small types the page and the server share.
  */
 import type { MarketingPage } from './marketing-pages';
-import { siteFacts, freeLessonsText, trialText } from './site-facts';
+import { siteFacts, freeLessonsText, trialText, freeLessonUseRights } from './site-facts';
 import { PUBLIC_LESSON_TAGS, type PublicLessonTag } from './public-lesson-tags';
 
 const { brand, generationTime } = siteFacts;
@@ -96,7 +96,7 @@ export const tryALessonPage: MarketingPage = {
     },
     {
       question: 'Can I use the lesson with my students?',
-      answer: 'Yes. You may teach, screen-share and print the free lessons with your students, with a credit to PlanWise ESL.',
+      answer: `Yes. ${freeLessonUseRights}`,
     },
   ],
   cta: {

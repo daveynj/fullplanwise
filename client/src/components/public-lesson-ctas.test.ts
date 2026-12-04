@@ -18,7 +18,7 @@ describe("public lesson conversion calls to action", () => {
   it("shows the use rights exactly as worded", () => {
     render(createElement(FreeLessonUseRightsNote));
     expect(screen.getByText(freeLessonUseRights)).toBeTruthy();
-    expect(freeLessonUseRights).toBe("Free to screen-share, print and teach with your paying one-to-one students. Please don't resell or republish it.");
+    expect(freeLessonUseRights).toBe("Free to screen-share, print and teach with your paying one-to-one students, and to share the link with other teachers. Please don't resell or republish it.");
   });
 
   it("shows a link to make this lesson for one student at the current level", () => {

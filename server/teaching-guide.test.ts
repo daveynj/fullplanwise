@@ -98,7 +98,7 @@ describe("the class screen", () => {
   it("hides everything but the lesson on a class link", () => {
     expect(page).toMatch(/const showExtras = !classMode;/);
     for (const guarded of [
-      "<StudentMemoryNoteBanner", "<FreeLessonLicenceNote", "<RelatedPublicLessons",
+      "<StudentMemoryNoteBanner", "<FreeLessonUseRightsNote", "<RelatedPublicLessons",
     ]) {
       const i = page.indexOf(guarded);
       expect(page.slice(Math.max(0, i - 160), i)).toContain("showExtras");

@@ -5,7 +5,7 @@ import { tryDecodeLessonContent } from '@shared/lesson-content';
 import { CEFR_LEVEL_NAMES, lessonContentsParts, joinList, levelText, lessonPublicMetadata, publicLessonRemixHref } from '@shared/lesson-public-metadata';
 import { expressionItemsOf, withoutMarks } from '@shared/lesson-expressions';
 import { publicNav } from '@shared/marketing-pages';
-import { founderPerson, freeLessonLicence, freeLessonUseRights } from '@shared/site-facts';
+import { founderPerson, freeLessonUseRightsSection, freeLessonUseRights } from '@shared/site-facts';
 import { lessonStages, lessonTeaches, lessonDesign, lessonDifference, libraryDesign, freeLibraryTeachingGuide, freeLibraryFaq, soloLearnerAiGuide } from '@shared/lesson-pedagogy';
 import {
   PUBLIC_LESSON_TAGS,
@@ -533,7 +533,6 @@ export function buildLessonPageHtml(lesson: LessonForPrerender, sections: any[],
       ${lesson.isPublic && lesson.publicSlug && lesson.publicLevel ? `<p class="lp-print"><a href="${e(lessonQuestionsPath(lesson))}" rel="nofollow">Print just the discussion questions</a></p>` : ''}
       ${lessonDesignHtml(lesson.content)}
       ${sectionsHtml(sections, lesson.isPublic ? { imagesForLessonId: lesson.id } : {})}
-      ${lesson.isPublic ? `<p class="lp-licence"><strong>${e(freeLessonLicence.heading)}:</strong> ${e(freeLessonLicence.short)} <a href="${e(freeLessonLicence.path)}">What you can do with free lessons</a>.</p>` : ''}
     </article>
     ${relatedLessonsHtml(level, related, publicTags(lesson.tags)[0])}
     ${lesson.isPublic ? `<aside class="lp-cta lp-vocab"><h2>Help students remember these words beyond today's lesson.</h2><p>Mark lessons complete from a student's page to add their vocabulary to spaced-repetition flashcards and reuse earlier words in future lessons where they fit naturally (<a href="/compare/student-memory-proof">see a live 4-lesson example</a>).</p><p><a href="/auth?register=true&amp;source=vocab-cta">Try PlanWise ESL free</a></p></aside>` : ''}
@@ -726,8 +725,8 @@ async function prerenderLesson(template: string, id: number, preloaded?: unknown
       ...(label ? { about: label } : {}),
       audience: { '@type': 'EducationalAudience', educationalRole: 'teacher' },
       isAccessibleForFree: true,
-      license: `${BASE_URL}${freeLessonLicence.path}`,
-      usageInfo: `${BASE_URL}${freeLessonLicence.path}`,
+      license: `${BASE_URL}${freeLessonUseRightsSection.path}`,
+      usageInfo: `${BASE_URL}${freeLessonUseRightsSection.path}`,
       ...(published ? { datePublished: published } : {}),
       publisher: { '@type': 'Organization', name: 'PlanWise ESL', url: BASE_URL },
     });
@@ -932,14 +931,14 @@ export function buildLessonIndexHtml(
     </section>`;
     libraryReferenceHtml = `<p class="lp-meta"><a href="/try-a-lesson">For online tutors: try a lesson in one minute</a></p>
     ${guideHtml}
-    <section id="${e(freeLessonLicence.id)}">
-      <h2>${e(freeLessonLicence.heading)}</h2>
-      <p>${e(freeLessonLicence.text)}</p>
+    <section id="${e(freeLessonUseRightsSection.id)}">
+      <h2>${e(freeLessonUseRightsSection.heading)}</h2>
+      <p>${e(freeLessonUseRights)}</p>
     </section>
     ${soloAiHtml}
     ${faqHtml}`;
   } else {
-    libraryReferenceHtml = `<p class="lp-meta">Every lesson is free to open and teach with no login (<a href="/esl-lessons#how-to-teach-free-lessons">30- &amp; 60-minute teaching guide</a> &middot; <a href="${e(freeLessonLicence.path)}">free lesson licence</a> &middot; <a href="/esl-lessons#free-library-faq">FAQ</a> &middot; <a href="/try-a-lesson">Try a lesson in one minute</a>).</p>`;
+    libraryReferenceHtml = `<p class="lp-meta">Every lesson is free to open and teach with no login (<a href="/esl-lessons#how-to-teach-free-lessons">30- &amp; 60-minute teaching guide</a> &middot; <a href="${e(freeLessonUseRightsSection.path)}">how to use free lessons</a> &middot; <a href="/esl-lessons#free-library-faq">FAQ</a> &middot; <a href="/try-a-lesson">Try a lesson in one minute</a>).</p>`;
   }
 
   const breadcrumb = level && topic
