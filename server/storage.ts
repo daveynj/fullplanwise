@@ -36,6 +36,7 @@ import { lessonIndexNowPaths, notifyIndexNow } from "./indexnow";
 import { publicTagFingerprint, publicTagEditFingerprint, TagReviewConflict, type PublicTagSource } from "./public-lesson-tags";
 import { publicTags, type PublicLessonTag } from "@shared/public-lesson-tags";
 import { siteFacts } from "@shared/site-facts";
+import { lessonModification } from "./lesson-modification";
 import { SQL, eq, and, desc, count, or, ilike, gte, sql, inArray, ne, isNull } from "drizzle-orm";
 
 /** Whether a student may start making a lesson now (reserveStudentLessonJob). */
@@ -822,7 +823,7 @@ export class DatabaseStorage implements IStorage {
         }).from(lessons).where(eq(lessons.id, id));
         if (!current) throw new Error("Lesson not found");
         // URL fields are server-managed and immutable, including after unpublishing.
-        const { publicSlug: _slug, publicLevel: _level, ...rest } = lessonUpdate;
+        const { publicSlug: _slug, publicLevel: _level, contentModifiedAt: _date, ...rest } = lessonUpdate;
         const updates: Partial<Lesson> = rest;
         if ((updates.isPublic ?? current.isPublic) && !current.publicSlug) {
           const existing = await tx.select({ slug: lessons.publicSlug }).from(lessons);
@@ -832,7 +833,7 @@ export class DatabaseStorage implements IStorage {
           if (!/^[abc][12]$/.test(level)) throw new Error("Invalid public lesson level");
           updates.publicLevel = level;
         }
-        const [updated] = await tx.update(lessons).set(updates).where(eq(lessons.id, id)).returning();
+        const [updated] = await tx.update(lessons).set({ ...updates, ...lessonModification(updates) }).where(eq(lessons.id, id)).returning();
         return updated;
       });
     } catch (error) {
@@ -1299,6 +1300,7 @@ export class DatabaseStorage implements IStorage {
         publicSlug: lessons.publicSlug,
         publicLevel: lessons.publicLevel,
         createdAt: lessons.createdAt,
+        contentModifiedAt: lessons.contentModifiedAt,
       })
       .from(lessons)
       .where(and(...conditions))
@@ -1339,7 +1341,7 @@ export class DatabaseStorage implements IStorage {
       if (!row || !row.isPublic || publicTagEditFingerprint(row) !== approval.fingerprint) {
         throw new TagReviewConflict("This lesson or its tags changed, or it is no longer public. Review it again; nothing was saved.");
       }
-      await tx.update(lessons).set({ tags: approval.tags }).where(eq(lessons.id, approval.id));
+      await tx.update(lessons).set({ tags: approval.tags, ...lessonModification({ tags: approval.tags }) }).where(eq(lessons.id, approval.id));
     });
   }
 
@@ -1356,7 +1358,7 @@ export class DatabaseStorage implements IStorage {
         }
       }
       for (const approval of approvals) {
-        await tx.update(lessons).set({ tags: approval.tags }).where(eq(lessons.id, approval.id));
+        await tx.update(lessons).set({ tags: approval.tags, ...lessonModification({ tags: approval.tags }) }).where(eq(lessons.id, approval.id));
       }
       return approvals.length;
     });

@@ -121,6 +121,35 @@ beforeEach(async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
+describe("truthful sitemap dates", () => {
+  it("uses only known content edit dates and does not write on page or sitemap views", async () => {
+    const editedAt = new Date("2026-11-29T14:30:00Z");
+    const base = { isPublic: true, cefrLevel: "B1", publicSlug: "travel-plans", publicLevel: "b1",
+      createdAt: new Date("2025-01-01T00:00:00Z"), tags: ["travel"] };
+    const edited = lesson({ ...base, contentModifiedAt: editedAt });
+    const unknown = lesson({ ...base, id: 43, publicSlug: "unknown-date", contentModifiedAt: null });
+    const invalid = lesson({ ...base, id: 44, publicSlug: "bad-date", contentModifiedAt: "invalid" });
+    mockStorage.getPublicLessonSummaries.mockResolvedValue([edited, unknown, invalid]);
+    mockStorage.getLessonByPublicSlug.mockResolvedValue(edited);
+    const entry = (xml: string, path: string) =>
+      xml.split("<url>").find((part) => part.includes(`<loc>https://planwiseesl.com${path}</loc>`));
+
+    const first = await (await fetch(`${baseUrl}/sitemap.xml`)).text();
+    expect(entry(first, "/esl-lessons/b1/travel-plans")).toContain("<lastmod>2026-11-29</lastmod>");
+    expect(entry(first, "/esl-lessons/b1/unknown-date")).not.toContain("<lastmod>");
+    expect(entry(first, "/esl-lessons/b1/bad-date")).not.toContain("<lastmod>");
+    for (const path of ["/esl-lessons", "/esl-lessons/b1", "/esl-lessons/topics/travel", "/esl-lessons/b1/topics/travel"]) {
+      expect(entry(first, path)).toBeDefined();
+      expect(entry(first, path)).not.toContain("<lastmod>");
+    }
+    await fetch(`${baseUrl}/esl-lessons/b1/travel-plans`);
+    const second = await (await fetch(`${baseUrl}/sitemap.xml`)).text();
+    expect(second).toBe(first);
+    expect(edited.contentModifiedAt).toBe(editedAt);
+    expect(mockStorage.updateLesson).not.toHaveBeenCalled();
+  });
+});
+
 const lesson = (overrides: Record<string, unknown>) => ({
   id: 42,
   title: "Travel Plans",

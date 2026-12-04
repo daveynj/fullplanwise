@@ -3170,19 +3170,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const entries: Array<{ url: string; lastmod?: string }> = [];
 
       const blogDates = posts.map((p) => toDate(p.updatedAt) || toDate(p.publishDate));
-      const lessonDates = publicLessons.map((l) => toDate(l.createdAt));
 
       entries.push(...staticSitemapEntries());
       entries.push({ url: '/blog', lastmod: latest(blogDates) });
 
       if (publicLessons.length > 0) {
-        entries.push({ url: '/esl-lessons', lastmod: latest(lessonDates) });
+        // Max child dates miss removals and membership changes; omit until
+        // lesson collections have their own durable revision.
+        entries.push({ url: '/esl-lessons' });
         for (const level of ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']) {
           const inLevel = publicLessons.filter((l) => l.cefrLevel === level);
           if (inLevel.length > 0) {
             entries.push({
               url: `/esl-lessons/${level.toLowerCase()}`,
-              lastmod: latest(inLevel.map((l) => toDate(l.createdAt))),
             });
           }
         }
@@ -3191,13 +3191,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (inTag.length > 0) {
             entries.push({
               url: `/esl-lessons/topics/${tag}`,
-              lastmod: latest(inTag.map((l) => toDate(l.createdAt))),
             });
           }
         }
         for (const page of levelTopicPages(publicLessons)) {
-          const inPage = publicLessons.filter((l) => l.cefrLevel === page.level && publicTags(l.tags).includes(page.tag));
-          entries.push({ url: page.path, lastmod: latest(inPage.map((l) => toDate(l.createdAt))) });
+          entries.push({ url: page.path });
         }
       }
 
@@ -3216,7 +3214,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // speakwithdave.com (shared/cross-domain-canonical.ts) or that render zero
       // sections (and therefore serve noindex) are left out.
       for (const lesson of publicLessons.filter((l) => isSelfCanonicalLesson(l) && !emptyLessonIds.has(l.id))) {
-        entries.push({ url: lessonPath(lesson), lastmod: toDate(lesson.createdAt) });
+        entries.push({ url: lessonPath(lesson), lastmod: toDate(lesson.contentModifiedAt) });
       }
 
       let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';

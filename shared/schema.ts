@@ -130,6 +130,8 @@ export const lessons = pgTable("lessons", {
   publicCategory: text("public_category"), // Category for public library organization
   publicSlug: text("public_slug").unique("lessons_public_slug_unique"),
   publicLevel: text("public_level"), // Frozen at publication so later CEFR edits don't break shares
+  // Unknown for legacy lessons; never backfill from creation/import dates.
+  contentModifiedAt: timestamp("content_modified_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

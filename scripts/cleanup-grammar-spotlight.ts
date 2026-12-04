@@ -12,6 +12,7 @@ import { db } from "../server/db";
 import { lessons } from "../shared/schema";
 import { eq, isNotNull } from "drizzle-orm";
 import { validateGrammarSpotlightForStorage } from "../types/lessonContentTypes";
+import { lessonModification } from "../server/lesson-modification";
 
 const dryRun = process.argv.includes("--dry-run");
 
@@ -53,7 +54,7 @@ async function main() {
     if (!dryRun) {
       await db
         .update(lessons)
-        .set({ grammarSpotlight: next })
+        .set({ grammarSpotlight: next, ...lessonModification({ grammarSpotlight: next }) })
         .where(eq(lessons.id, row.id));
     }
   }

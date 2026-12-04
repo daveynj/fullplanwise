@@ -272,7 +272,7 @@ describe("sitemap and discovery files", () => {
     expect(urls).toContain("/conversation-questions/work");
     expect(urls).toContain("/conversation-questions/money");
     expect(urls).not.toContain("/conversation-questions/sport");
-    expect(entries.find((x) => x.url === "/conversation-questions/travel")?.lastmod).toBe("2026-03-01");
+    expect(entries.every((x) => x.lastmod === undefined)).toBe(true);
   });
 
   it("gives no entries, and does not throw, when lessons cannot be loaded", async () => {

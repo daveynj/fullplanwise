@@ -30,7 +30,7 @@ describe("guarded public tag persistence", () => {
     const row = { ...source, tags: ["travel"], isPublic: true };
     const tx = setup([row]);
     await storage.editReviewedPublicTags({ id: 7, fingerprint: publicTagEditFingerprint(row), tags: tags as PublicLessonTag[] });
-    expect(tx.write).toHaveBeenCalledWith({ tags });
+    expect(tx.write).toHaveBeenCalledWith({ tags, contentModifiedAt: expect.anything() });
     expect(Object.keys(tx.select.mock.calls[0][0])).toEqual(["id", "title", "cefrLevel", "publicReading", "tags", "isPublic"]);
   });
 
@@ -84,7 +84,7 @@ describe("guarded public tag persistence", () => {
   it("locks and checks the reviewed public source before writing tags only", async () => {
     const tx = setup([{ ...source, tags: [], isPublic: true }]);
     expect(await storage.applyReviewedPublicTags([approval])).toBe(1);
-    expect(tx.write).toHaveBeenCalledWith({ tags: ["travel"] });
+    expect(tx.write).toHaveBeenCalledWith({ tags: ["travel"], contentModifiedAt: expect.anything() });
     const columns = tx.select.mock.calls[0][0];
     expect(Object.keys(columns)).toEqual(["id", "title", "cefrLevel", "publicReading", "tags", "isPublic"]);
   });

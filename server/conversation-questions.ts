@@ -349,12 +349,6 @@ ${tags
   });
 }
 
-const toDate = (value: Date | string | null | undefined): string | undefined => {
-  if (!value) return undefined;
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? undefined : d.toISOString().split('T')[0];
-};
-
 /** Builds the hub, every topic page and the sitemap entries from public lessons. */
 export function buildConversationQuestionPages(lessons: readonly QuestionLesson[]): ConversationQuestionPages {
   const groups = groupByTopic(lessons);
@@ -366,16 +360,16 @@ export function buildConversationQuestionPages(lessons: readonly QuestionLesson[
       emptyLessonIds.add(lesson.id);
     }
   }
-  const latest = (items: LessonQuestions[]) =>
-    items.map((x) => toDate(x.lesson.createdAt)).filter((d): d is string => !!d).sort().pop();
+  // Creation dates cannot establish when questions or topic membership changed.
+  // Omit lastmod until these aggregate pages have a durable revision of their own.
   for (const tag of Object.keys(PUBLIC_LESSON_TAGS) as PublicLessonTag[]) {
     const items = groups.get(tag);
     if (!items?.length) continue;
     topics.set(tag, buildConversationQuestionsTopicHtml(tag, items, groups));
-    entries.push({ url: `${CONVERSATION_QUESTIONS_PATH}/${tag}`, lastmod: latest(items) });
+    entries.push({ url: `${CONVERSATION_QUESTIONS_PATH}/${tag}` });
   }
   if (topics.size) {
-    entries.unshift({ url: CONVERSATION_QUESTIONS_PATH, lastmod: latest([...groups.values()].flat()) });
+    entries.unshift({ url: CONVERSATION_QUESTIONS_PATH });
   }
   return { hub: buildConversationQuestionsHubHtml(groups), topics, entries, emptyLessonIds };
 }

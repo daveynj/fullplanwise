@@ -59,4 +59,22 @@ describe("immutable publication URLs", () => {
     await storage.updateLesson(42, { isShared: true });
     expect(tx.changes()).toEqual({ isShared: true });
   });
+
+  it("atomically records genuine public edits, never a caller-supplied date", async () => {
+    const tx = transaction({ title: "Travel", cefrLevel: "B1", isPublic: true, publicSlug: "travel" });
+    await storage.updateLesson(42, { title: "Travel again", contentModifiedAt: new Date("2099-01-01") });
+    expect(tx.changes().title).toBe("Travel again");
+    const query = new PgDialect().sqlToQuery(tx.changes().contentModifiedAt as any);
+    expect(query.sql).toContain('"lessons"."title" IS DISTINCT FROM $1');
+    expect(query.sql).toContain('THEN CURRENT_TIMESTAMP ELSE "lessons"."content_modified_at" END');
+    expect(query.params).toEqual(["Travel again"]);
+  });
+
+  it("leaves existing and unknown dates alone for private-only writes", async () => {
+    const tx = transaction({ title: "Travel", cefrLevel: "B1", isPublic: true, publicSlug: "travel" });
+    await storage.updateLesson(42, {
+      notes: "Private teacher note", studentId: 7, contentModifiedAt: new Date("2099-01-01"),
+    });
+    expect(tx.changes()).toEqual({ notes: "Private teacher note", studentId: 7 });
+  });
 });
