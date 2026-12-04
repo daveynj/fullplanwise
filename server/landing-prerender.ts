@@ -66,6 +66,7 @@ export function buildLandingPrerenderHtml(): string {
         <h3>${e(p.name)}</h3>
         <p>${e(p.description)}</p>
         <p class="lp-price">${e(p.price)}<span>${e(p.priceSuffix)}</span></p>
+        ${'yearlyNote' in p && p.yearlyNote ? `<p>${e(p.yearlyNote)}</p>` : ''}
         <ul>${list(p.features)}</ul>
         <a class="lp-btn" href="${e(p.ctaHref)}">${e(p.cta)}</a>
       </div>`,
@@ -328,6 +329,20 @@ export function buildLandingStructuredData(): string {
           price: siteFacts.priceValue,
           priceCurrency: siteFacts.currency,
           referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' },
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Unlimited Yearly',
+        price: siteFacts.yearlyPriceValue,
+        priceCurrency: siteFacts.currency,
+        description: `Unlimited Yearly plan (${siteFacts.yearlyPrice}/${siteFacts.yearlyPricePeriod}, ${siteFacts.yearlySavingsText}) with a ${trialText}`,
+        url: `${siteFacts.url}/pricing`,
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: siteFacts.yearlyPriceValue,
+          priceCurrency: siteFacts.currency,
+          referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'ANN' },
         },
       },
     ],

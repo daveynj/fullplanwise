@@ -35,6 +35,7 @@ const copyFiles = [
   "client/src/pages/students-page.tsx",
   "client/src/components/home/student-home.tsx",
   "client/src/components/lesson/student-lesson-finish.tsx",
+  "client/src/components/lesson/public-lesson-start.tsx",
   "client/src/components/lesson/teach-free-lesson.tsx",
   "client/src/components/student/student-form.tsx",
   "client/src/components/public-lesson-ctas.tsx",

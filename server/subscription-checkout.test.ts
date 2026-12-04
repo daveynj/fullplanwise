@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { checkoutTrialEnd, createGuardedCheckout, type CheckoutUser } from "./subscription-checkout";
+import { CHECKOUT_PRICES, CHECKOUT_PRICE_INTERVALS } from "./billing-config";
 
 const notFound = { code: "resource_missing", statusCode: 404 };
 const page = (data: any[] = [], has_more = false) => ({
@@ -250,5 +251,42 @@ describe("checkoutTrialEnd", () => {
     expect(checkoutTrialEnd(new Date("2026-12-03T11:00:00Z"), now)).toBeUndefined();
     expect(checkoutTrialEnd(new Date("2026-11-30T00:00:00Z"), now)).toBeUndefined();
     expect(checkoutTrialEnd(new Date("invalid"), now)).toBeUndefined();
+  });
+});
+
+describe("monthly and yearly Unlimited price config and checkout", () => {
+  it("configures both monthly and yearly Stripe prices with matching intervals", () => {
+    expect(CHECKOUT_PRICES).toEqual({
+      price_unlimited_monthly: "price_1Timp4Bnt8Mku7BYBMYUVYrF",
+      price_unlimited_yearly: "price_1Ui67qBnt8Mku7BYONzrByJd",
+    });
+    expect(CHECKOUT_PRICE_INTERVALS).toEqual({
+      price_unlimited_monthly: "month",
+      price_unlimited_yearly: "year",
+    });
+  });
+
+  it.each([
+    ["unlimited_monthly", CHECKOUT_PRICES.price_unlimited_monthly],
+    ["unlimited_yearly", CHECKOUT_PRICES.price_unlimited_yearly],
+  ])("allows promotion codes (e.g. FOUNDER) and applies trial_end for %s", async (planId, stripePriceId) => {
+    const freeUntil = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+    await expect(createGuardedCheckout(
+      user,
+      [primary, legacy] as any,
+      { planId, priceId: stripePriceId, baseUrl: "https://app.example", freeUntil },
+      save,
+    )).resolves.toMatchObject({ sessionId: "cs_new" });
+
+    const [params] = primary.checkout.sessions.create.mock.calls[0];
+    expect(params.line_items).toEqual([{ price: stripePriceId, quantity: 1 }]);
+    expect(params.allow_promotion_codes).toBe(true);
+    expect(params.mode).toBe("subscription");
+    expect(params.success_url).toBe(`https://app.example/subscription-success?session_id={CHECKOUT_SESSION_ID}&plan=${planId}`);
+    expect(params.metadata).toEqual({ userId: "7", planId });
+    expect(params.subscription_data).toEqual({
+      metadata: { userId: "7", planId },
+      trial_end: Math.floor(freeUntil.getTime() / 1000),
+    });
   });
 });

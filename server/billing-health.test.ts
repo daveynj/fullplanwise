@@ -9,14 +9,21 @@ import {
 } from "./billing-health";
 import { CHECKOUT_PRICES, LEGACY_STRIPE_ACCOUNT_ID } from "./billing-config";
 
+function mockPrice(id: string) {
+  return {
+    active: true,
+    livemode: true,
+    type: "recurring",
+    recurring: { interval: id === CHECKOUT_PRICES.price_unlimited_yearly ? "year" : "month" },
+    product: { active: true },
+  };
+}
+
 function client() {
   return {
     accounts: { retrieve: vi.fn().mockResolvedValue({ id: LEGACY_STRIPE_ACCOUNT_ID }) },
     prices: {
-      retrieve: vi.fn().mockResolvedValue({
-        active: true, livemode: true, type: "recurring",
-        recurring: { interval: "month" }, product: { active: true },
-      }),
+      retrieve: vi.fn().mockImplementation(async (id: string) => mockPrice(id)),
     },
   };
 }
@@ -43,6 +50,9 @@ describe("read-only billing health", () => {
     expect(f.primary.prices.retrieve).toHaveBeenCalledWith(
       CHECKOUT_PRICES.price_unlimited_monthly, { expand: ["product"] },
     );
+    expect(f.primary.prices.retrieve).toHaveBeenCalledWith(
+      CHECKOUT_PRICES.price_unlimited_yearly, { expand: ["product"] },
+    );
     expect(f.legacy.prices.retrieve).not.toHaveBeenCalled();
   });
 
@@ -64,11 +74,9 @@ describe("read-only billing health", () => {
 
   it("classifies a credential revoked during price retrieval as authentication failure", async () => {
     const f = fixture();
-    f.primary.prices.retrieve.mockRejectedValue({ statusCode: 401 });
+    f.primary.prices.retrieve.mockRejectedValueOnce({ statusCode: 401 });
     expect((await f.monitor.check()).accounts[0].status).toBe("invalid_credentials");
-    f.primary.prices.retrieve.mockResolvedValue({
-      active: true, livemode: true, type: "recurring", recurring: { interval: "month" }, product: { active: true },
-    });
+    f.primary.prices.retrieve.mockImplementation(async (id: string) => mockPrice(id));
     f.advance();
     expect((await f.monitor.check()).healthy).toBe(true);
   });
@@ -101,12 +109,23 @@ describe("read-only billing health", () => {
     { product: { deleted: true } },
     { product: { active: false } },
     { product: "prod_unexpanded" },
-  ])("rejects unusable prices or products: %j", async (override) => {
+  ])("rejects unusable monthly prices or products: %j", async (override) => {
     const f = fixture();
-    f.primary.prices.retrieve.mockResolvedValue({
-      active: true, livemode: true, type: "recurring", recurring: { interval: "month" },
-      product: { active: true }, ...override,
-    });
+    f.primary.prices.retrieve.mockImplementation(async (id: string) => (
+      id === CHECKOUT_PRICES.price_unlimited_monthly
+        ? { ...mockPrice(id), ...override }
+        : mockPrice(id)
+    ));
+    expect((await f.monitor.check()).accounts[0].status).toBe("price_invalid");
+  });
+
+  it("rejects a yearly checkout price whose Stripe interval is not year", async () => {
+    const f = fixture();
+    f.primary.prices.retrieve.mockImplementation(async (id: string) => (
+      id === CHECKOUT_PRICES.price_unlimited_yearly
+        ? { ...mockPrice(id), recurring: { interval: "month" } }
+        : mockPrice(id)
+    ));
     expect((await f.monitor.check()).accounts[0].status).toBe("price_invalid");
   });
 

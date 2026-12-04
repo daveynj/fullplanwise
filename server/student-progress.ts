@@ -198,3 +198,22 @@ export async function getStudentProgress(teacherId: number, now: Date = new Date
   );
   return shapeStudentProgress(rows, practice);
 }
+
+/**
+ * Up to STILL_LEARNING_SHOWN words for one student that are due for practice
+ * and have been marked "Not yet" at least once, using the same ranking as
+ * getStudentProgress.
+ */
+export async function stillLearningWordsFor(studentId: number, now: Date = new Date()): Promise<string[]> {
+  const due = await db.execute(sql`
+    SELECT v.student_id, v.word, v.practice_level,
+      (SELECT count(*)::int FROM student_practice_log pl
+        WHERE pl.student_id = v.student_id AND pl.vocabulary_id = v.id AND pl.result = 'again') AS again_count
+    FROM student_vocabulary v
+    WHERE v.student_id = ${studentId}
+      AND v.last_practised_at IS NOT NULL
+      AND v.next_practice_at IS NOT NULL AND v.next_practice_at <= ${now}
+  `);
+  const summary = summarisePractice([studentId], [], due.rows as unknown as DueWordRow[], now).get(studentId);
+  return summary?.stillLearning ?? [];
+}

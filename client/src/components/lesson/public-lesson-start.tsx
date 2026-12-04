@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowRight, MessageCircle, Play, Printer, Sparkles } from 'lucide-react';
+import { ArrowRight, MessageCircle, Play, Printer, Sparkles, X } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
 import { lessonStages, lessonDesign } from '@shared/lesson-pedagogy';
 import { tryDecodeLessonContent } from '@shared/lesson-content';
@@ -33,7 +33,7 @@ interface PublicLessonStartProps {
   onStart: () => void;
   /** The lesson's main theme on the "conversation questions" pages, e.g. /conversation-questions/travel. */
   topicQuestions?: TopicQuestionsLink | null;
-  /** The main action: give this lesson to a student (components/lesson/teach-free-lesson.tsx). "Make it for my student" becomes a text link. */
+  /** The main action: save this free lesson to a student (components/lesson/teach-free-lesson.tsx). */
   teach?: ReactNode;
 }
 
@@ -57,11 +57,11 @@ function TopicQuestionsAnchor({ link, params, location, light = false }: { link:
 /**
  * The one panel a visitor sees between a free lesson's title and its first
  * section: what the lesson contains, a clear way in ("Start the lesson"),
- * and the two next steps (make it for a student, print the questions).
- * Replaces three stacked banners, so the lesson itself starts higher up.
+ * the free "Save to my student" box for regular students, and print/topic links.
  */
 export function PublicLessonStart({ lessonId, level, content, remixHref, questionsHref, tutorLink, onStart, topicQuestions, teach }: PublicLessonStartProps) {
   const facts = publicLessonFacts(content);
+  const wordCount = facts.words > 0 ? facts.words : 5;
   const stages = lessonStages(content);
   const params = { lesson_id: lessonId, cefr_level: level };
   const remixRel = remixHref.startsWith('/auth') ? 'nofollow' : undefined;
@@ -99,8 +99,7 @@ export function PublicLessonStart({ lessonId, level, content, remixHref, questio
         >
           <Play className="h-4 w-4" aria-hidden="true" /> Start the lesson
         </button>
-        {/* One main action: give this lesson to a student (their next lesson builds on it). */}
-        {teach ?? (
+        {!teach && (
           <a
             href={remixHref}
             rel={remixRel}
@@ -125,19 +124,37 @@ export function PublicLessonStart({ lessonId, level, content, remixHref, questio
       </div>
 
       {teach ? (
-        <p className="mt-3 text-sm text-slate-600">
-          After class, press “We did this”: the lesson’s words join your student’s list and their next lesson builds on them.{' '}
-          <a
-            href={remixHref}
-            rel={remixRel}
-            onClick={() => trackEvent('public_lesson_remix_clicked', { ...params, location: 'start' })}
-            className="font-semibold text-brand-navy underline decoration-brand-yellow decoration-2 underline-offset-2"
-            data-testid="public-lesson-remix-link"
+        <>
+          <div
+            className="mt-3 sm:mt-4 rounded-xl border border-brand-yellow/70 bg-amber-50/70 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+            data-testid="save-to-student-box"
           >
-            Or make a new lesson on this topic
-          </a>
-          <span className="hidden sm:inline">: type their first name, pick their level and a topic.</span>
-        </p>
+            <div className="min-w-0">
+              <h2 className="font-nunito text-base font-bold text-brand-navy">
+                Teaching this to a regular?
+              </h2>
+              <p className="mt-0.5 text-sm text-slate-700">
+                Save it to their profile, free. After class, press &apos;We did this&apos; and their {wordCount} words are remembered.
+              </p>
+            </div>
+            <div className="shrink-0">
+              {teach}
+            </div>
+          </div>
+
+          <p className="mt-3 text-sm text-slate-600">
+            <a
+              href={remixHref}
+              rel={remixRel}
+              onClick={() => trackEvent('public_lesson_remix_clicked', { ...params, location: 'start' })}
+              className="font-semibold text-brand-navy underline decoration-brand-yellow decoration-2 underline-offset-2"
+              data-testid="public-lesson-remix-link"
+            >
+              Or make a new lesson on this topic
+            </a>
+            <span className="hidden sm:inline">: type their first name, pick their level and a topic.</span>
+          </p>
+        </>
       ) : (
         <p className="mt-3 hidden text-sm text-slate-600 sm:block">
           Make a lesson like this for your own student: type their first name, pick their level and a topic. PlanWise ESL remembers the words they learn.
@@ -174,6 +191,63 @@ export function PublicLessonStart({ lessonId, level, content, remixHref, questio
         </span>
       </div>
     </section>
+  );
+}
+
+/** Shown near the discussion or quiz section on public library lessons only. */
+export function SaveToStudentNudge({ wordCount, teach }: { wordCount: number; teach: ReactNode }) {
+  const count = wordCount > 0 ? wordCount : 5;
+  return (
+    <aside
+      aria-label="Save words to your student's flashcards"
+      className="mt-6 rounded-xl border border-brand-yellow/70 bg-amber-50/70 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-base leading-normal print:hidden"
+      data-testid="save-to-student-nudge"
+    >
+      <p className="text-sm sm:text-base font-medium text-brand-navy">
+        Taught this? Save these {count} words to your student&apos;s flashcards.
+      </p>
+      <div className="shrink-0">
+        {teach}
+      </div>
+    </aside>
+  );
+}
+
+/** Non-blocking offer shown on public library lessons after clicking "Word sheet (PDF)". */
+export function WordSheetStudentOffer({ wordCount, teach, onDismiss }: { wordCount: number; teach: ReactNode; onDismiss: () => void }) {
+  const count = wordCount > 0 ? wordCount : 5;
+  return (
+    <aside
+      aria-label="Student page offer"
+      className="max-w-4xl mx-auto mb-4 rounded-xl border border-blue-200 bg-blue-50/80 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 print:hidden"
+      data-testid="word-sheet-student-offer"
+    >
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-brand-navy">
+          Word sheet downloading — want your student to have their own page too?
+        </p>
+        <p className="mt-0.5 text-sm text-slate-700">
+          Save this lesson to their profile, free, so these {count} words, flashcards and the word sheet stay on their page.{' '}
+          <a
+            href="/student-experience"
+            className="font-semibold text-brand-navy underline decoration-brand-yellow decoration-2 underline-offset-2"
+          >
+            See a sample student page
+          </a>
+        </p>
+      </div>
+      <div className="flex items-center gap-2 shrink-0">
+        {teach}
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label="Dismiss"
+          className="rounded-full p-1.5 text-slate-500 hover:bg-blue-100 hover:text-brand-navy"
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+    </aside>
   );
 }
 

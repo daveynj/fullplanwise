@@ -118,6 +118,40 @@ describe("lesson ready", () => {
     expect(back.textContent).toContain("contract");
   });
 
+  it("shows still-learning flashcard words that appear in today's reading, or notes when none appear", async () => {
+    renderReady({
+      studentName: "Maria",
+      earlierWords: 12,
+      reusedInReading: ["homesick"],
+      earlierWordList: ["homesick", "contract"],
+      stillLearningInReading: ["homesick"],
+      stillLearning: ["homesick", "passport"],
+    });
+    const fromFlashcards = await screen.findByTestId("still-learning-in-reading");
+    expect(fromFlashcards.textContent).toContain("Words Maria is still practising");
+    expect(fromFlashcards.textContent).toContain("Marked ‘Not yet’ in flashcards. These appear in today’s reading:");
+    expect(fromFlashcards.textContent).toContain("homesick");
+    expect(fromFlashcards.textContent).not.toContain("passport");
+    expect(fromFlashcards.textContent?.toLowerCase()).not.toContain("automatically");
+    expect(screen.queryByTestId("still-learning-words")).toBeNull();
+    cleanup();
+
+    renderReady({
+      studentName: "Maria",
+      earlierWords: 12,
+      reusedInReading: [],
+      earlierWordList: ["passport"],
+      stillLearningInReading: [],
+      stillLearning: ["passport"],
+    });
+    const practising = await screen.findByTestId("still-learning-words");
+    expect(practising.textContent).toContain("Words Maria is still practising");
+    expect(practising.textContent).toContain("Marked ‘Not yet’ in flashcards. None of them appear in today’s reading.");
+    expect(practising.textContent).toContain("passport");
+    expect(practising.textContent?.toLowerCase()).not.toContain("automatically");
+    expect(screen.queryByTestId("still-learning-in-reading")).toBeNull();
+  });
+
   it("copies the class link that opens without an account, with today's route", async () => {
     const writeText = vi.fn(async () => {});
     Object.assign(navigator, { clipboard: { writeText } });
@@ -134,9 +168,42 @@ describe("lesson ready", () => {
     expect(await screen.findByRole("button", { name: "Link copied" })).toBeTruthy();
   });
 
-  it("links to the presenter", () => {
+  it("shows 30, 45 and 60 minute class lengths that update the presenter link and class link", async () => {
+    const writeText = vi.fn(async () => {});
+    Object.assign(navigator, { clipboard: { writeText } });
+    api.apiRequest.mockResolvedValue({ json: async () => ({ shareUrl: "/lessons/300" }) });
+
     renderReady(null, { lesson: { ...lesson, studentId: null } });
-    expect(screen.getByRole("link", { name: "Open your presenter" }).getAttribute("href")).toBe("/teach/300");
+    const picker = screen.getByTestId("class-length-picker");
+    expect(picker.textContent).toContain("How long is your class? Pick a class length; you can change it any time.");
+    expect(picker.textContent).not.toMatch(/\broute\b/i);
+
+    const btn30 = screen.getByRole("button", { name: /30 min/i });
+    const btn45 = screen.getByRole("button", { name: /45 min/i });
+    const btn60 = screen.getByRole("button", { name: /60 min/i });
+    expect(btn30.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByRole("button", { name: /15 min/i })).toBeNull();
+
+    const presenterLink = screen.getByRole("link", { name: "Open your presenter (30 min)" });
+    expect(presenterLink.getAttribute("href")).toBe("/teach/300?length=30");
+    expect(presenterLink.className).toContain("min-h-11");
+
+    // Pick 45 min: presenter link updates and Copy the class link uses the 45-minute stages (which include vocabulary).
+    fireEvent.click(btn45);
+    expect(btn45.getAttribute("aria-pressed")).toBe("true");
+    const updatedPresenter = screen.getByRole("link", { name: "Open your presenter (45 min)" });
+    expect(updatedPresenter.getAttribute("href")).toBe("/teach/300?length=45");
+
+    fireEvent.click(screen.getByRole("button", { name: "Copy the class link" }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    const copied45 = new URL((writeText.mock.calls as unknown as string[][])[0][0]);
+    expect(copied45.searchParams.get("stages")?.split(",")).toContain("vocabulary");
+    expect(api.trackEvent).toHaveBeenCalledWith("class_link_copied", { from: "lesson_ready", class_length: 45 });
+
+    // Switching to 60 min resets the copied label and updates the presenter link.
+    fireEvent.click(btn60);
+    expect(screen.getByRole("link", { name: "Open your presenter (60 min)" }).getAttribute("href")).toBe("/teach/300?length=60");
+    expect(screen.getByRole("button", { name: "Copy the class link" })).toBeTruthy();
   });
 
   it("explains the memory when the lesson isn't for a student", () => {
