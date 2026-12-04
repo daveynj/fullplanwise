@@ -41,16 +41,16 @@ const facts: Record<string, string> = {
 };
 
 /** Fills the {{...}} placeholders in every string of a value. */
-function fill<T>(value: T): T {
+function fill(value: unknown): any {
   if (typeof value === 'string') {
     return value.replace(/\{\{(\w+)\}\}/g, (_m, key: string) => {
       if (!(key in facts)) throw new Error(`Unknown site fact {{${key}}} in an answer page`);
       return facts[key];
-    }) as T;
+    });
   }
-  if (Array.isArray(value)) return value.map(fill) as T;
+  if (Array.isArray(value)) return value.map(fill);
   if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fill(v)])) as T;
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fill(v)]));
   }
   return value;
 }
@@ -58,7 +58,7 @@ function fill<T>(value: T): T {
 const byline = { author: siteFacts.brand, published: ANSWER_PAGES_DATE };
 
 export const answerPages: MarketingPage[] = answerPageData.map((entry) => {
-  const data = fill(entry);
+  const data = fill(entry) as AnswerPageData;
   return {
     ...data,
     eyebrow: 'Guide',

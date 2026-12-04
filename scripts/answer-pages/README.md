@@ -37,8 +37,8 @@ data; any other numbered list is shown as a list only.
 **Question, word for word as shown?**
 Answer on the next line.
 
-## Claims to check
-Everything from here down is dropped. It is never published.
+## Review notes (private, never published)
+Everything from here down is dropped. It is never published. (Older drafts that use a claims-table heading are dropped the same way.)
 ```
 
 The script turns `https://planwiseesl.com/...` links into site paths and

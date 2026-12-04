@@ -106,7 +106,7 @@ function buildSections(heading, blocks) {
 const HOW_TO = /^how to |\bsteps?\b|\broutine\b|step by step/i;
 
 export function parseDraft(markdown) {
-  const text = markdown.replace(/\r\n/g, '\n').split(/\n## Claims to check/)[0];
+  const text = markdown.replace(/\r\n/g, '\n').split(/\n## (?:Review notes \(private, never published\)|Claims\s+to\s+check)/)[0];
   const lines = text.split('\n');
   const title = (lines.find((l) => l.startsWith('# ')) || '').slice(2).trim();
   const slug = (text.match(/\*\*Slug:\*\*\s*`([^`]+)`/) || [])[1];

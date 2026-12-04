@@ -50,7 +50,7 @@ const template = readFileSync("client/index.html", "utf8");
 function visibleText(html: string): string {
   return html
     .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ")
-    .replace(/</(p|li|h[1-6]|th|td|tr|section|div|ol|ul|table|thead|tbody|header|nav|aside|article|main)>/g, " ")
+    .replace(/<\/(p|li|h[1-6]|th|td|tr|section|div|ol|ul|table|thead|tbody|header|nav|aside|article|main)>/g, " ")
     .replace(/<[^>]+>/g, "")
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
@@ -79,7 +79,7 @@ describe("answer guides: set and wording", () => {
     for (const pattern of [/lesson planner/i, /plan lessons/i, /automatically/i, /forever/i, /without ever repeating/i, /recycl/i, /lesson[- ]planning tool/i]) {
       expect(text, `${slug}: ${pattern}`).not.toMatch(pattern);
     }
-    expect(text).not.toMatch(/claims to check/i);
+    expect(text).not.toMatch(/claims\s+to\s+check/i);
     expect(text).not.toContain("{{");
   });
 

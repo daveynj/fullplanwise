@@ -649,7 +649,7 @@ export const answerPageData: AnswerPageData[] =
       {
         "heading": "A note on the words people search",
         "paragraphs": [
-          "Tutors often search \"lesson plan generator\", and that is fine. What most tutors actually need is not a plan to turn into a lesson later but a finished lesson they can open and teach. This page uses \"ready-to-teach lesson\" for that reason."
+          "The phrase \"lesson plan generator\" is a common search term, and that is fine. A finished lesson you can open and teach is often more useful than a plan to turn into a lesson later. This page uses \"ready-to-teach lesson\" for that reason."
         ]
       },
       {
@@ -673,7 +673,7 @@ export const answerPageData: AnswerPageData[] =
             ],
             [
               "Adult, conversation-first content",
-              "Many tools lean towards children or grammar",
+              "Check the questions suit adults",
               "Check the discussion questions: would a 40-year-old professional answer them?"
             ],
             [
@@ -688,7 +688,7 @@ export const answerPageData: AnswerPageData[] =
             ],
             [
               "Fits laptop and screen-sharing",
-              "Most tutors teach this way",
+              "Check it fits your teaching screen",
               "Open it on your own teaching screen"
             ]
           ]
@@ -1242,9 +1242,9 @@ export const answerPageData: AnswerPageData[] =
     ],
     "sections": [
       {
-        "heading": "Already on the site",
+        "heading": "Related reading",
         "paragraphs": [
-          "The site already covers how to turn a trial into regular bookings. Read [how to run a Preply trial lesson that converts](/blog/how-to-run-preply-trial-lesson-that-converts) and the [Preply tutors](/for/preply-tutors) page. This page covers the preparation: the ten minutes before."
+          "For how to turn a trial into regular bookings, read [how to run a Preply trial lesson that converts](/blog/how-to-run-preply-trial-lesson-that-converts) and the [Preply tutors](/for/preply-tutors) page."
         ]
       },
       {
@@ -1290,7 +1290,7 @@ export const answerPageData: AnswerPageData[] =
       {
         "heading": "How a tool can help",
         "paragraphs": [
-          "When a trial is booked at short notice, PlanWise ESL can do steps 3 and 4 for you: type the student's first name, level and topic and a ready-to-teach lesson is ready in {{generationTime}}. Read it before class and check the level yourself. A free library lesson costs nothing; making a custom lesson needs Unlimited after 10 December 2026, which is {{price}} a month or {{yearlyPrice}} a year with a {{trial}} for new accounts ([pricing](/pricing)). That free trial is for your account, not your student's trial class."
+          "When a trial is booked at short notice, PlanWise ESL can do the topic and the questions for you: type the student's first name, level and topic and a ready-to-teach lesson is ready in {{generationTime}}. Read it before class and check the level yourself. A free library lesson costs nothing; making a custom lesson needs Unlimited after 10 December 2026, which is {{price}} a month or {{yearlyPrice}} a year with a {{trial}} for new accounts ([pricing](/pricing)). That free trial is for your account, not your student's trial class."
         ]
       }
     ],
