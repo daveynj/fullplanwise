@@ -25,6 +25,7 @@ import { LessonReady, nextTopicIdeas } from "@/components/lesson/lesson-ready";
 import { buildLessonRequest } from "@/components/lesson/lesson-request";
 import { waitProgress, HOW_THE_CLASS_RUNS } from "@/components/shared/loading-overlay";
 import { earlierWordsInReading, markWords } from "@shared/lesson-words";
+import { FOUNDER_WALKTHROUGH_CALL_URL } from "@shared/site-facts";
 
 const content = {
   sections: [
@@ -217,6 +218,17 @@ describe("lesson ready", () => {
     expect(status.textContent).toMatch(/share your screen/i);
     expect(status.textContent).toMatch(/optional/i);
     expect(status.textContent).toMatch(/control the pace/i);
+  });
+
+  it("shows the secondary founder walkthrough call link using the shared constant", async () => {
+    renderReady({ studentName: "Maria", earlierWords: 0, reusedInReading: [], earlierWordList: [] });
+    const container = await screen.findByTestId("founder-walkthrough-link");
+    expect(container.textContent).toBe("Want help making your student's next lesson? Book a 15-minute call with Dave.");
+    expect(container.className).toContain("print:hidden");
+    const link = screen.getByRole("link", { name: "Book a 15-minute call with Dave." });
+    expect(link.getAttribute("href")).toBe(FOUNDER_WALKTHROUGH_CALL_URL);
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener");
   });
 });
 

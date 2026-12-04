@@ -18,6 +18,7 @@ import {
   teachPath,
 } from "@shared/teaching-guide";
 import { isLibraryCopy, SUBSCRIBE_PATH } from "@shared/library-teach";
+import { FOUNDER_WALKTHROUGH_CALL_URL } from "@shared/site-facts";
 import { rememberReadyShown } from "@/components/coach/coach-memory";
 import { AddNextStudentPanel } from "@/components/lesson/add-next-student-panel";
 
@@ -358,6 +359,18 @@ export function LessonReady({ lesson, onMakeNext, canMakeNext, freeLessonsLeft, 
           >
             {forStudent && name ? `Make another lesson for ${name}` : "Make another lesson"}
           </Link>
+        </p>
+
+        <p className="text-xs font-normal text-gray-600 print:hidden" data-testid="founder-walkthrough-link">
+          Want help making your student's next lesson?{" "}
+          <a
+            href={FOUNDER_WALKTHROUGH_CALL_URL}
+            target="_blank"
+            rel="noopener"
+            className="text-brand-navy underline underline-offset-2 hover:text-brand-navy/80"
+          >
+            Book a 15-minute call with Dave.
+          </a>
         </p>
       </section>
 
