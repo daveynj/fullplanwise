@@ -5,6 +5,10 @@ import { tryDecodeLessonContent } from '@shared/lesson-content';
 import { CEFR_LEVEL_NAMES, lessonContentsParts, joinList, levelText, lessonPublicMetadata, publicLessonRemixHref } from '@shared/lesson-public-metadata';
 import { expressionItemsOf, withoutMarks } from '@shared/lesson-expressions';
 import { publicNav } from '@shared/marketing-pages';
+import {
+  wordSheetLinkText, wordSheetPdfPath, wordSheetHtmlPath, wordSheetWordCount, wordSheetSentence, wordSheetHtmlSentence,
+  wordSheetSummaryClause, wordSheetPdfLabel, wordSheetHtmlLabel,
+} from '@shared/word-sheet';
 import { founderPerson, freeLessonUseRightsSection, freeLessonUseRights } from '@shared/site-facts';
 import { lessonStages, lessonTeaches, lessonDesign, lessonDifference, libraryDesign, freeLibraryTeachingGuide, freeLibraryFaq, soloLearnerAiGuide } from '@shared/lesson-pedagogy';
 import {
@@ -459,8 +463,20 @@ function aboutLesson(lesson: LessonForPrerender, sections: any[]): string {
   if (minutes) sentences.push(`It takes about ${minutes} minutes.`);
   if (parts.length) sentences.push(`It includes ${joinList(parts)}.`);
   sentences.push('Suits one-to-one or small-group online classes.');
-  sentences.push('Free to open and teach with no login, and it prints as a PDF.');
+  sentences.push(`Free to open and teach with no login, and ${wordSheetSummaryClause}.`);
   return sentences.join(' ');
+}
+
+/** Public lessons only: a plain link to the free word sheet (the React page shows the same words). */
+function wordSheetHtml(lesson: LessonForPrerender, sections: any[]): string {
+  if (!lesson.isPublic) return '';
+  const count = wordSheetWordCount({ sections });
+  if (!count) return '';
+  return `<section class="lp-word-sheet" aria-labelledby="lp-word-sheet-heading">
+        <h2 id="lp-word-sheet-heading">${e(wordSheetLinkText)}</h2>
+        <p><a href="${e(wordSheetPdfPath(lesson.id))}">${e(wordSheetPdfLabel)}</a> &middot; <a href="${e(wordSheetHtmlPath(lesson.id))}">${e(wordSheetHtmlLabel)}</a></p>
+        <p>${e(wordSheetSentence(count))} ${e(wordSheetHtmlSentence)}</p>
+      </section>`;
 }
 
 /** "How this lesson is built": the purpose of each stage this lesson has (shared with the React page). */
@@ -531,6 +547,7 @@ export function buildLessonPageHtml(lesson: LessonForPrerender, sections: any[],
       ${lesson.isPublic ? `<p class="lp-use-rights">${e(freeLessonUseRights)}</p>` : ''}
       ${lesson.isPublic ? `<aside class="lp-cta lp-remix"><p>Teaching <strong>${e(lesson.title)}</strong> to one student? Make a lesson like this for your own student: type their first name, pick their level and a topic. PlanWise ESL remembers the words they learn.</p><p><a href="${e(publicLessonRemixHref(lesson.title, level, false))}" rel="nofollow">Make this lesson for your student</a></p></aside>` : ''}
       ${lesson.isPublic && lesson.publicSlug && lesson.publicLevel ? `<p class="lp-print"><a href="${e(lessonQuestionsPath(lesson))}" rel="nofollow">Print just the discussion questions</a></p>` : ''}
+      ${wordSheetHtml(lesson, sections)}
       ${lessonDesignHtml(lesson.content)}
       ${sectionsHtml(sections, lesson.isPublic ? { imagesForLessonId: lesson.id } : {})}
     </article>
@@ -938,7 +955,7 @@ export function buildLessonIndexHtml(
     ${soloAiHtml}
     ${faqHtml}`;
   } else {
-    libraryReferenceHtml = `<p class="lp-meta">Every lesson is free to open and teach with no login (<a href="/esl-lessons#how-to-teach-free-lessons">30- &amp; 60-minute teaching guide</a> &middot; <a href="${e(freeLessonUseRightsSection.path)}">how to use free lessons</a> &middot; <a href="/esl-lessons#free-library-faq">FAQ</a> &middot; <a href="/try-a-lesson">Try a lesson in one minute</a>).</p>`;
+    libraryReferenceHtml = `<p class="lp-meta">Every lesson is free to open and teach with no login, and a printable PDF word sheet is included (<a href="/esl-lessons#how-to-teach-free-lessons">30- &amp; 60-minute teaching guide</a> &middot; <a href="${e(freeLessonUseRightsSection.path)}">how to use free lessons</a> &middot; <a href="/esl-lessons#free-library-faq">FAQ</a> &middot; <a href="/try-a-lesson">Try a lesson in one minute</a>).</p>`;
   }
 
   const breadcrumb = level && topic

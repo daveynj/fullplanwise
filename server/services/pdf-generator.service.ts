@@ -40,6 +40,8 @@ interface LessonData {
 export interface WordSheetOptions {
   /** Adds a "Print or save as PDF" button (hidden when printing) to the HTML sheet. */
   printButton?: boolean;
+  /** A use-rights line shown in the footer (free library lessons only). */
+  useRights?: string;
 }
 
 export const WORD_SHEET_LINK = 'https://planwiseesl.com/?utm_source=word_sheet';
@@ -627,6 +629,7 @@ export class PDFGeneratorService {
               <div class="generation-info">
                 <a href="${WORD_SHEET_LINK}" target="_blank" rel="noopener noreferrer" style="color: #6B7280; text-decoration: none;">Made with PlanWise ESL</a>
               </div>
+              ${options.useRights ? `<div class="use-rights" style="margin-top: 6px; color: #6B7280; font-size: 12px;">${escapeHtml(options.useRights)}</div>` : ''}
             </div>
           </div>
         </body>

@@ -17,6 +17,7 @@ import { addLessonPictures, lessonModelFor, studentHistoryForTeacher, writeLesso
 import { recordKnownWordCheck } from "./known-word-checks";
 import { testImageGeneration } from "./services/image-generation.service";
 import { toPublicLessonView } from "./public-lesson-view";
+import { applyWordSheetHeaders } from "./word-sheet-headers";
 import { PUBLIC_LESSON_TAGS, isPublicLessonTag, publicTags } from "@shared/public-lesson-tags";
 import { hasLevelTopicPage, levelTopicCounts, levelTopicPages, parseLevelTopicPath } from "@shared/library-browse";
 import { registerPublicLessonTagRoutes } from "./public-lesson-tag-routes";
@@ -88,7 +89,7 @@ import { ensureUserSignupDate } from './user-signup-date-schema';
 import { getActivationReport } from './activation-funnel';
 import { getScoreboard, scoreboardTokenMatches } from './scoreboard';
 import { ensureSignupSourceColumns } from './signup-source-schema';
-import { siteFacts } from '@shared/site-facts';
+import { siteFacts, freeLessonUseRights } from '@shared/site-facts';
 
 // In-memory job store for async lesson generation
 type LessonJobStatus = 'pending' | 'complete' | 'error';
@@ -1761,7 +1762,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (req.query.format === 'html') {
         // Generate HTML document
         const pdfService = await getPdfGeneratorService();
-        const htmlContent = await pdfService.generateVocabularyReviewHTML(lessonData, { printButton: true });
+        const htmlContent = await pdfService.generateVocabularyReviewHTML(lessonData, {
+          printButton: true,
+          ...(lesson.isPublic ? { useRights: freeLessonUseRights } : {}),
+        });
+        applyWordSheetHeaders(res, lesson);
 
         // Set headers for HTML download
         const htmlFilename = `vocabulary-review-${lesson.title.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase()}.html`;
@@ -1781,6 +1786,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
       res.setHeader('Content-Length', pdfBuffer.length);
+      applyWordSheetHeaders(res, lesson);
 
       // Send the PDF
       res.send(pdfBuffer);
