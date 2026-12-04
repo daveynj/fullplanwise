@@ -58,7 +58,8 @@ const banned: [string, RegExp][] = [
   ["excluding known words", /\bexclud(e|es|ed|ing)\b[^.]{0,40}\b(words?|vocabulary|them)\b/i],
   ["excluding known words outright", /exclude[sd]? [^.]{0,40}from being (re-taught|pre-taught)/i],
   ["a no-repeated-words promise", /\bno repeated words\b/i],
-  ["a counted reuse in the reading", /\b(uses|appears)\b[^.]{0,30}two or three times|2[–-]3 times/i],
+  ["a counted reuse in the reading", /\b(uses?|appears?)\b[^.]{0,40}two or three times|2[–-]3 times/i],
+  ["a never-repeat-vocabulary promise", /without ever repeating/i],
   ["word tracking driving fluency", /drives? fluency/i],
   ["a retention result", /stay longer/i],
   ["AI evaluators", /AI evaluators/i],
@@ -174,8 +175,9 @@ describe("reading wording", () => {
   it.each([
     "client/src/components/shared/loading-overlay.tsx",
     "shared/comparison-pages.ts",
+    "shared/guides.ts",
     "public/llms.txt",
   ])("%s does not promise each word 2–3 times", (file) => {
-    expect(readFileSync(file, "utf8")).not.toMatch(/2[–-]3 times/);
+    expect(readFileSync(file, "utf8")).not.toMatch(/2[–-]3 times|two or three times/);
   });
 });

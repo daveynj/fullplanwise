@@ -1744,7 +1744,7 @@ export const compareImmerlyPage: MarketingPage = {
           'Open any of 190+ free A1–C2 lessons across 17 themes with zero signup—complete with full-screen teaching mode and a 30/60-minute pacing guide.',
           'Pre-teach 5 illustrated words in depth (phonetics, levelled definition, 4 examples, word family, collocations, usage notes, semantic map), read a levelled text, run flashcards/tiered frames/exercises, and spend the core of class talking.',
           'Click Download for PDF at the top of any free lesson to save/print the colour-coded study sheet for your student.',
-          `When you add regular students on a ${trialText} or Unlimited (${priceText}), build custom topics in ${generationTime} without ever repeating previously learned vocabulary.`,
+          `When you add regular students on a ${trialText} or Unlimited (${priceText}), build custom topics in ${generationTime}, with lessons that avoid words the student already knows and reuse them only where they fit naturally.`,
         ],
         competitorTitle: 'Static No-Signup Library Workflow (Immerly)',
         competitorSteps: [
