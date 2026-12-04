@@ -20,6 +20,7 @@ vi.mock("@/lib/queryClient", () => ({
 vi.mock("@/lib/analytics", () => ({ trackEvent: api.trackEvent }));
 
 import { CoachPanel, pickSuggestion, type CoachSuggestion } from "@/components/coach/CoachPanel";
+import { FOUNDER_WALKTHROUGH_CALL_URL } from "@shared/site-facts";
 
 const suggestions: CoachSuggestion[] = [
   {
@@ -45,6 +46,8 @@ const suggestions: CoachSuggestion[] = [
     secondary: { button: "Make Kenji’s next lesson", action: { kind: "link", href: "/generate?studentId=2" } },
   },
   { rule: "make_next", studentId: 3, message: "Tom’s next lesson uses their word list (4 words).", button: "Make Tom’s next lesson", action: { kind: "link", href: "/generate?studentId=3" } },
+  { rule: "first_lesson", studentId: 4, message: "Ana’s first lesson builds around them.", button: "Make Ana’s first lesson", action: { kind: "link", href: "/generate?studentId=4" } },
+  { rule: "lesson_ready", studentId: 5, message: "Leo’s lesson is ready.", button: "Open it", action: { kind: "link", href: "/lessons/55" } },
 ];
 
 function renderPanel(studentId: number | null, studentName?: string) {
@@ -126,5 +129,29 @@ describe("coach panel", () => {
     renderPanel(99, "Nobody");
     await waitFor(() => expect(api.trackEvent).not.toHaveBeenCalled());
     expect(screen.queryByTestId("coach-panel")).toBeNull();
+  });
+
+  it.each([
+    ["add_student", null, undefined],
+    ["first_lesson", 4, "Ana"],
+    ["make_next", 3, "Tom"],
+  ] as const)("shows the quiet walkthrough call link in stuck state (%s)", async (_rule, studentId, name) => {
+    renderPanel(studentId, name);
+    const container = await screen.findByTestId("founder-walkthrough-link");
+    expect(container.className).toContain("print:hidden");
+    const link = screen.getByRole("link", { name: "Book a 15-minute call with Dave" });
+    expect(link.getAttribute("href")).toBe(FOUNDER_WALKTHROUGH_CALL_URL);
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener");
+  });
+
+  it.each([
+    ["mark_taught", 1, "Maria"],
+    ["turn_on_page", 2, "Kenji"],
+    ["lesson_ready", 5, "Leo"],
+  ] as const)("does not show the walkthrough call link in non-stuck state (%s)", async (_rule, studentId, name) => {
+    renderPanel(studentId, name);
+    await screen.findByTestId("coach-panel");
+    expect(screen.queryByTestId("founder-walkthrough-link")).toBeNull();
   });
 });

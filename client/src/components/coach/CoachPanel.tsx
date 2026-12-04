@@ -7,6 +7,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { trackEvent } from "@/lib/analytics";
 import { useMarkLessonDone, WORDS_ADDED_EXPLANATION } from "@/components/lesson/student-lesson-finish";
 import { studentPageMessage } from "@shared/class-loop";
+import { FOUNDER_WALKTHROUGH_CALL_URL } from "@shared/site-facts";
 import { readyShownLessonId } from "./coach-memory";
 
 /** One suggestion from GET /api/coach/next-steps (server/coach/coach-rules.ts). */
@@ -24,6 +25,12 @@ export interface CoachSuggestion {
 }
 
 export const COACH_QUERY_KEY = "/api/coach/next-steps";
+
+/**
+ * Coach states where a teacher may be stuck (no student yet, no first lesson
+ * yet, or no next lesson yet) and a quiet walkthrough link is helpful.
+ */
+export const STUCK_COACH_RULES = new Set<string>(["add_student", "first_lesson", "make_next"]);
 
 /** The suggestion for this student, or the "Add a student" one when studentId is null. */
 export function pickSuggestion(all: CoachSuggestion[], studentId: number | null): CoachSuggestion | null {
@@ -117,6 +124,7 @@ export function CoachPanel({ studentId, studentName }: { studentId: number | nul
   const action = suggestion.action;
   const secondary = suggestion.secondary;
   const secondaryHref = secondary?.action.kind === "link" ? secondary.action.href : null;
+  const showWalkthroughLink = STUCK_COACH_RULES.has(suggestion.rule);
   const pending = busy || mark.isPending;
   const buttonClass = "min-h-11 shrink-0 px-4 text-[15px] font-semibold";
 
@@ -132,6 +140,19 @@ export function CoachPanel({ studentId, studentName }: { studentId: number | nul
           <p className="text-xs font-semibold uppercase tracking-wide text-[#7A4F00]">Next step</p>
           <p className="mt-0.5 text-[15px] text-brand-navy">{suggestion.message}</p>
           {failed && <p role="alert" className="mt-1 text-sm text-red-700">That didn’t save. Try again in a moment.</p>}
+          {showWalkthroughLink && (
+            <p className="mt-1.5 text-xs text-[#5B6473] print:hidden" data-testid="founder-walkthrough-link">
+              Stuck?{" "}
+              <a
+                href={FOUNDER_WALKTHROUGH_CALL_URL}
+                target="_blank"
+                rel="noopener"
+                className="text-brand-navy underline underline-offset-2 hover:text-brand-navy/80"
+              >
+                Book a 15-minute call with Dave
+              </a>
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
           {secondary && secondaryHref && (

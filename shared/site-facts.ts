@@ -98,3 +98,12 @@ export const trialText = `${siteFacts.trialDays}-day free trial`;
 /** What a trial or free account can make, for copy: never call the trial "unlimited". */
 export const trialLessonsText = `up to ${siteFacts.freeDailyLessons} lessons a day`;
 export const priceText = `${siteFacts.price}/${siteFacts.pricePeriod}`;
+
+/**
+ * Founder's 15-minute walkthrough call link for teachers who want help.
+ * Teacher-only chrome: never render on public pages, library lessons,
+ * class mode, presenter, fullscreen, print, or the student's own page.
+ */
+export const FOUNDER_WALKTHROUGH_CALL_URL =
+  'https://calendly.com/daveynj113/planwiseesl-walkthrough-with-dave-15-min';
+
