@@ -245,8 +245,27 @@ Write every question the way a friendly teacher would ask it out loud: natural, 
 </conversation_style>`;
 }
 
-/** Words the student already knows and words the teacher asked for (empty when there are none). */
-function vocabularyNotes(params: LessonGenerateParams, studentVocabulary: string[]): string {
+/** Deduplicates and trims practice words from flashcards. */
+function cleanPracticeWords(stillLearning: string[]): string[] {
+  const seen = new Set<string>();
+  const words: string[] = [];
+  for (const raw of stillLearning) {
+    const word = raw.trim();
+    if (!word) continue;
+    const key = word.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    words.push(word);
+  }
+  return words;
+}
+
+/** Words the student already knows, words still being practised, and words the teacher asked for (empty when there are none). */
+function vocabularyNotes(
+  params: LessonGenerateParams,
+  studentVocabulary: string[],
+  stillLearning: string[] = [],
+): string {
   const vocabularyHistoryNote = studentVocabulary.length > 0
     ? `
 STUDENT'S PREVIOUS VOCABULARY:
@@ -256,11 +275,27 @@ You may use these words naturally when they fit, but choose 5 NEW words as the f
 `
     : '';
 
+  const practiceWords = cleanPracticeWords(stillLearning);
+  const stillLearningNote = practiceWords.length > 0
+    ? `
+WORDS THE STUDENT IS STILL PRACTISING:
+In flashcard practice, this student is still working on: ${practiceWords.join(', ')}
+
+Do NOT choose any of these as the 5 new target words for this lesson. Prefer reusing them in the reading text only where they fit naturally with the topic; leave out any that do not fit.
+`
+    : '';
+
   const requiredVocabularyNote = params.targetVocabulary
     ? `\nREQUIRED VOCABULARY: Include these specific words: ${params.targetVocabulary}\n`
     : '';
 
-  return `${vocabularyHistoryNote}${requiredVocabularyNote}`;
+  return `${vocabularyHistoryNote}${stillLearningNote}${requiredVocabularyNote}`;
+}
+
+function practiceReadingNote(stillLearning: string[]): string {
+  const words = cleanPracticeWords(stillLearning);
+  if (!words.length) return '';
+  return `\nPrefer reusing these earlier words the student is still practising only where they fit the topic naturally: ${words.join(', ')}. Never force them in, and never teach them as any of the 5 new target words.`;
 }
 
 function vocabularyChoice(cefrLevel: string, g: LevelGuidance): string {
@@ -286,13 +321,13 @@ Each word needs:
 </requirements>`;
 }
 
-function readingStep(g: LevelGuidance, expressionsNote = ''): string {
+function readingStep(g: LevelGuidance, expressionsNote = '', practiceNote = ''): string {
   return `Write a reading text of ${g.readingLength} in exactly 5 paragraphs. Its job is to give the student something interesting to react to and talk about, such as a story, a real situation or different points of view, not to test their reading.
 
 ${g.readingGuidance}${expressionsNote ? ` ${expressionsNote}` : ''}
 
 <requirements>
-Include all 5 vocabulary words naturally, each appearing 2-3 times with context clues. Keep vocabulary density to about 1 new word per 25 words.
+Include all 5 vocabulary words naturally, each appearing 2-3 times with context clues. Keep vocabulary density to about 1 new word per 25 words.${practiceNote}
 </requirements>`;
 }
 
@@ -567,12 +602,16 @@ const SECTION_TEMPLATES: Record<LessonSectionType, (g: LevelGuidance) => string>
     }`,
 };
 
-export function buildLessonPrompt(params: LessonGenerateParams, studentVocabulary: string[] = []): string {
+export function buildLessonPrompt(
+  params: LessonGenerateParams,
+  studentVocabulary: string[] = [],
+  stillLearning: string[] = [],
+): string {
   const { cefrLevel, focus, lessonLength } = params;
   const g = getLevelGuidance(cefrLevel);
 
   return `${promptIntro(params, g)}
-${vocabularyNotes(params, studentVocabulary)}
+${vocabularyNotes(params, studentVocabulary, stillLearning)}
 ---
 
 <instructions>
@@ -585,7 +624,7 @@ ${vocabularyRequirements(g)}
 </step>
 
 <step number="2" title="WRITE THE READING TEXT">
-${readingStep(g, expressionsReadingNote(params))}
+${readingStep(g, expressionsReadingNote(params), practiceReadingNote(stillLearning))}
 </step>
 
 <step number="3" title="CREATE 5 VOCABULARY CHECK QUESTIONS">
@@ -662,6 +701,7 @@ function sectionInstructions(
   params: LessonGenerateParams,
   g: LevelGuidance,
   lesson: LessonSectionContext,
+  stillLearning: string[] = [],
 ): string {
   const { cefrLevel } = params;
   const words = lesson.targetWords.join(', ');
@@ -669,7 +709,7 @@ function sectionInstructions(
     case 'warmup':
       return `Write a short warm-up that gets the student talking about the topic before the reading: a brief description of the activity, 5 easy questions about the student's own life, experiences and opinions, the 5 target words in "targetVocabulary", a step-by-step procedure for the teacher and teaching tips.`;
     case 'reading':
-      return readingStep(g, expressionsReadingNote(params));
+      return readingStep(g, expressionsReadingNote(params), practiceReadingNote(stillLearning));
     case 'vocabulary':
       if (!lesson.targetWords.length) return `${vocabularyChoice(cefrLevel, g)}\n\n${vocabularyRequirements(g)}`;
       return `Write the vocabulary entries for exactly these 5 words, in this order: ${words}.${lesson.readingParagraphs.length ? ' Explain each word in the sense it has in the reading text.' : ''}\n\n${vocabularyRequirements(g)}`;
@@ -711,6 +751,7 @@ export function buildLessonSectionPrompt(
   params: LessonGenerateParams,
   lesson: LessonSectionContext,
   studentVocabulary: string[] = [],
+  stillLearning: string[] = [],
 ): string {
   const { cefrLevel } = params;
   const g = getLevelGuidance(cefrLevel);
@@ -732,7 +773,7 @@ export function buildLessonSectionPrompt(
     .join('\n');
 
   return `${promptIntro(params, g)}
-${choosingWords ? vocabularyNotes(params, studentVocabulary) : ''}
+${choosingWords ? vocabularyNotes(params, studentVocabulary, stillLearning) : ''}
 ---
 
 <the_lesson_so_far>
@@ -742,7 +783,7 @@ ${soFar.join('\n')}
 <instructions>
 Write the ${LESSON_SECTION_NAMES[type]} section of this lesson.
 
-${sectionInstructions(type, params, g, lesson)}
+${sectionInstructions(type, params, g, lesson, stillLearning)}
 </instructions>
 
 <json_schema>

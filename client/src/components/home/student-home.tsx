@@ -67,10 +67,11 @@ export function initialStudentId(students: Pick<Student, "id">[], progress: Stud
   return (waiting ?? students[0]).id;
 }
 
-/** Where "Make <name>'s next lesson" goes: the lesson maker with the student chosen, and the topic if one was picked. */
-export function nextLessonLink(studentId: number, topic: string | null): string {
+/** Where "Make <name>'s next lesson" goes: the lesson maker with the student chosen, and the topic (plus ideaId for a student's own idea) if one was picked. */
+export function nextLessonLink(studentId: number, topic: string | null, ideaId?: number | null): string {
   const params = new URLSearchParams({ studentId: String(studentId) });
   if (topic) params.set("topic", topic);
+  if (ideaId != null) params.set("ideaId", String(ideaId));
   return `/generate?${params.toString()}`;
 }
 
@@ -175,7 +176,7 @@ function StudentPanel({ student, progress }: { student: Student; progress: Stude
   const { data: rows = [] } = useQuery<StudentLessonRow[]>({ queryKey: [`/api/students/${student.id}/lessons`], retry: false });
   const { data: vocabulary = [] } = useQuery<VocabularyRow[]>({ queryKey: [`/api/students/${student.id}/vocabulary`], retry: false });
   const { data: ideas = [] } = useQuery<IdeaRow[]>({ queryKey: [`/api/students/${student.id}/ideas`], retry: false });
-  const [topic, setTopic] = useState<string | null>(null);
+  const [selectedTopic, setSelectedTopic] = useState<{ topic: string; ideaId?: number } | null>(null);
   const [savedWords, setSavedWords] = useState<number | null>(null);
 
   const mark = useMarkLessonDone("home");
@@ -202,7 +203,11 @@ function StudentPanel({ student, progress }: { student: Student; progress: Stude
   const words = vocabulary.map((v) => v.word).filter(Boolean);
   const shownWords = words.slice(0, 24);
   const lessonCount = progress?.lessonCount ?? lessons.length;
-  const topicChoices = (ideas.length > 0 ? ideas.map((i) => i.topic) : topicIdeas).slice(0, 4);
+  const topicChoices: Array<{ topic: string; ideaId?: number }> = (
+    ideas.length > 0
+      ? ideas.map((i) => ({ topic: i.topic, ideaId: i.id }))
+      : topicIdeas.map((t) => ({ topic: t }))
+  ).slice(0, 4);
 
   let nextTitle = `${name}'s next lesson`;
   let nextLine = `Uses ${name}'s word list (${words.length} words) to avoid re-teaching them, teaches 5 new ones at ${student.cefrLevel}, and can bring a few known words back in the reading.`;
@@ -316,16 +321,20 @@ function StudentPanel({ student, progress }: { student: Student; progress: Stude
         <p className="text-[15px] text-[#D5DAE3]">{nextLine}</p>
         <div className="flex flex-wrap gap-2" role="group" aria-label={ideas.length > 0 ? `Topics ${name} asked for` : "Topic ideas"}>
           {topicChoices.map((choice) => {
-            const on = topic === choice;
+            const on = selectedTopic !== null && (
+              choice.ideaId != null
+                ? selectedTopic.ideaId === choice.ideaId
+                : selectedTopic.ideaId == null && selectedTopic.topic === choice.topic
+            );
             return (
               <button
-                key={choice}
+                key={choice.ideaId != null ? `idea-${choice.ideaId}` : choice.topic}
                 type="button"
                 aria-pressed={on}
-                onClick={() => setTopic(on ? null : choice)}
+                onClick={() => setSelectedTopic(on ? null : choice)}
                 className={`min-h-10 rounded-full border px-3.5 text-sm ${on ? "border-brand-yellow bg-brand-yellow font-semibold text-brand-navy" : "border-[#3A4A6B] bg-transparent text-white hover:border-white/60"}`}
               >
-                {choice}
+                {choice.topic}
               </button>
             );
           })}
@@ -333,13 +342,13 @@ function StudentPanel({ student, progress }: { student: Student; progress: Stude
         <div className="flex flex-wrap items-center gap-3.5">
           <Button asChild variant="brand" className="min-h-12 px-5 text-base font-bold">
             <Link
-              href={nextLessonLink(student.id, topic)}
-              onClick={() => trackEvent("next_lesson_clicked", { location: "home", has_topic: !!topic })}
+              href={nextLessonLink(student.id, selectedTopic?.topic ?? null, selectedTopic?.ideaId)}
+              onClick={() => trackEvent("next_lesson_clicked", { location: "home", has_topic: !!selectedTopic })}
             >
               {ctaLabel} <ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" />
             </Link>
           </Button>
-          <span className="text-sm text-[#D5DAE3]">{topic ? `Topic: ${topic}` : "Pick a topic, or write your own on the next screen"}</span>
+          <span className="text-sm text-[#D5DAE3]">{selectedTopic ? `Topic: ${selectedTopic.topic}` : "Pick a topic, or write your own on the next screen"}</span>
         </div>
       </div>
     </section>

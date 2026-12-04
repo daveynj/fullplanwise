@@ -25,7 +25,21 @@ describe("student memory note", () => {
       earlierWords: 3,
       reusedInReading: ["hedge", "caveat"],
       earlierWordList: ["hedge", "caveat", "contingency"],
+      stillLearningInReading: [],
+      stillLearning: [],
     });
+  });
+
+  it("marks still-learning flashcard words that came back in the reading and ignores ones not in earlier words", () => {
+    const note = buildMemoryNote(
+      lesson,
+      ["Hedge", "caveat", "contingency", "scrutiny"],
+      "Maya",
+      ["Caveat", "contingency", "scrutiny", "futureword"],
+    );
+    expect(note.stillLearning).toEqual(["caveat", "contingency"]);
+    expect(note.stillLearningInReading).toEqual(["caveat"]);
+    expect(note.reusedInReading).toEqual(["caveat", "hedge"]);
   });
 
   it("matches whole words only", () => {
@@ -35,7 +49,14 @@ describe("student memory note", () => {
   });
 
   it("is empty for a first lesson", () => {
-    expect(buildMemoryNote(lesson, [], "Ana")).toEqual({ studentName: "Ana", earlierWords: 0, reusedInReading: [], earlierWordList: [] });
+    expect(buildMemoryNote(lesson, [], "Ana")).toEqual({
+      studentName: "Ana",
+      earlierWords: 0,
+      reusedInReading: [],
+      earlierWordList: [],
+      stillLearningInReading: [],
+      stillLearning: [],
+    });
   });
 
   it("names at most 40 earlier words, and still counts them all", () => {

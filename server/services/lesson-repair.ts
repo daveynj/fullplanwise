@@ -35,6 +35,7 @@ export interface LessonSectionRegenerator {
     lesson: LessonSectionContext,
     studentVocabulary?: string[],
     model?: string,
+    stillLearning?: string[],
   ): Promise<unknown>;
 }
 
@@ -42,6 +43,7 @@ export interface LessonRepairOptions {
   params: LessonGenerateParams;
   regenerator: LessonSectionRegenerator;
   studentVocabulary?: string[];
+  stillLearning?: string[];
   model?: string;
   /** Start of each log line, e.g. "[Job 1a2b]". */
   logPrefix?: string;
@@ -124,7 +126,7 @@ export async function repairLesson(
   content: { sections: unknown[]; [key: string]: unknown },
   options: LessonRepairOptions,
 ): Promise<LessonRepairReport> {
-  const { params, regenerator, studentVocabulary = [], model } = options;
+  const { params, regenerator, studentVocabulary = [], stillLearning, model } = options;
   const prefix = options.logPrefix ? `${options.logPrefix} ` : '';
   const report: LessonRepairReport = { fixedInPlace: [], problems: [], repaired: [], failed: [] };
 
@@ -155,7 +157,9 @@ export async function repairLesson(
     let retryCheck: SectionCheck | undefined;
     let retryProblem = 'the retry reply had no section';
     try {
-      const reply = await regenerator.regenerateLessonSection(type, params, lesson, studentVocabulary, model);
+      const reply = stillLearning?.length
+        ? await regenerator.regenerateLessonSection(type, params, lesson, studentVocabulary, model, stillLearning)
+        : await regenerator.regenerateLessonSection(type, params, lesson, studentVocabulary, model);
       retry = sectionFromReply(reply, type);
       if (retry) {
         for (const fix of fixSection(type, retry)) console.log(`${prefix}Lesson check: fixed in place (retry): ${fix}`);

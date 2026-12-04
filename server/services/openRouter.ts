@@ -60,7 +60,7 @@ export class OpenRouterService {
     params: LessonGenerateParams,
     studentVocabulary: string[] = [],
     model: string = DEFAULT_MODEL,
-    options: { logPrefix?: string } = {},
+    options: { logPrefix?: string; stillLearning?: string[] } = {},
   ): Promise<any> {
     const startedAt = Date.now();
     let attempts = 0;
@@ -76,7 +76,7 @@ export class OpenRouterService {
       const topicSafe = params.topic.replace(/[^a-zA-Z0-9]/g, '_').substring(0, 20);
       const requestId = `${topicSafe}_${timestamp}`;
       
-      const prompt = this.constructLessonPrompt(params, studentVocabulary);
+      const prompt = this.constructLessonPrompt(params, studentVocabulary, options.stillLearning);
       
       const requestData: Record<string, any> = {
         model,
@@ -159,7 +159,7 @@ export class OpenRouterService {
             
             if (jsonContent.title && jsonContent.sections && Array.isArray(jsonContent.sections)) {
               console.log('Lesson content has valid structure, checking each section...');
-              const checkedContent = await this.checkAndRepairLesson(jsonContent, params, studentVocabulary, model, options.logPrefix);
+              const checkedContent = await this.checkAndRepairLesson(jsonContent, params, studentVocabulary, model, options.logPrefix, options.stillLearning);
               await this.addExpressions(checkedContent, params, studentVocabulary, model, options.logPrefix);
               const formatted = await this.formatLessonContent(checkedContent);
               logGenerationOk(model, servedBy, Date.now() - startedAt, attempts);
@@ -234,7 +234,7 @@ export class OpenRouterService {
               
               if (jsonContent.title && jsonContent.sections && Array.isArray(jsonContent.sections)) {
                 console.log('Fixed content has valid structure, checking each section...');
-                const checkedContent = await this.checkAndRepairLesson(jsonContent, params, studentVocabulary, model, options.logPrefix);
+                const checkedContent = await this.checkAndRepairLesson(jsonContent, params, studentVocabulary, model, options.logPrefix, options.stillLearning);
                 await this.addExpressions(checkedContent, params, studentVocabulary, model, options.logPrefix);
                 const formatted = await this.formatLessonContent(checkedContent);
                 logGenerationOk(model, servedBy, Date.now() - startedAt, attempts);
@@ -286,8 +286,12 @@ export class OpenRouterService {
   /**
    * Builds the lesson prompt; the wording lives in lesson-prompt.ts.
    */
-  private constructLessonPrompt(params: LessonGenerateParams, studentVocabulary: string[] = []): string {
-    return buildLessonPrompt(params, studentVocabulary);
+  private constructLessonPrompt(
+    params: LessonGenerateParams,
+    studentVocabulary: string[] = [],
+    stillLearning: string[] = [],
+  ): string {
+    return buildLessonPrompt(params, studentVocabulary, stillLearning);
   }
   
   /**
@@ -302,9 +306,10 @@ export class OpenRouterService {
     studentVocabulary: string[],
     model: string,
     logPrefix?: string,
+    stillLearning?: string[],
   ): Promise<any> {
     try {
-      await repairLesson(content, { params, studentVocabulary, model, regenerator: this, logPrefix });
+      await repairLesson(content, { params, studentVocabulary, stillLearning, model, regenerator: this, logPrefix });
     } catch (error) {
       console.error(`${logPrefix ? `${logPrefix} ` : ''}Lesson check failed unexpectedly; saving the lesson without finishing the check:`, error);
     }
@@ -386,6 +391,7 @@ export class OpenRouterService {
     lesson: LessonSectionContext,
     studentVocabulary: string[] = [],
     model: string = DEFAULT_MODEL,
+    stillLearning: string[] = [],
   ): Promise<unknown> {
     if (!this.apiKey) {
       throw new Error('OpenRouter API key is not configured');
@@ -395,7 +401,7 @@ export class OpenRouterService {
       `${this.baseURL}/chat/completions`,
       {
         model,
-        messages: [{ role: 'user', content: buildLessonSectionPrompt(type, params, lesson, studentVocabulary) }],
+        messages: [{ role: 'user', content: buildLessonSectionPrompt(type, params, lesson, studentVocabulary, stillLearning) }],
         temperature: 0.3,
         top_p: 0.9,
         max_tokens: 16384,
