@@ -9,29 +9,40 @@ import { trackEvent } from "@/lib/analytics";
 import { earlierWordsInReading, targetWordsOf, type MarkedText } from "@shared/lesson-words";
 import { topicIdeas } from "./topic-ideas";
 import { SendStudentPageButton } from "@/components/student/send-student-page-button";
-import { classLink as withClassRoute, stagesInLesson, suggestedRoute, CLASS_LENGTHS } from "@shared/teaching-guide";
+import {
+  classLink as withClassRoute,
+  stagesInLesson,
+  CLASS_LENGTHS,
+  type ClassLength,
+  resolveInitialRoute,
+  teachPath,
+} from "@shared/teaching-guide";
 import { isLibraryCopy, SUBSCRIBE_PATH } from "@shared/library-teach";
 import { rememberReadyShown } from "@/components/coach/coach-memory";
 import { AddNextStudentPanel } from "@/components/lesson/add-next-student-panel";
 
+function savedClassRoute(lessonId: number): { length: ClassLength; route: string[] } | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(`pw-class-route-${lessonId}`) || "null");
+    if (saved && CLASS_LENGTHS.includes(saved.length) && Array.isArray(saved.route) && saved.route.length) {
+      return saved;
+    }
+  } catch { /* no saved route */ }
+  return null;
+}
+
 /**
- * The stages for the class link: the route the teacher last chose in the
- * presenter for this lesson, otherwise the suggested 30-minute route
- * (most online classes are 30 minutes).
+ * The stages for the class link: uses the chosen class length if given
+ * (preserving any saved stage picks for that same length), otherwise the
+ * saved presenter stages for this lesson, or the suggested 30-minute stages.
  */
-export function classRouteFor(lessonId: number, content: unknown): string[] {
+export function classRouteFor(lessonId: number, content: unknown, length?: ClassLength): string[] {
   let parsed: unknown = content;
   if (typeof content === "string") {
     try { parsed = JSON.parse(content); } catch { parsed = null; }
   }
   const stages = stagesInLesson(parsed);
-  try {
-    const saved = JSON.parse(localStorage.getItem(`pw-class-route-${lessonId}`) || "null");
-    if (saved && CLASS_LENGTHS.includes(saved.length) && Array.isArray(saved.route) && saved.route.length) {
-      return saved.route.filter((id: string) => stages.some((s) => s.id === id));
-    }
-  } catch { /* no saved route */ }
-  return suggestedRoute(stages, 30);
+  return resolveInitialRoute(stages, length ?? null, savedClassRoute(lessonId)).route;
 }
 
 export interface ReadyLesson {
@@ -125,7 +136,9 @@ export function LessonReady({ lesson, onMakeNext, canMakeNext, freeLessonsLeft, 
   });
   const [ownTopic, setOwnTopic] = useState("");
   const [copyState, setCopyState] = useState<"idle" | "copying" | "copied" | "failed">("idle");
+  const [sharePath, setSharePath] = useState<string | null>(null);
   const [classLink, setClassLink] = useState<string | null>(null);
+  const [selectedLength, setSelectedLength] = useState<ClassLength>(() => savedClassRoute(lesson.id)?.length ?? 30);
   // The coach won't repeat this screen's "Open the lesson" and "Send <Name> their page" (components/coach).
   useEffect(() => {
     if (forStudent) rememberReadyShown(lesson.id);
@@ -146,21 +159,30 @@ export function LessonReady({ lesson, onMakeNext, canMakeNext, freeLessonsLeft, 
     : { words: [], sentences: [] };
   const hiddenEarlier = earlierCount - Math.min(earlierList.length, EARLIER_WORDS_SHOWN);
 
+  const chooseClassLength = (length: ClassLength) => {
+    setSelectedLength(length);
+    setClassLink(null);
+    if (copyState !== "idle") setCopyState("idle");
+    trackEvent("class_length_picked", { from: "lesson_ready", class_length: length });
+  };
+
   const copyClassLink = async () => {
     setCopyState("copying");
-    let url = classLink;
+    let path = sharePath;
     try {
-      if (!url) {
+      if (!path) {
         // The same link the lesson page copies: it opens without an account.
         const res = await apiRequest("POST", `/api/lessons/${lesson.id}/share`);
         const { shareUrl } = (await res.json()) as { shareUrl: string };
-        // Class mode: only today's route, and each stage is reported so the presenter can follow.
-        url = `${window.location.origin}${withClassRoute(shareUrl, classRouteFor(lesson.id, lesson.content))}`;
-        setClassLink(url);
+        path = shareUrl;
+        setSharePath(path);
       }
+      // Class mode: only today's stages for the chosen length, and each stage is reported so the presenter can follow.
+      const url = `${window.location.origin}${withClassRoute(path, classRouteFor(lesson.id, lesson.content, selectedLength))}`;
+      setClassLink(url);
       await navigator.clipboard.writeText(url);
       setCopyState("copied");
-      trackEvent("class_link_copied", { from: "lesson_ready" });
+      trackEvent("class_link_copied", { from: "lesson_ready", class_length: selectedLength });
     } catch {
       // The link is shown so it can be selected and copied by hand.
       setCopyState("failed");
@@ -211,10 +233,46 @@ export function LessonReady({ lesson, onMakeNext, canMakeNext, freeLessonsLeft, 
           {copyState === "failed" && !classLink && <>We couldn’t make the link. Open the lesson and use “Copy link” there.</>}
           {(copyState === "idle" || copyState === "copying") && <>Open the lesson and share your screen in class. Optional: copy the class link to engage {name ?? "your student"} and let them control the pace themselves (no account needed).</>}
         </p>
-        <p className="text-sm font-normal text-gray-600">
-          <Link href={`/teach/${lesson.id}`} className="font-semibold text-brand-navy underline underline-offset-2">Open your presenter</Link>
-          {" "}to change today’s route (30, 45 or 60 minutes) and see how to run each stage while you teach.
-        </p>
+        <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-3" data-testid="class-length-picker">
+          <p className="text-sm font-medium text-brand-navy">
+            How long is your class? Pick a class length; you can change it any time.
+          </p>
+          <div className="grid grid-cols-3 gap-2">
+            {CLASS_LENGTHS.map((length) => {
+              const selected = selectedLength === length;
+              return (
+                <button
+                  key={length}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => chooseClassLength(length)}
+                  className={`flex min-h-11 flex-col items-center justify-center rounded-lg border px-2 py-2 text-center transition-colors ${
+                    selected
+                      ? "border-brand-navy bg-brand-navy text-white hover:bg-brand-navy/90"
+                      : "border-slate-300 bg-white text-brand-navy hover:border-brand-navy hover:bg-slate-50"
+                  }`}
+                >
+                  <span className="text-sm font-semibold whitespace-nowrap">{length} min</span>
+                  {length === 30 && (
+                    <span className={`text-[11px] font-normal ${selected ? "text-white/80" : "text-gray-500"}`}>
+                      Suggested
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          <Link
+            href={teachPath(lesson.id, selectedLength)}
+            onClick={() => trackEvent("presenter_route_picked", { from: "lesson_ready", class_length: selectedLength })}
+            className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center rounded-lg border border-brand-navy bg-white px-4 py-2 text-sm font-semibold text-brand-navy hover:bg-brand-navy hover:text-white transition-colors"
+          >
+            Open your presenter ({selectedLength} min)
+          </Link>
+          <p className="text-xs font-normal text-gray-600">
+            Shows how to run each stage while you teach, and sets the stages for the class link.
+          </p>
+        </div>
         {forStudent && name && lesson.studentId != null && (
           <SendStudentPageButton
             studentId={lesson.studentId}

@@ -159,3 +159,41 @@ export function readClassParams(search: string): { classMode: boolean; stages: s
     .filter((s) => /^[A-Za-z][A-Za-z0-9_-]{0,40}$/.test(s));
   return { classMode: params.get("class") === "1", stages };
 }
+
+/** Link to the teacher's presenter, optionally pre-selecting a class length route. */
+export function teachPath(lessonId: number, length?: ClassLength): string {
+  return length ? `/teach/${lessonId}?length=${length}` : `/teach/${lessonId}`;
+}
+
+/** Reads ?length=30|45|60 from a presenter address, or null if absent or invalid. */
+export function readClassLengthParam(search: string): ClassLength | null {
+  const raw = new URLSearchParams(search).get("length");
+  if (!raw || !/^\d+$/.test(raw)) return null;
+  const n = Number(raw);
+  return CLASS_LENGTHS.includes(n as ClassLength) ? (n as ClassLength) : null;
+}
+
+/**
+ * Picks the initial class length and stage route for the presenter.
+ * An explicit URL length (?length=30|45|60) wins over a saved route of a
+ * different length; otherwise a saved route is restored, falling back to 30 min.
+ */
+export function resolveInitialRoute(
+  stages: TeachingStage[],
+  requestedLength: ClassLength | null,
+  saved: { length: ClassLength; route: string[] } | null,
+): { length: ClassLength; route: string[] } {
+  const validSaved = saved
+    ? saved.route.filter((id) => stages.some((s) => s.id === id))
+    : [];
+  if (requestedLength) {
+    if (saved && saved.length === requestedLength && validSaved.length) {
+      return { length: requestedLength, route: validSaved };
+    }
+    return { length: requestedLength, route: suggestedRoute(stages, requestedLength) };
+  }
+  if (saved) {
+    return { length: saved.length, route: validSaved };
+  }
+  return { length: 30, route: suggestedRoute(stages, 30) };
+}
