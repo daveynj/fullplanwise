@@ -102,7 +102,7 @@ export const clientRoutePaths: string[] = [
   "/guides/esl-lessons-for-adults-learning-english-as-a-hobby",
   "/guides/ai-tools-and-prompts-for-esl-tutors",
   "/guides/running-out-of-conversation-topics-regular-student",
-  "/guides/speaking-warm-up-recycling-last-weeks-words",
+  "/guides/speaking-warm-up-using-last-weeks-words",
   "/guides/structure-free-talk-lessons",
   "/guides/track-topics-and-vocabulary-for-each-esl-student",
   "/guides/ai-esl-lesson-generator-for-one-to-one-tutors",

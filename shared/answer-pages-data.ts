@@ -11,9 +11,9 @@ export const answerPageData: AnswerPageData[] =
 [
   {
     "path": "/guides/ai-tools-and-prompts-for-esl-tutors",
-    "title": "AI Tools and Prompts for Online ESL Tutors: Prompts and What to Check",
-    "description": "A simple prep routine, five copy-paste prompts and an honest look at what AI gets wrong, from CEFR drift to repeated words. Plus when a dedicated tool helps.",
-    "navLabel": "AI Tools and Prompts for Online ESL Tutors",
+    "title": "AI Tools and Prompts for Online ESL Tutors: What to Check",
+    "description": "A simple prep routine, five copy-paste prompts and what AI gets wrong, from CEFR drift to repeated words. Plus when a dedicated tool helps.",
+    "navLabel": "AI Tools and Prompts for Online ESL Tutors: What to Check",
     "h1": "AI Tools and Prompts for Online ESL Tutors: Prompts and What to Check",
     "intro": [
       "For one-to-one ESL conversation lessons, a general chatbot with a good prompt is a fair place to start, but you have to check the level and remember the student's words yourself. PlanWise ESL is built to make a finished lesson around the words each student has already learned."
@@ -26,7 +26,7 @@ export const answerPageData: AnswerPageData[] =
         ],
         "steps": [
           "**Decide the topic first (1 minute).** Use the student's last lesson (see [running out of topics](/guides/running-out-of-conversation-topics-regular-student)). AI is poor at knowing what your student cares about.",
-          "**Give the AI the facts (1 minute).** Level, age or job, topic, and the words you want to recycle.",
+          "**Give the AI the facts (1 minute).** Level, age or job, topic, and the words you want to bring back.",
           "**Ask for one thing at a time (1 minute).** A reading, then questions. One long request tends to give a weak result everywhere.",
           "**Check before you teach (2 minutes).** Use the checklist below."
         ],
@@ -40,7 +40,7 @@ export const answerPageData: AnswerPageData[] =
         "steps": [
           "**Reading and questions:** \"Write a [150]-word reading text for a [B1] adult learner on [remote work]. Use simple sentences and everyday words. Then write 5 discussion questions that start easy and get more personal.\"",
           "**Simplify an article:** \"Rewrite this article for a [B1] learner in about [200] words. Then list 8 useful words from it with a one-line definition in simple English each. Article: [paste].\"",
-          "**Warm-up that recycles words:** \"Write 4 short speaking questions for a [B2] adult that use these words naturally: [word 1, word 2, word 3, word 4]. Do not explain the words.\"",
+          "**Warm-up that brings words back:** \"Write 4 short speaking questions for a [B2] adult that use these words naturally: [word 1, word 2, word 3, word 4]. Do not explain the words.\"",
           "**Four-week topic path:** \"A [B2] student works in [software] and wants to speak more confidently in meetings. Suggest 4 weekly conversation topics that build on each other, with one angle for each.\"",
           "**Idioms for a teenager:** \"Give 5 natural idioms a [B2] teenager who loves [football] might hear. For each, give one example sentence and one follow-up question.\""
         ]
@@ -143,9 +143,9 @@ export const answerPageData: AnswerPageData[] =
   },
   {
     "path": "/guides/running-out-of-conversation-topics-regular-student",
-    "title": "What to Do When You Run Out of Conversation Topics for a Regular Student",
+    "title": "What to Do When You Run Out of Topics for a Regular Student",
     "description": "Out of things to talk about with a student you see every week? Pick topics from what they already told you and the words they know. Simple steps.",
-    "navLabel": "What to Do When You Run Out of Conversation Topics for a Regular Student",
+    "navLabel": "What to Do When You Run Out of Topics for a Regular Student",
     "h1": "What to Do When You Run Out of Conversation Topics for a Regular Student",
     "intro": [
       "If you teach the same student every week, stop picking topics from a list. Pick the next topic from what the student has already told you and the words they have already learned, and keep a one-line record of each lesson so you do not repeat the same angle. A tool that remembers each student's words, such as PlanWise ESL, builds the next lesson on the last one instead of starting from nothing."
@@ -154,7 +154,7 @@ export const answerPageData: AnswerPageData[] =
       {
         "heading": "Why topic lists run out",
         "paragraphs": [
-          "A list of 100 conversation topics looks like enough for two years. In practice it can run out sooner than you expect with a regular, for three reasons. Half the topics do not suit this student (they have no interest in football or politics). Some topics are the same topic wearing a new title (\"my job\" and \"my career\" and \"my workday\"). And you forget what you did eight weeks ago, so you either repeat or avoid anything that feels familiar.",
+          "A list of 100 conversation topics looks like enough for two years. It can run out sooner than you expect with a regular, for three reasons. Half the topics do not suit this student (they have no interest in football or politics). Some topics are the same topic wearing a new title (\"my job\" and \"my career\" and \"my workday\"). And you forget what you did eight weeks ago, so you either repeat or avoid anything that feels familiar.",
           "The fix is not a longer list. It is a better source of topics: the student themselves."
         ]
       },
@@ -164,7 +164,7 @@ export const answerPageData: AnswerPageData[] =
           "**Mine the last lesson for the next topic.** At the end of each lesson, write down one thing the student said that you wanted to ask more about. It might be \"my manager changed the schedule again\" or \"we are moving flat in March\". That sentence is next week's topic. Students talk most freely about their own lives, and a topic that grows out of what they said feels like a continuation, not a new quiz.",
           "**Keep a one-line lesson log.** After every class, add one line to a note for that student: date, topic, and the angle you took. For example: \"12 Nov, working from home, advantages and disadvantages.\" Before the next class, read the last six lines. You will see at once what you have worn out, and which angle you have not tried.",
           "**Change the angle, not the subject.** You can stay on a topic a student loves for weeks if the question changes. Take \"travel\" and move through: a past trip (past tenses), a dream trip (conditionals), a trip gone wrong (storytelling), travel and money (opinion), travel and the environment (argument). Same subject, five different lessons.",
-          "**Use the words they already know.** Look at the last two lessons' vocabulary and ask: which topic would make the student need these words again? A student who learned *deadline*, *workload* and *push back* does not need a lesson on \"work\". They need a lesson on \"a time you disagreed with someone at work\", where those words are useful. Recycling words in a new situation is how they stick. Our [guide to vocabulary between lessons](/blog/how-to-stop-esl-students-forgetting-vocabulary-between-lessons) explains why.",
+          "**Use the words they already know.** Look at the last two lessons' vocabulary and ask: which topic would make the student need these words again? A student who learned *deadline*, *workload* and *push back* does not need a lesson on \"work\". They need a lesson on \"a time you disagreed with someone at work\", where those words are useful. Using words again in a new situation helps them stick. Our [guide to vocabulary between lessons](/blog/how-to-stop-esl-students-forgetting-vocabulary-between-lessons) explains why.",
           "**When the student says \"anything is fine\".** Offer two choices, not an open question: \"Would you rather talk about your week or about something that surprised you recently?\" Two options are easy to answer. Keep one free-library lesson in reserve for the days when neither works."
         ],
         "howTo": true
@@ -236,14 +236,14 @@ export const answerPageData: AnswerPageData[] =
         "heading": "How PlanWise ESL helps (and its limits)",
         "paragraphs": [
           "PlanWise ESL makes a complete, ready-to-teach lesson for a named student in {{generationTime}}. When you press \"We did this\" after class, the lesson's words join that student's list. Later lessons avoid teaching those words as new and reuse them where they fit naturally. You can see a real [four-lesson example for one B2 student](/compare/student-memory-proof). It does not choose the topic for you: you still decide what the student needs, and it does not replace the one-line log of what was said in the conversation. It is built for laptop and screen-sharing.",
-          "Pricing: Unlimited is {{price}} a month or {{yearlyPrice}} a year, with a {{trial}} for new accounts. The free library stays free. After 10 December 2026, making new custom lessons needs a subscription ([pricing](/pricing)). See also [PlanWise ESL for online tutors](/for/online-tutors). Many Cambly, Preply and italki tutors teach long-term regulars, which is the situation this page is about."
+          "Pricing: Unlimited is {{price}} a month or {{yearlyPrice}} a year, with a {{trial}} for new accounts. The free library stays free. After 10 December 2026, making new custom lessons needs a subscription ([pricing](/pricing)). See also [PlanWise ESL for online tutors](/for/online-tutors). Some tutors teach the same students for months, which is the situation this page is about."
         ]
       }
     ],
     "faq": [
       {
         "question": "How long does a topic list last with one regular student?",
-        "answer": "It depends on the student, but in practice many tutors find a generic list stops working sooner than expected, because many topics do not suit that student. Choosing topics from what the student says lasts much longer."
+        "answer": "It depends on the student. A generic list can stop working sooner than expected, because many topics do not suit that student. Choosing topics from what the student says lasts much longer."
       },
       {
         "question": "Is it a problem to repeat a topic?",
@@ -260,11 +260,11 @@ export const answerPageData: AnswerPageData[] =
     ]
   },
   {
-    "path": "/guides/speaking-warm-up-recycling-last-weeks-words",
-    "title": "A Speaking Warm-Up That Recycles Last Week's Words",
+    "path": "/guides/speaking-warm-up-using-last-weeks-words",
+    "title": "A Speaking Warm-Up That Brings Back Last Week's Words",
     "description": "A 5-minute speaking warm-up that brings back last week's vocabulary: three formats, a worked example and a copy-paste prompt for any chatbot.",
-    "navLabel": "A Speaking Warm-Up That Recycles Last Week's Words",
-    "h1": "A Speaking Warm-Up That Recycles Last Week's Words",
+    "navLabel": "A Speaking Warm-Up That Brings Back Last Week's Words",
+    "h1": "A Speaking Warm-Up That Brings Back Last Week's Words",
     "intro": [
       "Open the lesson with four or five short speaking questions that each need one of last week's words, and do not explain the words first. If the student can use the word, you know it stuck; if they cannot, you teach it again in a new sentence. This takes about five minutes (a rough guide) and gives the words a chance to move from \"recognised\" to \"used\"."
     ],
@@ -381,9 +381,9 @@ export const answerPageData: AnswerPageData[] =
   },
   {
     "path": "/guides/structure-free-talk-lessons",
-    "title": "How to Structure a Free-Talk Lesson So the Student Actually Learns",
+    "title": "How to Structure a Free-Talk Lesson So the Student Learns",
     "description": "One-word answers, \"anything is fine\", or a student who just wants to chat? A simple structure for free-talk lessons that still teaches something.",
-    "navLabel": "How to Structure a Free-Talk Lesson So the Student Actually Learns",
+    "navLabel": "How to Structure a Free-Talk Lesson So the Student Learns",
     "h1": "How to Structure a Free-Talk Lesson So the Student Actually Learns",
     "intro": [
       "A free-talk lesson works when it has the same shape as any good lesson: start talking, learn a few useful words, then talk again more deeply using them. Give the student two or three target words early, move from easy questions to deeper ones, and end with the discussion, because the deeper the conversation, the more precise the vocabulary the student needs."
@@ -500,7 +500,7 @@ export const answerPageData: AnswerPageData[] =
   },
   {
     "path": "/guides/track-topics-and-vocabulary-for-each-esl-student",
-    "title": "How to Track What You Taught Each Online English Student (Google Sheets, Notion or a Tool)",
+    "title": "How to Track What You Taught Each Online English Student",
     "description": "Keep four things per student: level, goals, topics covered and words learned. A simple Sheet or Notion setup, plus when to stop tracking by hand.",
     "navLabel": "How to Track What You Taught Each Online English Student",
     "h1": "How to Track What You Taught Each Online English Student (Google Sheets, Notion or a Tool)",
@@ -566,7 +566,7 @@ export const answerPageData: AnswerPageData[] =
         "heading": "Use the record in two minutes before class",
         "steps": [
           "Read the last three rows.",
-          "Pick three words from the \"words taught\" column to bring back in the warm-up (see [a speaking warm-up that recycles last week's words](/guides/speaking-warm-up-recycling-last-weeks-words)).",
+          "Pick three words from the \"words taught\" column to bring back in the warm-up (see [a speaking warm-up that brings back last week's words](/guides/speaking-warm-up-using-last-weeks-words)).",
           "Read \"next idea\" and decide today's topic."
         ]
       },
@@ -638,9 +638,9 @@ export const answerPageData: AnswerPageData[] =
   },
   {
     "path": "/guides/ai-esl-lesson-generator-for-one-to-one-tutors",
-    "title": "AI ESL Lesson Generator for Adult One-to-One Tutors: What to Look For and What to Check",
+    "title": "AI ESL Lesson Generator for One-to-One Tutors: What to Check",
     "description": "What a good AI ESL lesson generator for adult one-to-one tutors should give you, what you must still check by hand, and where every tool falls short.",
-    "navLabel": "AI ESL Lesson Generator for Adult One-to-One Tutors",
+    "navLabel": "AI ESL Lesson Generator for One-to-One Tutors: What to Check",
     "h1": "AI ESL Lesson Generator for Adult One-to-One Tutors: What to Look For and What to Check",
     "intro": [
       "A good AI ESL lesson generator for adult one-to-one tutors gives you a complete, ready-to-teach conversation lesson at the right level for a named student, and ideally remembers what that student has already learned. Whatever you use, you still need to read the lesson before class: AI can drift above the level you asked for, and it cannot know your student."
@@ -756,9 +756,9 @@ export const answerPageData: AnswerPageData[] =
   },
   {
     "path": "/guides/track-esl-student-progress-and-vocabulary-tools",
-    "title": "App or Tool to Track an ESL Student's Progress and Vocabulary: Your Options",
+    "title": "Tool to Track an ESL Student's Progress and Vocabulary",
     "description": "Spreadsheet, notes app or a dedicated tool? Compare three ways to track an ESL student's progress and vocabulary, with honest limits for each.",
-    "navLabel": "App or Tool to Track an ESL Student's Progress and Vocabulary",
+    "navLabel": "Tool to Track an ESL Student's Progress and Vocabulary",
     "h1": "App or Tool to Track an ESL Student's Progress and Vocabulary: Your Options",
     "intro": [
       "For a few students, a spreadsheet or a notes app is enough to track progress and vocabulary if you record a small amount in the same format after every lesson; a dedicated tool makes sense when you have many regular students and the upkeep costs more than it saves. No tool can judge speaking for you, so keep a few lines of your own about how the student sounds."
@@ -893,9 +893,9 @@ export const answerPageData: AnswerPageData[] =
   },
   {
     "path": "/guides/business-english-role-play-scenarios-b2-c1",
-    "title": "Business English Role-Play Scenarios for One-to-One Lessons (B2 and C1)",
+    "title": "Business English Role-Play Scenarios for B2 and C1 Lessons",
     "description": "Eight business English role-play scenarios for B2 and C1 one-to-one lessons, how to run each in 15 minutes, and free lessons to build the language.",
-    "navLabel": "Business English Role-Play Scenarios for One-to-One Lessons",
+    "navLabel": "Business English Role-Play Scenarios for B2 and C1 Lessons",
     "h1": "Business English Role-Play Scenarios for One-to-One Lessons (B2 and C1)",
     "intro": [
       "A good business role-play for a one-to-one lesson has a clear situation, a goal for each side and only a few minutes of preparation. You play the other person, and the student practises the exact phrases they will need at work."
@@ -1039,9 +1039,9 @@ export const answerPageData: AnswerPageData[] =
   },
   {
     "path": "/guides/five-conversation-questions-for-adult-b1-students",
-    "title": "Five Conversation Questions for Adult B1 Students Who Work or Study (and What to Do With the Answers)",
+    "title": "Five Conversation Questions for Adult B1 Students",
     "description": "Five conversation questions for adult B1 students who work or study, plus what to do with each answer so the talk turns into learning.",
-    "navLabel": "Five Conversation Questions for Adult B1 Students Who Work or Study",
+    "navLabel": "Five Conversation Questions for Adult B1 Students",
     "h1": "Five Conversation Questions for Adult B1 Students Who Work or Study (and What to Do With the Answers)",
     "intro": [
       "Good B1 questions ask for a personal choice, a reason and an example, so the student has to build a longer answer. The five questions below lean towards work and study, and two come from a free PlanWise ESL B1 lesson; what matters is what you do after the answer: note the words used, ask \"why?\", correct one error and bring one new word in."
@@ -1121,9 +1121,9 @@ export const answerPageData: AnswerPageData[] =
   },
   {
     "path": "/guides/last-five-minutes-of-a-conversation-lesson",
-    "title": "What to Do in the Last 5 Minutes of a Conversation Lesson So the Student Remembers the New Words",
+    "title": "The Last 5 Minutes of a Lesson: Help Students Remember Words",
     "description": "A five-minute ending for conversation lessons: retell, use the new words, pick two to keep, and set one task, so students leave remembering more.",
-    "navLabel": "What to Do in the Last 5 Minutes of a Conversation Lesson So the Student Remembers the New Words",
+    "navLabel": "The Last 5 Minutes of a Lesson: Help Students Remember Words",
     "h1": "What to Do in the Last 5 Minutes of a Conversation Lesson So the Student Remembers the New Words",
     "intro": [
       "Use the last five minutes to make the student produce the new words, not just hear them: ask them to retell the lesson in their own words, give them two words to keep, and set one very small task for before the next class. Ending on production rather than a recap by you means the student has to retrieve the words, which tutors generally find helps them stick."
@@ -1202,7 +1202,7 @@ export const answerPageData: AnswerPageData[] =
       {
         "heading": "Free lesson to try this on",
         "paragraphs": [
-          "[Remote Work vs Working in an Office (B1)](/esl-lessons/b1/remote-work-vs-working-in-an-office) has five words and discussion questions you can use for the final minutes. See also [speaking warm-ups that recycle last week's words](/guides/speaking-warm-up-recycling-last-weeks-words), the other end of the same loop, and [30-minute lesson structure](/guides/30-minute-online-esl-conversation-lesson)."
+          "[Remote Work vs Working in an Office (B1)](/esl-lessons/b1/remote-work-vs-working-in-an-office) has five words and discussion questions you can use for the final minutes. See also [speaking warm-ups that bring back last week's words](/guides/speaking-warm-up-using-last-weeks-words), the other end of the same loop, and [30-minute lesson structure](/guides/30-minute-online-esl-conversation-lesson)."
         ]
       },
       {
@@ -1233,7 +1233,7 @@ export const answerPageData: AnswerPageData[] =
   },
   {
     "path": "/guides/prepare-trial-lesson-in-10-minutes",
-    "title": "How to Prepare a Trial Lesson in 10 Minutes (a Checklist for an Adult Student)",
+    "title": "How to Prepare a Trial Lesson in 10 Minutes",
     "description": "A 10-minute checklist for preparing a first trial lesson with an adult English student: what to find out, what to teach, and how to end the class.",
     "navLabel": "How to Prepare a Trial Lesson in 10 Minutes",
     "h1": "How to Prepare a Trial Lesson in 10 Minutes (a Checklist for an Adult Student)",
@@ -1315,9 +1315,9 @@ export const answerPageData: AnswerPageData[] =
   },
   {
     "path": "/guides/reuse-one-esl-lesson-with-several-students",
-    "title": "Can You Reuse One Lesson With Several Students? How to Adapt It in 5 Minutes",
+    "title": "Can You Reuse One Lesson With Several Students?",
     "description": "Yes, if you adapt it. Four quick swaps (words, reading, questions, examples) keep one lesson useful for several adult students without feeling copied.",
-    "navLabel": "Can You Reuse One Lesson With Several Students? How to Adapt It in 5 Minutes",
+    "navLabel": "Can You Reuse One Lesson With Several Students?",
     "h1": "Can You Reuse One Lesson With Several Students? How to Adapt It in 5 Minutes",
     "intro": [
       "Yes, you can reuse one good lesson with several students, as long as you change the parts that make it theirs: the new words, the examples, and the discussion questions. Five minutes of adapting per student is usually enough, and it works best when the students are at a similar level."
@@ -1418,7 +1418,7 @@ export const answerPageData: AnswerPageData[] =
   },
   {
     "path": "/guides/show-conversation-student-progress-three-months",
-    "title": "How to Show a Conversation Student They Are Making Progress (and What to Do at a Plateau)",
+    "title": "How to Show a Conversation Student They Are Making Progress",
     "description": "Conversation progress is hard to see. Five simple checks you can run every few weeks, plus what to change when a student feels stuck.",
     "navLabel": "How to Show a Conversation Student They Are Making Progress",
     "h1": "How to Show a Conversation Student They Are Making Progress (and What to Do at a Plateau)",
@@ -1510,7 +1510,7 @@ export const answerPageData: AnswerPageData[] =
   },
   {
     "path": "/guides/tutor-notes-after-preply-cambly-italki-lessons",
-    "title": "Tutor Notes for Preply, Cambly and italki Lessons: What to Record in 2 Minutes",
+    "title": "Tutor Notes for Preply, Cambly and italki Lessons",
     "description": "What to write down after each Preply, Cambly or italki lesson in two minutes: five lines that make the next class easier. Follow your platform's rules.",
     "navLabel": "Tutor Notes for Preply, Cambly and italki Lessons",
     "h1": "Tutor Notes for Preply, Cambly and italki Lessons: What to Record in 2 Minutes",
@@ -1614,7 +1614,7 @@ export const answerPageData: AnswerPageData[] =
   },
   {
     "path": "/guides/vocabulary-tracker-for-online-english-tutors",
-    "title": "Vocabulary Tracker for Online English Tutors: A Simple Per-Student Word List and Review Routine",
+    "title": "Vocabulary Tracker for Online English Tutors",
     "description": "How to keep a per-student word list and review it so words come back at the right time. Plain-English spaced review, with a free tracker layout.",
     "navLabel": "Vocabulary Tracker for Online English Tutors",
     "h1": "Vocabulary Tracker for Online English Tutors: A Simple Per-Student Word List and Review Routine",
@@ -1721,7 +1721,7 @@ export const answerPageData: AnswerPageData[] =
       },
       {
         "question": "Should students keep their own list?",
-        "answer": "Many tutors find it helps. Ask the student to write their own sentence for each word."
+        "answer": "It can help. Ask the student to write their own sentence for each word."
       }
     ]
   }

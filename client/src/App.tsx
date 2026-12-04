@@ -143,7 +143,7 @@ function Router() {
       <Route path="/guides/esl-lessons-for-adults-learning-english-as-a-hobby" component={MarketingPage} />
       <Route path="/guides/ai-tools-and-prompts-for-esl-tutors" component={MarketingPage} />
       <Route path="/guides/running-out-of-conversation-topics-regular-student" component={MarketingPage} />
-      <Route path="/guides/speaking-warm-up-recycling-last-weeks-words" component={MarketingPage} />
+      <Route path="/guides/speaking-warm-up-using-last-weeks-words" component={MarketingPage} />
       <Route path="/guides/structure-free-talk-lessons" component={MarketingPage} />
       <Route path="/guides/track-topics-and-vocabulary-for-each-esl-student" component={MarketingPage} />
       <Route path="/guides/ai-esl-lesson-generator-for-one-to-one-tutors" component={MarketingPage} />

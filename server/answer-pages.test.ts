@@ -13,7 +13,7 @@ import { recentlyChangedPagePaths } from "./indexnow";
 const SLUGS = [
   "/guides/ai-tools-and-prompts-for-esl-tutors",
   "/guides/running-out-of-conversation-topics-regular-student",
-  "/guides/speaking-warm-up-recycling-last-weeks-words",
+  "/guides/speaking-warm-up-using-last-weeks-words",
   "/guides/structure-free-talk-lessons",
   "/guides/track-topics-and-vocabulary-for-each-esl-student",
   "/guides/ai-esl-lesson-generator-for-one-to-one-tutors",
@@ -39,6 +39,10 @@ function pageStrings(page: MarketingPage): string[] {
   return out.filter(Boolean);
 }
 
+// The AI lesson-generator guide quotes the phrase "lesson plan generator" as something tutors type into a search box,
+// so shared/answer-pages-data.ts is kept out of server/no-lesson-planner.test.ts's file list. This file checks
+// instead that no page calls PlanWise a lesson planner or says it plans lessons (banned words below), and that the
+// only "lesson plan" wording is that one quoted search term.
 const answerOnly = new Set(SLUGS);
 const existingGuides = guidePages.filter((p) => !answerOnly.has(p.path));
 const template = readFileSync("client/index.html", "utf8");
@@ -72,7 +76,7 @@ describe("answer guides: set and wording", () => {
 
   it.each(SLUGS)("%s has none of the banned words", (slug) => {
     const text = pageStrings(marketingPageByPath(slug)!).join("\n");
-    for (const pattern of [/lesson planner/i, /plan lessons/i, /automatically/i, /forever/i, /without ever repeating/i]) {
+    for (const pattern of [/lesson planner/i, /plan lessons/i, /automatically/i, /forever/i, /without ever repeating/i, /recycl/i, /lesson[- ]planning tool/i]) {
       expect(text, `${slug}: ${pattern}`).not.toMatch(pattern);
     }
     expect(text).not.toMatch(/claims to check/i);
@@ -83,7 +87,15 @@ describe("answer guides: set and wording", () => {
     const page = marketingPageByPath(slug)!;
     const head = `${page.title} ${page.h1} ${page.description}`;
     expect(head).not.toMatch(/learn english|for learners|for students of english/i);
-    expect(page.description.length).toBeLessThanOrEqual(160);
+    expect(page.description.length).toBeLessThanOrEqual(155);
+    expect(page.title.length).toBeLessThanOrEqual(65);
+    expect(slug).not.toMatch(/recycl/i);
+  });
+
+  it("the only lesson-plan wording is the quoted search term", () => {
+    const hits = answerPages.flatMap((p) => pageStrings(p).filter((t) => /lesson[- ]plan/i.test(t)).map((t) => [p.path, t]));
+    expect(hits.map(([path]) => path)).toEqual(["/guides/ai-esl-lesson-generator-for-one-to-one-tutors"]);
+    expect(hits[0][1]).toContain("search");
   });
 
   it("every page opens with a direct answer, an example labelled as an illustration, and a FAQ", () => {
