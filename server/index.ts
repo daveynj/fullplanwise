@@ -13,8 +13,12 @@ import { scheduleNextClassEmails } from './next-class-email';
 import { billingFailureStatus, startBillingHealthChecks } from './billing-health';
 import { captureRegistrationBody } from './registration-gateway';
 import { notifyDeployedPages } from './indexnow';
+import { redirectWwwPages } from './canonical-host';
 
 const app = express();
+// Run before sessions, page guards or static files. The middleware leaves all
+// API and non-read requests untouched.
+app.use(redirectWwwPages);
 
 async function initStripe() {
   const { connectionString: databaseUrl } = resolveDatabaseConfig();

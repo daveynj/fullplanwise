@@ -5,6 +5,7 @@
 - [Two live Stripe accounts](stripe-two-accounts.md) — subscribers exist in two live Stripe accounts; sync checks both and never downgrades on "not found".
 - [Checkout safety](subscription-checkout-safety.md) — check both merchants, reuse pending checkout, serialize requests, and never clear billing links on uncertainty.
 - [Vitest JSX quirk](vitest-jsx-oxc.md) — vitest v4 uses oxc; .tsx tests fail with jsx:preserve. Write tests as .test.ts with createElement.
+- [Host-header test transport](host-header-tests.md) — use node:http for Host-based tests; native fetch can silently replace an explicitly supplied Host.
 - [Drizzle push rename trap](drizzle-push-rename-trap.md) — legacy DB-only `credits` column makes drizzle-kit push mis-detect new user columns as renames; verify with \d users and add columns via manual SQL if needed.
 - [GLM flash reasoning tokens](glm-flash-reasoning-tokens.md) — glm-5.3-flash reasoning is mandatory and eats max_tokens; every payload needs `reasoning: {effort: 'low'}` or JSON truncates mid-string.
 - [Lesson content encoding](lesson-content-encoding.md) — lessons.content is text with canonical single-encoded JSON; legacy double-encoded rows decoded by the column type. Pass objects.
