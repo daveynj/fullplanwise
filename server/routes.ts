@@ -47,6 +47,7 @@ import { ensureLessonUrlSchema } from "./lesson-url-schema";
 import { lessonQuestionsPath, renderLessonQuestionsPage } from "./lesson-prerender";
 import { marketingPages } from "@shared/marketing-pages";
 import { buildLlmsFullTxt, getLlmsFullTxt } from "./llms-full";
+import { registerTryALessonRoutes } from "./try-a-lesson";
 import { getConversationQuestionsPage, getConversationQuestionSitemapEntries, getEmptyPublicLessonIds } from "./conversation-questions";
 import { getKeepSummary } from "./keep-summary";
 import { getStudentProgress } from "./student-progress";
@@ -3069,6 +3070,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .send("This page is temporarily unavailable. Please try again shortly.");
     }
   };
+  // "Try a lesson" door: matches a level and topic to a public library lesson (no AI).
+  registerTryALessonRoutes(app);
+
   app.get("/conversation-questions", (_req, res) => serveConversationQuestions(res));
   app.get("/conversation-questions/:tag", async (req, res) => {
     const tag = req.params.tag;

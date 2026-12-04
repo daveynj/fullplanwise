@@ -48,6 +48,9 @@ const copyFiles = [
   "client/src/components/lesson/add-next-student-panel.tsx",
   "client/src/pages/student-detail-page.tsx",
   "shared/library-teach.ts",
+  "shared/try-a-lesson-page.ts",
+  "client/src/components/try-a-lesson-door.tsx",
+  "server/try-a-lesson.ts",
 ].filter((file) => existsSync(file));
 
 const banned: [string, RegExp][] = [

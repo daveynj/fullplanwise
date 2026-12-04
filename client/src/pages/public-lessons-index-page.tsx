@@ -634,6 +634,15 @@ export default function PublicLessonsIndexPage() {
               How to teach any free lesson (30- &amp; 60-min teacher guide) ↓
             </a>
           )}
+          {isMainIndex && (
+            <Link
+              href="/try-a-lesson"
+              className="block text-sm font-semibold text-brand-navy hover:text-amber-700 mb-6 underline decoration-brand-yellow decoration-2 underline-offset-4 print:hidden"
+              data-testid="link-try-a-lesson"
+            >
+              For online tutors: try a lesson in one minute →
+            </Link>
+          )}
 
           {/* Search + CEFR Level + Category Controls */}
           <div className="rounded-2xl bg-white border border-slate-200 p-4 md:p-5 shadow-sm mb-3 space-y-4 lg:sticky lg:top-[6.75rem] lg:z-30">

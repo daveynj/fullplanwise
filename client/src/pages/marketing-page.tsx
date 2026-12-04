@@ -19,6 +19,11 @@ const SampleStudentPage = lazy(() =>
   import('@/components/student-page/sample-student-page').then((m) => ({ default: m.SampleStudentPage })),
 );
 
+// Only /try-a-lesson shows it (it brings the "save to my student" dialog code with it).
+const TryALessonDoor = lazy(() =>
+  import('@/components/try-a-lesson-door').then((m) => ({ default: m.TryALessonDoor })),
+);
+
 function PricingBillingChoice({ startHref }: { startHref: string }) {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
   const isYearly = billingCycle === 'yearly';
@@ -261,6 +266,11 @@ export default function MarketingPage() {
                 <SampleStudentPage />
               </Suspense>
             </section>
+          )}
+          {page.path === '/try-a-lesson' && (
+            <Suspense fallback={<div className="mt-8 h-64 rounded-3xl bg-slate-100" />}>
+              <TryALessonDoor />
+            </Suspense>
           )}
           {page.verdict && (
             <section className="mt-8 rounded-2xl border-l-4 border-brand-yellow bg-slate-50 p-6 shadow-sm ring-1 ring-slate-900/5">

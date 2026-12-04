@@ -929,7 +929,8 @@ export function buildLessonIndexHtml(
       <h2>Frequently Asked Questions About Free ESL Lessons</h2>
       ${freeLibraryFaq.map((f) => `<h3>${e(f.question)}</h3><p>${e(f.answer)}</p>`).join('\n      ')}
     </section>`;
-    libraryReferenceHtml = `${guideHtml}
+    libraryReferenceHtml = `<p class="lp-meta"><a href="/try-a-lesson">For online tutors: try a lesson in one minute</a></p>
+    ${guideHtml}
     <section id="${e(freeLessonLicence.id)}">
       <h2>${e(freeLessonLicence.heading)}</h2>
       <p>${e(freeLessonLicence.text)}</p>
@@ -937,7 +938,7 @@ export function buildLessonIndexHtml(
     ${soloAiHtml}
     ${faqHtml}`;
   } else {
-    libraryReferenceHtml = `<p class="lp-meta">Every lesson is free to open and teach with no login (<a href="/esl-lessons#how-to-teach-free-lessons">30- &amp; 60-minute teaching guide</a> &middot; <a href="${e(freeLessonLicence.path)}">free lesson licence</a> &middot; <a href="/esl-lessons#free-library-faq">FAQ</a>).</p>`;
+    libraryReferenceHtml = `<p class="lp-meta">Every lesson is free to open and teach with no login (<a href="/esl-lessons#how-to-teach-free-lessons">30- &amp; 60-minute teaching guide</a> &middot; <a href="${e(freeLessonLicence.path)}">free lesson licence</a> &middot; <a href="/esl-lessons#free-library-faq">FAQ</a> &middot; <a href="/try-a-lesson">Try a lesson in one minute</a>).</p>`;
   }
 
   const breadcrumb = level && topic
