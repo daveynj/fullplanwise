@@ -1,5 +1,5 @@
 import { BookOpen } from "lucide-react";
-import { freeLessonLicence } from "@shared/site-facts";
+import { freeLessonUseRights } from "@shared/site-facts";
 
 interface TopRemixBannerProps {
   title: string;
@@ -48,15 +48,16 @@ export function VocabFlashcardCTA({ href }: VocabFlashcardCTAProps) {
   );
 }
 
-/** What teachers may do with a free public lesson (same wording as the server-rendered page). */
-export function FreeLessonLicenceNote() {
+/** Whether the lesson page shows the use-rights note: public lessons with content, in the normal (not class or full-screen) view. */
+export function showFreeLessonUseRights(lesson: { isPublic?: boolean | null }, hasContent: boolean, showExtras: boolean): boolean {
+  return !!lesson.isPublic && hasContent && showExtras;
+}
+
+/** Use rights for a free public lesson, shown near the top of the page (same wording as the server-rendered page). */
+export function FreeLessonUseRightsNote() {
   return (
-    <p className="my-6 max-w-4xl mx-auto text-sm text-slate-600">
-      <strong className="text-[#051d40]">{freeLessonLicence.heading}:</strong> {freeLessonLicence.short}{" "}
-      <a href={freeLessonLicence.path} className="underline underline-offset-2 hover:text-[#051d40]">
-        What you can do with free lessons
-      </a>
-      .
+    <p className="my-4 max-w-4xl mx-auto text-sm text-slate-700" data-testid="free-lesson-use-rights">
+      {freeLessonUseRights}
     </p>
   );
 }

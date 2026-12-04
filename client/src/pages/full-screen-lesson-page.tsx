@@ -13,7 +13,7 @@ import { lessonPublicMetadata, publicLessonRemixHref } from "@shared/lesson-publ
 import { PublicLessonStart, PublicLessonFinish, SaveToStudentNudge, WordSheetStudentOffer, publicLessonFacts } from "@/components/lesson/public-lesson-start";
 import { PUBLIC_LESSON_TAGS, publicTags } from "@shared/public-lesson-tags";
 import { tutorLinkFor } from "@shared/tutor-link";
-import { VocabFlashcardCTA, FreeLessonLicenceNote } from "@/components/public-lesson-ctas";
+import { VocabFlashcardCTA, FreeLessonUseRightsNote, showFreeLessonUseRights } from "@/components/public-lesson-ctas";
 import { StudentMemoryNoteBanner } from "@/components/lesson/student-memory-note";
 import { StudentLessonFinish } from "@/components/lesson/student-lesson-finish";
 import { AddNextStudentPanel } from "@/components/lesson/add-next-student-panel";
@@ -402,6 +402,7 @@ export default function FullScreenLessonPage() {
       {/* Main content */}
       <main className="flex-1 overflow-y-auto bg-white">
         <div className="flex-1 overflow-y-auto p-3 sm:p-6">
+            {showFreeLessonUseRights(lesson, !!parsedContent, showExtras) && <FreeLessonUseRightsNote />}
             {isLibraryVisit && showExtras && !isFullScreen && showWordSheetOffer && (
               <WordSheetStudentOffer
                 wordCount={wordCount}
@@ -479,7 +480,6 @@ export default function FullScreenLessonPage() {
                 onOpenChange={setTeachPickerOpen}
               />
             )}
-            {parsedContent && lesson.isPublic && showExtras && <FreeLessonLicenceNote />}
             {lesson.isPublic && showExtras && (
               <RelatedPublicLessons lesson={{ id: lesson.id, title: lesson.title, cefrLevel: lesson.cefrLevel, tags: lesson.tags }} />
             )}

@@ -10,7 +10,7 @@
  * Every claim must be true of the product today; lesson numbers come from
  * the lesson prompt (server/services/lesson-prompt.ts).
  */
-import { siteFacts, trialText, trialLessonsText, priceText, yearlyPriceText } from './site-facts';
+import { siteFacts, trialText, trialLessonsText, priceText, yearlyPriceText, cancellingHeading, cancellingText } from './site-facts';
 import { cefrLevelsGuide, planConversationLessonGuide, topicsByLevelGuide, personaliseGuide, freeAdultLessonsGuide, freeB1LessonsGuide, christmasNewYearGuide, thirtyMinuteLessonGuide, englishAsAHobbyGuide, guidesIndex } from './guides';
 import { answerPages } from './answer-pages';
 import { icpPages } from './icp-pages';
@@ -362,6 +362,10 @@ const pricing: MarketingPage = {
           ['Cancel anytime', '–', 'Yes'],
         ],
       },
+    },
+    {
+      heading: cancellingHeading,
+      paragraphs: [cancellingText],
     },
     {
       heading: 'What each student gets',

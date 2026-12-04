@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { marketingPages, publicNav, renderInline, marketingPageByPath } from "../shared/marketing-pages";
 import { validClientRoutes } from "../shared/client-routes";
 import { injectMarketingPrerender } from "./marketing-prerender";
+import { cancellingHeading, cancellingText } from "../shared/site-facts";
 
 const template = readFileSync("client/index.html", "utf8");
 const isPage = (href: string) => validClientRoutes.some((re) => re.test(href.replace(/[?#].*$/, "")));
@@ -105,6 +106,16 @@ describe("public information pages", () => {
       expect(publicFooter).toContain(`'${path}'`);
       expect(homepageContent).toContain(`'${path}'`);
     }
+  });
+
+  it("/pricing has a short Cancelling block in the prerender, and no heading promises a refund", () => {
+    const html = injectMarketingPrerender(template, "/pricing")!;
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const heading = [...doc.querySelectorAll("h2")].find((h) => h.textContent === cancellingHeading);
+    expect(heading).toBeDefined();
+    expect(html).toContain(cancellingText);
+    expect(cancellingText).toBe("Cancel anytime from your account; you keep access until the end of the period you paid for. The 14-day trial needs no card, so nothing is charged unless you subscribe. We do not refund past periods.");
+    for (const h of doc.querySelectorAll("h1, h2, h3")) expect(h.textContent, "heading").not.toMatch(/refund/i);
   });
 
   it("ignores other paths", () => {

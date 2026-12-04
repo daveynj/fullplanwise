@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { lessonPublicMetadata, publicLessonRemixHref, lessonDescription } from "@shared/lesson-public-metadata";
-import { freeLessonLicence } from "@shared/site-facts";
+import { freeLessonUseRightsSection, freeLessonUseRights } from "@shared/site-facts";
 
 const getLesson = vi.fn();
 const getLessonByPublicSlug = vi.fn();
@@ -559,17 +559,17 @@ describe("injectLessonPrerender: browse pages", () => {
     getPublicLessonSummaries.mockResolvedValue(tagged);
 
     const indexHtml = (await injectLessonPrerender(TEMPLATE, "/esl-lessons"))!;
-    for (const marker of ['id="how-to-teach-free-lessons"', `id="${freeLessonLicence.id}"`, 'id="self-study-with-ai"', 'id="free-library-faq"', '"FAQPage"']) {
+    for (const marker of ['id="how-to-teach-free-lessons"', `id="${freeLessonUseRightsSection.id}"`, 'id="self-study-with-ai"', 'id="free-library-faq"', '"FAQPage"']) {
       expect(indexHtml).toContain(marker);
     }
 
     for (const path of ["/esl-lessons/b1", "/esl-lessons/topics/work", "/esl-lessons/b1/topics/work"]) {
       const hubHtml = (await injectLessonPrerender(TEMPLATE, path))!;
-      for (const marker of ['id="how-to-teach-free-lessons"', `id="${freeLessonLicence.id}"`, 'id="self-study-with-ai"', 'id="free-library-faq"', '"FAQPage"']) {
+      for (const marker of ['id="how-to-teach-free-lessons"', `id="${freeLessonUseRightsSection.id}"`, 'id="self-study-with-ai"', 'id="free-library-faq"', '"FAQPage"']) {
         expect(hubHtml, `${path} should omit ${marker}`).not.toContain(marker);
       }
       expect(hubHtml, path).toContain('href="/esl-lessons#how-to-teach-free-lessons"');
-      expect(hubHtml, path).toContain(`href="${freeLessonLicence.path}"`);
+      expect(hubHtml, path).toContain(`href="${freeLessonUseRightsSection.path}"`);
       expect(hubHtml, path).toContain('href="/esl-lessons#free-library-faq"');
     }
   });
@@ -904,23 +904,48 @@ describe("public lesson pages: vocabulary pictures and licence", () => {
     expect(html).not.toContain('<img class="lp-word-img"');
   });
 
-  it("says what teachers may do with a public lesson and links it from structured data", async () => {
+  it("shows only the use-rights rule on a public lesson, and links the hub explanation from structured data", async () => {
     getLesson.mockResolvedValue(baseLesson);
     const html = await injectLessonPrerender(TEMPLATE, "/lessons/42");
-    expect(html).toContain(freeLessonLicence.short);
-    expect(html).toContain(`href="${freeLessonLicence.path}"`);
+    expect(html).toContain('class="lp-use-rights"');
+    expect(html).not.toContain("lp-licence");
+    expect(html).not.toMatch(/credit to PlanWise|republish them as your own/i);
     const doc = new DOMParser().parseFromString(html!, "text/html");
     const resource = [...doc.querySelectorAll('script[type="application/ld+json"]')]
       .map((s) => JSON.parse(s.textContent || "null"))
       .find((d) => d?.["@type"] === "LearningResource");
-    expect(resource.license).toBe(`https://planwiseesl.com${freeLessonLicence.path}`);
+    expect(resource.license).toBe(`https://planwiseesl.com${freeLessonUseRightsSection.path}`);
+    expect(resource.usageInfo).toBe(`https://planwiseesl.com${freeLessonUseRightsSection.path}`);
   });
 
-  it("explains the licence on the library hub", async () => {
+  it("shows the use rights near the top of a public lesson, and not on a private or shared one", async () => {
+    getLesson.mockResolvedValue(baseLesson);
+    const publicHtml = await injectLessonPrerender(TEMPLATE, "/lessons/42");
+    const doc = new DOMParser().parseFromString(publicHtml!, "text/html");
+    expect(doc.querySelector(".lp-use-rights")?.textContent).toBe(freeLessonUseRights);
+    // The HTML escapes the apostrophe, so check the element, and that it comes before the lesson sections.
+    const useRightsAt = publicHtml!.indexOf('class="lp-use-rights"');
+    expect(useRightsAt).toBeGreaterThanOrEqual(0);
+    expect(useRightsAt).toBeLessThan(publicHtml!.indexOf("<section>"));
+
+    // A shared (not public) lesson is rendered, and must not carry the line.
+    getLesson.mockResolvedValue({ ...baseLesson, isPublic: false, isShared: true });
+    const sharedHtml = await injectLessonPrerender(TEMPLATE, "/lessons/42");
+    expect(sharedHtml).toBeTruthy();
+    expect(sharedHtml).not.toContain("lp-use-rights");
+
+    // A private lesson may not be prerendered at all; if it is, it must not carry the line.
+    getLesson.mockResolvedValue({ ...baseLesson, isPublic: false, isShared: false });
+    const privateHtml = await injectLessonPrerender(TEMPLATE, "/lessons/42");
+    expect(privateHtml ?? "").not.toContain("lp-use-rights");
+  });
+
+  it("states the same use-rights rule on the library hub", async () => {
     getPublicLessonSummaries.mockResolvedValue([baseLesson]);
     const html = await injectLessonPrerender(TEMPLATE, "/esl-lessons");
     const doc = new DOMParser().parseFromString(html!, "text/html");
-    const section = doc.getElementById(freeLessonLicence.id);
-    expect(section?.textContent).toContain(freeLessonLicence.text);
+    const section = doc.getElementById(freeLessonUseRightsSection.id);
+    expect(section?.textContent).toContain(freeLessonUseRights);
+    expect(html).not.toMatch(/credit to PlanWise/i);
   });
 });
