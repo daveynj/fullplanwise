@@ -25,7 +25,7 @@ const dialect = new PgDialect();
 const ALL_LAZY_TABLES = [
   "student_practice_log", "student_vocabulary", "student_lessons", "student_ideas", "student_lesson_jobs",
   "library_lesson_assignments", "known_word_checks", "teacher_feedback", "next_class_emails", "cancel_reasons",
-  "next_class_email_optouts", "lesson_generation_attempts", "lesson_generation_jobs", "class_events", "session",
+  "next_class_email_optouts", "attach_student_emails", "lesson_generation_attempts", "lesson_generation_jobs", "class_events", "session",
 ];
 
 /** A fake database that records the SQL it is given and answers the few reads the code makes. */
