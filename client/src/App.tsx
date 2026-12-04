@@ -141,6 +141,21 @@ function Router() {
       <Route path="/guides/christmas-and-new-year-esl-lessons-for-adults" component={MarketingPage} />
       <Route path="/guides/30-minute-online-esl-conversation-lesson" component={MarketingPage} />
       <Route path="/guides/esl-lessons-for-adults-learning-english-as-a-hobby" component={MarketingPage} />
+      <Route path="/guides/ai-tools-and-prompts-for-esl-tutors" component={MarketingPage} />
+      <Route path="/guides/running-out-of-conversation-topics-regular-student" component={MarketingPage} />
+      <Route path="/guides/speaking-warm-up-using-last-weeks-words" component={MarketingPage} />
+      <Route path="/guides/structure-free-talk-lessons" component={MarketingPage} />
+      <Route path="/guides/track-topics-and-vocabulary-for-each-esl-student" component={MarketingPage} />
+      <Route path="/guides/ai-esl-lesson-generator-for-one-to-one-tutors" component={MarketingPage} />
+      <Route path="/guides/track-esl-student-progress-and-vocabulary-tools" component={MarketingPage} />
+      <Route path="/guides/business-english-role-play-scenarios-b2-c1" component={MarketingPage} />
+      <Route path="/guides/five-conversation-questions-for-adult-b1-students" component={MarketingPage} />
+      <Route path="/guides/last-five-minutes-of-a-conversation-lesson" component={MarketingPage} />
+      <Route path="/guides/prepare-trial-lesson-in-10-minutes" component={MarketingPage} />
+      <Route path="/guides/reuse-one-esl-lesson-with-several-students" component={MarketingPage} />
+      <Route path="/guides/show-conversation-student-progress-three-months" component={MarketingPage} />
+      <Route path="/guides/tutor-notes-after-preply-cambly-italki-lessons" component={MarketingPage} />
+      <Route path="/guides/vocabulary-tracker-for-online-english-tutors" component={MarketingPage} />
       <Route path="/forgot-password" component={ForgotPasswordPage} />
       <Route path="/reset-password/:token" component={ResetPasswordPage} />
       <Route path="/twitter-card" component={TwitterCardPreview} />

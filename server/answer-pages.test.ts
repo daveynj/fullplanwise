@@ -1,0 +1,293 @@
+// @vitest-environment node
+// The answer guides (shared/answer-pages.ts): static, teacher-facing pages that
+// go live together. These checks keep their wording, links, structured data,
+// sitemap entries and server-rendered HTML honest. No database needed.
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { answerPages, ANSWER_PAGES_DATE } from "../shared/answer-pages";
+import { guidePages, marketingPages, marketingPageByPath, plainInline, staticSitemapEntries, type MarketingPage } from "../shared/marketing-pages";
+import { validClientRoutes } from "../shared/client-routes";
+import { buildMarketingPageHtml, injectMarketingPrerender, marketingStructuredData } from "./marketing-prerender";
+import { recentlyChangedPagePaths } from "./indexnow";
+
+const SLUGS = [
+  "/guides/ai-tools-and-prompts-for-esl-tutors",
+  "/guides/running-out-of-conversation-topics-regular-student",
+  "/guides/speaking-warm-up-using-last-weeks-words",
+  "/guides/structure-free-talk-lessons",
+  "/guides/track-topics-and-vocabulary-for-each-esl-student",
+  "/guides/ai-esl-lesson-generator-for-one-to-one-tutors",
+  "/guides/track-esl-student-progress-and-vocabulary-tools",
+  "/guides/business-english-role-play-scenarios-b2-c1",
+  "/guides/five-conversation-questions-for-adult-b1-students",
+  "/guides/last-five-minutes-of-a-conversation-lesson",
+  "/guides/prepare-trial-lesson-in-10-minutes",
+  "/guides/reuse-one-esl-lesson-with-several-students",
+  "/guides/show-conversation-student-progress-three-months",
+  "/guides/tutor-notes-after-preply-cambly-italki-lessons",
+  "/guides/vocabulary-tracker-for-online-english-tutors",
+];
+
+/** Every string shown on a page (headings, text, list items, table cells, FAQ). */
+function pageStrings(page: MarketingPage): string[] {
+  const out: string[] = [page.title, page.description, page.h1, ...page.intro];
+  for (const s of page.sections) {
+    out.push(s.heading, ...(s.paragraphs ?? []), ...(s.bullets ?? []), ...(s.steps ?? []), ...(s.after ?? []));
+    if (s.table) out.push(...s.table.headers, ...s.table.rows.flat());
+  }
+  for (const f of page.faq ?? []) out.push(f.question, f.answer);
+  return out.filter(Boolean);
+}
+
+// The AI lesson-generator guide quotes the phrase "lesson plan generator" as something tutors type into a search box,
+// so shared/answer-pages-data.ts is kept out of server/no-lesson-planner.test.ts's file list. This file checks
+// instead that no page calls PlanWise a lesson planner or says it plans lessons (banned words below), and that the
+// only "lesson plan" wording is that one quoted search term.
+const answerOnly = new Set(SLUGS);
+const existingGuides = guidePages.filter((p) => !answerOnly.has(p.path));
+const template = readFileSync("client/index.html", "utf8");
+
+function visibleText(html: string): string {
+  return html
+    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ")
+    .replace(/<\/(p|li|h[1-6]|th|td|tr|section|div|ol|ul|table|thead|tbody|header|nav|aside|article|main)>/g, " ")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ");
+}
+const norm = (s: string) => s.replace(/\s+/g, " ").trim();
+
+describe("answer guides: set and wording", () => {
+  it("are the 15 planned pages, as guides in the guides list", () => {
+    expect(answerPages.map((p) => p.path)).toEqual(SLUGS);
+    for (const slug of SLUGS) {
+      expect(guidePages.map((p) => p.path)).toContain(slug);
+      expect(marketingPageByPath(slug)).toBeDefined();
+      expect(validClientRoutes.some((re) => re.test(slug)), slug).toBe(true);
+    }
+    // All slugs are unique across the whole site.
+    const all = marketingPages.map((p) => p.path);
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it.each(SLUGS)("%s has none of the banned words", (slug) => {
+    const text = pageStrings(marketingPageByPath(slug)!).join("\n");
+    for (const pattern of [/lesson planner/i, /plan lessons/i, /automatically/i, /forever/i, /without ever repeating/i, /recycl/i, /lesson[- ]planning tool/i]) {
+      expect(text, `${slug}: ${pattern}`).not.toMatch(pattern);
+    }
+    expect(text).not.toMatch(/claims\s+to\s+check/i);
+    expect(text).not.toContain("{{");
+  });
+
+  it.each(SLUGS)("%s is written for teachers, not learners", (slug) => {
+    const page = marketingPageByPath(slug)!;
+    const head = `${page.title} ${page.h1} ${page.description}`;
+    expect(head).not.toMatch(/learn english|for learners|for students of english/i);
+    expect(page.description.length).toBeLessThanOrEqual(155);
+    expect(page.title.length).toBeLessThanOrEqual(65);
+    expect(slug).not.toMatch(/recycl/i);
+  });
+
+  it("the only lesson-plan wording is the quoted search term", () => {
+    const hits = answerPages.flatMap((p) => pageStrings(p).filter((t) => /lesson[- ]plan/i.test(t)).map((t) => [p.path, t]));
+    expect(hits.map(([path]) => path)).toEqual(["/guides/ai-esl-lesson-generator-for-one-to-one-tutors"]);
+    expect(hits[0][1]).toContain("search");
+  });
+
+  it("every page opens with a direct answer, an example labelled as an illustration, and a FAQ", () => {
+    for (const page of answerPages) {
+      expect(page.intro.length, page.path).toBeGreaterThanOrEqual(1);
+      expect(page.faq!.length, page.path).toBeGreaterThanOrEqual(3);
+      const example = page.sections.find((s) => /^worked example/i.test(s.heading));
+      expect(example, page.path).toBeDefined();
+      if (/^worked example$/i.test(example!.heading)) {
+        expect([...(example!.paragraphs ?? []), ...(example!.after ?? [])].join(" "), page.path).toMatch(/not (a )?real/i);
+      } else {
+        expect(example!.heading, page.path).toMatch(/not (a )?real|illustration|^worked example:/i);
+      }
+    }
+  });
+});
+
+describe("answer guides: links", () => {
+  it("every internal link goes to a real route or one of the other new guides", () => {
+    const guideSlugs = new Set(marketingPages.map((p) => p.path));
+    for (const page of answerPages) {
+      const text = pageStrings(page).join("\n");
+      expect(text, page.path).not.toMatch(/https?:\/\/(www\.)?planwiseesl\.com/);
+      for (const m of text.matchAll(/\]\((\/[^)\s]*)\)/g)) {
+        const path = m[1].replace(/[?#].*$/, "");
+        // /conversation-questions pages are served by the server, not the app router.
+        const ok = path.startsWith("/conversation-questions") || validClientRoutes.some((re) => re.test(path));
+        expect(ok, `${page.path} links to ${path}`).toBe(true);
+        if (path.startsWith("/guides/")) expect(guideSlugs.has(path), `${page.path} links to missing guide ${path}`).toBe(true);
+      }
+    }
+  });
+});
+
+describe("answer guides: structured data", () => {
+  it.each(SLUGS)("%s has Article and FAQPage (questions shown word for word), HowTo only with numbered steps, no review markup", (slug) => {
+    const page = marketingPageByPath(slug)!;
+    const data = marketingStructuredData(page) as any[];
+    const types = data.map((d) => d["@type"]);
+    expect(types).toContain("Article");
+    expect(types).toContain("FAQPage");
+    expect(types).not.toContain("Review");
+    expect(types).not.toContain("AggregateRating");
+    expect(JSON.stringify(data)).not.toMatch(/aggregateRating|reviewRating/);
+
+    const article = data.find((d) => d["@type"] === "Article");
+    expect(article.url).toBe(`https://planwiseesl.com${slug}`);
+    expect(article.datePublished).toBe(ANSWER_PAGES_DATE);
+    expect(article.dateModified).toBe(ANSWER_PAGES_DATE);
+
+    const shown = visibleText(buildMarketingPageHtml(page));
+    const faq = data.find((d) => d["@type"] === "FAQPage");
+    expect(faq.mainEntity.length).toBe(page.faq!.length);
+    for (const q of faq.mainEntity) {
+      expect(shown, `${slug}: ${q.name}`).toContain(q.name);
+      expect(shown, `${slug}: answer to ${q.name}`).toContain(q.acceptedAnswer.text);
+    }
+
+    const howTo = data.find((d) => d["@type"] === "HowTo");
+    const flagged = page.sections.filter((s) => s.howTo);
+    if (howTo) {
+      expect(flagged.length).toBe(1);
+      expect(flagged[0].steps!.length).toBeGreaterThanOrEqual(3);
+      expect(howTo.step.length).toBe(flagged[0].steps!.length);
+      for (const step of howTo.step) expect(shown, `${slug}: ${step.text}`).toContain(step.text);
+      expect(buildMarketingPageHtml(page)).toContain("<ol>");
+    } else {
+      expect(flagged.length).toBe(0);
+    }
+  });
+
+  it("at least some pages carry HowTo (the ones with a numbered how-to section)", () => {
+    expect(answerPages.filter((p) => p.sections.some((s) => s.howTo)).length).toBeGreaterThanOrEqual(5);
+  });
+});
+
+describe("answer guides: server-rendered HTML", () => {
+  it.each(SLUGS)("%s renders all its text, links and JSON-LD in the server HTML, with nothing hidden", (slug) => {
+    const page = marketingPageByPath(slug)!;
+    const html = injectMarketingPrerender(template, slug);
+    expect(html).not.toBeNull();
+    const rendered = html!;
+    expect(rendered).toContain(`<link rel="canonical" href="https://planwiseesl.com${slug}" />`);
+    expect(rendered).toContain(`<title>${page.title.replace(/&/g, "&amp;").replace(/'/g, "&#39;")}</title>`);
+    expect(rendered).toContain("<h1>");
+
+    const shown = visibleText(rendered.slice(rendered.indexOf('<div id="root">')));
+    for (const text of pageStrings(page).filter((s) => s !== page.title && s !== page.description)) {
+      expect(shown, `${slug}: ${text.slice(0, 60)}`).toContain(norm(plainInline(text)));
+    }
+    // Every link in the text is a real <a href> in the HTML.
+    for (const m of pageStrings(page).join("\n").matchAll(/\]\((\/[^)\s]*)\)/g)) {
+      expect(rendered, `${slug}: link ${m[1]}`).toContain(`<a href="${m[1]}">`);
+    }
+    // Answers are plain text, not behind tabs or accordions.
+    expect(buildMarketingPageHtml(page)).not.toMatch(/<details|<summary|role="tab"|aria-expanded|display:\s*none/);
+    // JSON-LD is in the head of the server HTML.
+    const ld = [...rendered.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])["@type"]);
+    expect(ld).toEqual(expect.arrayContaining(["Article", "BreadcrumbList", "FAQPage"]));
+  });
+});
+
+describe("answer guides: sitemap, llms.txt and IndexNow", () => {
+  const entries = staticSitemapEntries();
+  const llms = readFileSync("public/llms.txt", "utf8");
+
+  it("the sitemap lists the 15 pages with the publish date, and the home page has a real lastmod", () => {
+    for (const slug of SLUGS) expect(entries.find((e) => e.url === slug)?.lastmod, slug).toBe(ANSWER_PAGES_DATE);
+    const home = entries.find((e) => e.url === "/");
+    expect(home?.lastmod).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(home!.lastmod).toBe(entries.map((e) => e.lastmod).sort().pop());
+    // A fixed date, not "now".
+    expect(staticSitemapEntries()).toEqual(entries);
+  });
+
+  it("llms.txt lists the 15 pages", () => {
+    for (const slug of SLUGS) expect(llms, slug).toContain(`https://planwiseesl.com${slug})`);
+  });
+
+  it("a deploy pings pages changed in the last week, and the new pages on the publish date", () => {
+    const paths = recentlyChangedPagePaths(new Date(`${ANSWER_PAGES_DATE}T12:00:00Z`));
+    for (const slug of SLUGS) expect(paths).toContain(slug);
+    expect(paths).toContain("/");
+    expect(paths).toContain("/guides");
+    // Long after, the old pages are no longer re-sent.
+    expect(recentlyChangedPagePaths(new Date("2027-06-01T00:00:00Z"))).toEqual([]);
+  });
+});
+
+// Duplicate-text check: the 15 pages must not repeat each other, or an
+// existing guide. Only content-specific text is compared. The shared template
+// is removed first: headings, bold step labels, the call to action, and the
+// standard tool/price/trial wording (sentences about pricing, the free trial,
+// the "We did this" button and laptop/screen-sharing). A consistent structure
+// across pages therefore never fails this test. Library lessons are not read.
+const TEMPLATE_SENTENCE =
+  /\$\d|free trial|\b10 december\b|pricing|we did this|stays free|free library|screen-sharing|ready-to-teach lesson|platform'?s? (own )?(current )?rules|an example \(not|an illustration|not a real student|not real students/i;
+
+function contentSentences(page: MarketingPage): string[] {
+  const blocks: string[] = [...page.intro];
+  for (const s of page.sections) {
+    blocks.push(...(s.paragraphs ?? []), ...(s.bullets ?? []), ...(s.steps ?? []), ...(s.after ?? []));
+    if (s.table) blocks.push(...s.table.rows.map((r) => r.join(" ")));
+  }
+  for (const f of page.faq ?? []) blocks.push(f.question, f.answer);
+  return blocks
+    .map((b) => plainInline(b.replace(/^\*\*[^*]+\*\*\s*/, "")))
+    .flatMap((b) => b.split(/(?<=[.!?])\s+/))
+    .filter((sentence) => !TEMPLATE_SENTENCE.test(sentence))
+    .map((sentence) => sentence.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim())
+    .filter((sentence) => sentence.split(" ").length >= 5);
+}
+
+function shingles(sentences: string[], size = 6): Set<string> {
+  const out = new Set<string>();
+  for (const sentence of sentences) {
+    const words = sentence.split(" ");
+    for (let i = 0; i + size <= words.length; i++) out.add(words.slice(i, i + size).join(" "));
+  }
+  return out;
+}
+
+function sharedShare(a: Set<string>, b: Set<string>): number {
+  let shared = 0;
+  for (const x of a) if (b.has(x)) shared++;
+  return shared / Math.max(1, Math.min(a.size, b.size));
+}
+
+describe("answer guides: no duplicate text", () => {
+  const MAX_SHARED = 0.6;
+  const mine = answerPages.map((p) => ({ path: p.path, grams: shingles(contentSentences(p)) }));
+
+  it("each page has real content of its own to compare", () => {
+    for (const m of mine) expect(m.grams.size, m.path).toBeGreaterThan(80);
+  });
+
+  it("no two of the 15 pages share more than 60 percent of their content text", () => {
+    for (let i = 0; i < mine.length; i++) {
+      for (let j = i + 1; j < mine.length; j++) {
+        expect(sharedShare(mine[i].grams, mine[j].grams), `${mine[i].path} vs ${mine[j].path}`).toBeLessThanOrEqual(MAX_SHARED);
+      }
+    }
+  });
+
+  it("none is a near-copy of an existing guide", () => {
+    for (const guide of existingGuides) {
+      const grams = shingles(contentSentences(guide));
+      for (const m of mine) expect(sharedShare(m.grams, grams), `${m.path} vs ${guide.path}`).toBeLessThanOrEqual(MAX_SHARED);
+    }
+  });
+
+  it("the check catches a copy (a page compared with itself)", () => {
+    expect(sharedShare(mine[0].grams, mine[0].grams)).toBe(1);
+  });
+});

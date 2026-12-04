@@ -69,6 +69,9 @@ function sectionHtml(section: MarketingSection): string {
   if (section.bullets?.length) {
     parts.push(`<ul>${section.bullets.map((b) => `<li>${renderInline(b)}</li>`).join('')}</ul>`);
   }
+  if (section.steps?.length) {
+    parts.push(`<ol>${section.steps.map((s) => `<li>${renderInline(s)}</li>`).join('')}</ol>`);
+  }
   if (section.table) {
     const head = section.table.headers.map((h) => `<th scope="col">${renderInline(h)}</th>`).join('');
     const rows = section.table.rows
@@ -76,6 +79,7 @@ function sectionHtml(section: MarketingSection): string {
       .join('');
     parts.push(`<table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`);
   }
+  for (const p of section.after ?? []) parts.push(`<p>${renderInline(p)}</p>`);
   if (section.workflowProof) {
     const wp = section.workflowProof;
     parts.push(
@@ -175,6 +179,19 @@ export function marketingStructuredData(page: MarketingPage): unknown[] {
       ],
     },
   ];
+  const howTo = page.sections.find((s) => s.howTo && s.steps?.length);
+  if (howTo) {
+    data.push({
+      '@context': 'https://schema.org',
+      '@type': 'HowTo',
+      name: plainInline(howTo.heading.toLowerCase().startsWith('how to') ? howTo.heading : page.h1),
+      step: howTo.steps!.map((s, i) => {
+        const text = plainInline(s);
+        const lead = s.match(/^\*\*(.+?)\*\*/);
+        return { '@type': 'HowToStep', position: i + 1, name: lead ? plainInline(lead[1]).replace(/[.:]$/, '') : text, text };
+      }),
+    });
+  }
   if (page.faq?.length) {
     data.push({
       '@context': 'https://schema.org',

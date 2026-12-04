@@ -137,6 +137,13 @@ function Section({ section }: { section: MarketingSection }) {
           ))}
         </ul>
       )}
+      {section.steps && (
+        <ol className="max-w-3xl space-y-2 mb-4 list-decimal pl-6 text-slate-700 leading-relaxed [&_a]:text-brand-navy [&_a]:font-semibold [&_a]:underline [&_a]:decoration-brand-yellow [&_a]:decoration-2 [&_a]:underline-offset-2">
+          {section.steps.map((s, i) => (
+            <Inline key={i} as="li" text={s} />
+          ))}
+        </ol>
+      )}
       {section.table && (
         <div className="overflow-x-auto my-6 rounded-2xl ring-1 ring-slate-900/10 shadow-sm">
           <table className="w-full text-sm text-left">
@@ -187,6 +194,9 @@ function Section({ section }: { section: MarketingSection }) {
           </table>
         </div>
       )}
+      {section.after?.map((p, i) => (
+        <Inline key={`after-${i}`} as="p" text={p} className="max-w-3xl text-slate-700 leading-relaxed mb-4 [&_a]:text-brand-navy [&_a]:font-semibold [&_a]:underline [&_a]:decoration-brand-yellow [&_a]:decoration-2 [&_a]:underline-offset-2" />
+      ))}
       {section.workflowProof && (
         <div className="my-6 grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="rounded-2xl border-2 border-brand-navy bg-white p-6 shadow-sm">

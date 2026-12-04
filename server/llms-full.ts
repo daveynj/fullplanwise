@@ -81,9 +81,13 @@ function renderSectionMarkdown(section: MarketingSection): string {
   if (section.bullets?.length) {
     blocks.push(section.bullets.map((b) => `- ${absolutizeMarkdownLinks(b)}`).join('\n'));
   }
+  if (section.steps?.length) {
+    blocks.push(section.steps.map((s, i) => `${i + 1}. ${absolutizeMarkdownLinks(s)}`).join('\n'));
+  }
   if (section.table) {
     blocks.push(renderMarkdownTable(section.table));
   }
+  for (const p of section.after ?? []) blocks.push(absolutizeMarkdownLinks(p));
   if (section.workflowProof) {
     const wp = section.workflowProof;
     blocks.push(

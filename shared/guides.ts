@@ -1111,6 +1111,6 @@ export function guidesIndex(guides: MarketingPage[]): MarketingPage {
       ...trialCta,
     },
     schemaType: 'WebPage',
-    updated: published,
+    updated: guides.map((g) => g.updated).sort().pop() ?? published,
   };
 }
