@@ -1,12 +1,20 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { createElement } from "react";
-import { TopRemixBanner, VocabFlashcardCTA, FreeLessonUseRightsNote } from "./public-lesson-ctas";
+import { TopRemixBanner, VocabFlashcardCTA, FreeLessonUseRightsNote, showFreeLessonUseRights } from "./public-lesson-ctas";
 import { freeLessonUseRights } from "@shared/site-facts";
 
 afterEach(cleanup);
 
 describe("public lesson conversion calls to action", () => {
+  it("shows the use rights only on public lessons with content in the normal view", () => {
+    expect(showFreeLessonUseRights({ isPublic: true }, true, true)).toBe(true);
+    expect(showFreeLessonUseRights({ isPublic: false }, true, true)).toBe(false);
+    expect(showFreeLessonUseRights({ isPublic: null }, true, true)).toBe(false);
+    expect(showFreeLessonUseRights({ isPublic: true }, false, true)).toBe(false);
+    expect(showFreeLessonUseRights({ isPublic: true }, true, false)).toBe(false);
+  });
+
   it("shows the use rights exactly as worded", () => {
     render(createElement(FreeLessonUseRightsNote));
     expect(screen.getByText(freeLessonUseRights)).toBeTruthy();

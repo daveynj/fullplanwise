@@ -921,14 +921,21 @@ describe("public lesson pages: vocabulary pictures and licence", () => {
     const publicHtml = await injectLessonPrerender(TEMPLATE, "/lessons/42");
     const doc = new DOMParser().parseFromString(publicHtml!, "text/html");
     expect(doc.querySelector(".lp-use-rights")?.textContent).toBe(freeLessonUseRights);
-    // Before the lesson sections, not buried at the bottom.
-    expect(publicHtml!.indexOf(freeLessonUseRights)).toBeLessThan(publicHtml!.indexOf('class="lp-licence"'));
+    // The HTML escapes the apostrophe, so check the element, and that it comes before the lesson sections.
+    const useRightsAt = publicHtml!.indexOf('class="lp-use-rights"');
+    expect(useRightsAt).toBeGreaterThanOrEqual(0);
+    expect(useRightsAt).toBeLessThan(publicHtml!.indexOf("<section>"));
 
-    for (const state of [{ isPublic: false }, { isPublic: false, isShared: true }]) {
-      getLesson.mockResolvedValue({ ...baseLesson, ...state });
-      const html = await injectLessonPrerender(TEMPLATE, "/lessons/42");
-      if (html) expect(html).not.toContain(freeLessonUseRights);
-    }
+    // A shared (not public) lesson is rendered, and must not carry the line.
+    getLesson.mockResolvedValue({ ...baseLesson, isPublic: false, isShared: true });
+    const sharedHtml = await injectLessonPrerender(TEMPLATE, "/lessons/42");
+    expect(sharedHtml).toBeTruthy();
+    expect(sharedHtml).not.toContain("lp-use-rights");
+
+    // A private lesson may not be prerendered at all; if it is, it must not carry the line.
+    getLesson.mockResolvedValue({ ...baseLesson, isPublic: false, isShared: false });
+    const privateHtml = await injectLessonPrerender(TEMPLATE, "/lessons/42");
+    expect(privateHtml ?? "").not.toContain("lp-use-rights");
   });
 
   it("explains the licence on the library hub", async () => {

@@ -61,6 +61,11 @@ export function FreeLessonLicenceNote() {
   );
 }
 
+/** Whether the lesson page shows the use-rights note: public lessons with content, in the normal (not class or full-screen) view. */
+export function showFreeLessonUseRights(lesson: { isPublic?: boolean | null }, hasContent: boolean, showExtras: boolean): boolean {
+  return !!lesson.isPublic && hasContent && showExtras;
+}
+
 /** Use rights for a free public lesson, shown near the top of the page (same wording as the server-rendered page). */
 export function FreeLessonUseRightsNote() {
   return (
