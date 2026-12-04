@@ -5,6 +5,8 @@ interface StudentMemoryNote {
   studentName: string;
   earlierWords: number;
   reusedInReading: string[];
+  stillLearningInReading?: string[];
+  stillLearning?: string[];
 }
 
 /**
@@ -16,6 +18,10 @@ export function StudentMemoryNoteBanner({ lessonId, studentId }: { lessonId: num
   const { data } = useQuery<StudentMemoryNote>({ queryKey: [`/api/lessons/${lessonId}/student-memory`] });
   if (!data) return null;
   const name = data.studentName;
+  const stillLearningInReading = data.stillLearningInReading ?? [];
+  const stillLearning = data.stillLearning ?? [];
+  const stillLearningInReadingSet = new Set(stillLearningInReading.map((w) => w.toLowerCase()));
+  const otherReused = data.reusedInReading.filter((w) => !stillLearningInReadingSet.has(w.toLowerCase()));
 
   const summary = data.earlierWords > 0
     ? `Built on ${name}’s earlier lessons: ${data.earlierWords} known word${data.earlierWords === 1 ? "" : "s"} not taught again`
@@ -35,8 +41,14 @@ export function StudentMemoryNoteBanner({ lessonId, studentId }: { lessonId: num
           <span>
             {data.earlierWords} word{data.earlierWords === 1 ? "" : "s"} {name} has already met {data.earlierWords === 1 ? "is" : "are"} not
             taught again as new words.
-            {data.reusedInReading.length > 0 && (
-              <> Back in today’s reading: <strong>{data.reusedInReading.join(", ")}</strong>.</>
+            {stillLearningInReading.length > 0 && (
+              <> Still practising in flashcards (‘Not yet’) and in today’s reading: <strong>{stillLearningInReading.join(", ")}</strong>.</>
+            )}
+            {otherReused.length > 0 && (
+              <> {stillLearningInReading.length > 0 ? "Also back in today’s reading" : "Back in today’s reading"}: <strong>{otherReused.join(", ")}</strong>.</>
+            )}
+            {stillLearningInReading.length === 0 && stillLearning.length > 0 && (
+              <> Still practising in flashcards (‘Not yet’): <strong>{stillLearning.join(", ")}</strong> (none appear in today’s reading).</>
             )}
           </span>
         ) : (

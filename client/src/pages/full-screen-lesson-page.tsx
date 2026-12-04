@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
 import { LessonContent } from "@/components/lesson/lesson-content";
@@ -10,7 +10,7 @@ import { queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import { SEOHead } from "@/components/SEOHead";
 import { lessonPublicMetadata, publicLessonRemixHref } from "@shared/lesson-public-metadata";
-import { PublicLessonStart, PublicLessonFinish } from "@/components/lesson/public-lesson-start";
+import { PublicLessonStart, PublicLessonFinish, SaveToStudentNudge, WordSheetStudentOffer, publicLessonFacts } from "@/components/lesson/public-lesson-start";
 import { PUBLIC_LESSON_TAGS, publicTags } from "@shared/public-lesson-tags";
 import { tutorLinkFor } from "@shared/tutor-link";
 import { VocabFlashcardCTA, FreeLessonLicenceNote } from "@/components/public-lesson-ctas";
@@ -22,7 +22,8 @@ import { lessonPath } from "@shared/lesson-url";
 import { trackEvent } from "@/lib/analytics";
 import { readClassParams } from "@shared/teaching-guide";
 import { Presentation } from "lucide-react";
-import { TeachFreeLesson } from "@/components/lesson/teach-free-lesson";
+import { TeachFreeLesson, TeachFreeLessonDialog } from "@/components/lesson/teach-free-lesson";
+import { clearSignupHandoff } from "@/lib/signup-handoff";
 import { isLibraryCopy, wantsTeachPicker } from "@shared/library-teach";
 
 class LessonNotFoundError extends Error {
@@ -38,6 +39,9 @@ export default function FullScreenLessonPage() {
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [copiedShareLink, setCopiedShareLink] = useState(false);
   const [attachedStudentId, setAttachedStudentId] = useState<number | null>(null);
+  const [teachPickerOpen, setTeachPickerOpen] = useState(false);
+  const [showWordSheetOffer, setShowWordSheetOffer] = useState(false);
+  const autoOpenedTeachRef = useRef(false);
   const { user } = useAuth();
   // Class link (?class=1&stages=...): the screen the student drives in class.
   const [{ classMode, stages: classStages }] = useState(() => readClassParams(window.location.search));
@@ -68,7 +72,26 @@ export default function FullScreenLessonPage() {
 
   useEffect(() => {
     setAttachedStudentId(null);
+    setShowWordSheetOffer(false);
+    setTeachPickerOpen(false);
+    autoOpenedTeachRef.current = false;
   }, [lessonId]);
+
+  // Returning from sign-up (?teach=1): open the student picker once signed in on a public library lesson.
+  useEffect(() => {
+    if (
+      user &&
+      lesson?.isPublic &&
+      lesson.teacherId !== user.id &&
+      !classMode &&
+      wantsTeachPicker(window.location.search) &&
+      !autoOpenedTeachRef.current
+    ) {
+      autoOpenedTeachRef.current = true;
+      clearSignupHandoff();
+      setTeachPickerOpen(true);
+    }
+  }, [user, lesson?.id, lesson?.isPublic, lesson?.teacherId, classMode]);
 
   // Internal numeric links can navigate without a server request. Replace
   // those too, without losing query parameters or the lesson's scroll position.
@@ -226,6 +249,17 @@ export default function FullScreenLessonPage() {
   const vocabularySignupHref = "/auth?register=true&source=vocab-cta";
   // Library lessons explain themselves to visitors (not to the teacher who owns them).
   const isLibraryVisit = !!parsedContent && lesson.isPublic && lesson.teacherId !== user?.id;
+  const wordCount = parsedContent ? publicLessonFacts(parsedContent).words : 5;
+  const saveToStudentButton = (
+    <TeachFreeLesson
+      lessonId={lesson.id}
+      lessonPath={lessonPath(lesson)}
+      title={lesson.title}
+      level={lesson.cefrLevel}
+      signedIn={!!user}
+      onOpenPicker={() => setTeachPickerOpen(true)}
+    />
+  );
   const questionsHref = lesson.isPublic && lesson.publicSlug && lesson.publicLevel ? `${lessonPath(lesson)}/questions` : null;
   const lessonEventParams = { lesson_id: lesson.id, cefr_level: lesson.cefrLevel };
   // The lesson's main theme, for "Conversation questions about travel" (/conversation-questions/travel).
@@ -328,8 +362,12 @@ export default function FullScreenLessonPage() {
                 href={`/api/lessons/${lessonId}/pdf`}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => trackEvent("public_library_pdf_downloaded", { lesson_id: lesson?.id, cefr_level: lesson?.cefrLevel, format: "pdf" })}
+                onClick={() => {
+                  trackEvent("public_library_pdf_downloaded", { lesson_id: lesson?.id, cefr_level: lesson?.cefrLevel, format: "pdf" });
+                  if (isLibraryVisit) setShowWordSheetOffer(true);
+                }}
                 className="inline-flex items-center"
+                data-testid="button-word-sheet-pdf"
               >
                 <Download className="h-4 w-4 mr-2" />
                 <span>Word sheet (PDF)</span>
@@ -364,6 +402,13 @@ export default function FullScreenLessonPage() {
       {/* Main content */}
       <main className="flex-1 overflow-y-auto bg-white">
         <div className="flex-1 overflow-y-auto p-3 sm:p-6">
+            {isLibraryVisit && showExtras && !isFullScreen && showWordSheetOffer && (
+              <WordSheetStudentOffer
+                wordCount={wordCount}
+                teach={saveToStudentButton}
+                onDismiss={() => setShowWordSheetOffer(false)}
+              />
+            )}
             {/* Teacher-only activation panels: hidden on public library lessons, in fullscreen, class mode, print and for visitors. */}
             {isOwner && !lesson.isPublic && !(lesson.studentId ?? attachedStudentId) && !isFullScreen && showExtras && (
               <AddNextStudentPanel
@@ -398,18 +443,12 @@ export default function FullScreenLessonPage() {
                     questionsHref={questionsHref}
                     tutorLink={tutorLink}
                     topicQuestions={topicQuestions}
-                    teach={
-                      <TeachFreeLesson
-                        lessonId={lesson.id}
-                        lessonPath={lessonPath(lesson)}
-                        title={lesson.title}
-                        level={lesson.cefrLevel}
-                        signedIn={!!user}
-                        autoOpen={!!user && wantsTeachPicker(window.location.search)}
-                      />
-                    }
+                    teach={saveToStudentButton}
                     onStart={() => document.getElementById("lesson-sections")?.scrollIntoView({ behavior: "smooth", block: "start" })}
                   />
+                ) : undefined}
+                saveToStudentNudge={isLibraryVisit && showExtras && !isFullScreen ? (
+                  <SaveToStudentNudge wordCount={wordCount} teach={saveToStudentButton} />
                 ) : undefined}
                 endOfLesson={!showExtras ? (
                   <p className="mt-6 text-center text-lg text-gray-600">That’s the end of today’s lesson.</p>
@@ -429,6 +468,15 @@ export default function FullScreenLessonPage() {
                     trackEvent("public_lesson_finished", lessonEventParams);
                   }
                 } : undefined}
+              />
+            )}
+            {user && isLibraryVisit && showExtras && !isFullScreen && (
+              <TeachFreeLessonDialog
+                lessonId={lesson.id}
+                title={lesson.title}
+                level={lesson.cefrLevel}
+                open={teachPickerOpen}
+                onOpenChange={setTeachPickerOpen}
               />
             )}
             {parsedContent && lesson.isPublic && showExtras && <FreeLessonLicenceNote />}

@@ -240,8 +240,7 @@ describe("back on the library lesson after sign-up", () => {
 describe("library lesson", () => {
   it("has one main action that saves the lesson for sign-up instead of putting it in the address", () => {
     render(withQueries(h(TeachFreeLesson, { lessonId: 900, lessonPath: LESSON.path, title: LESSON.title, level: "B1", signedIn: false })));
-    const link = screen.getByRole("link", { name: /Teach “Robots at Work” to your student/ });
-    expect(link.textContent).toContain("Their next lesson builds on it");
+    const link = screen.getByRole("link", { name: /Save to my student/ });
     expect(link.getAttribute("href")).toBe(TEACH_SIGNUP_PATH);
     expect(link.getAttribute("href")).not.toContain("robots-at-work");
     link.addEventListener("click", (e) => e.preventDefault());

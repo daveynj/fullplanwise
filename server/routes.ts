@@ -13,7 +13,7 @@ import {
 import { mailchimpService } from "./services/mailchimp.service";
 import { testOpenRouterConnection } from "./services/openRouter";
 import { validateGrammarSpotlightForStorage } from "../types/lessonContentTypes";
-import { addLessonPictures, lessonModelFor, wordsToAvoid, writeLessonText } from "./lesson-generation";
+import { addLessonPictures, lessonModelFor, studentHistoryForTeacher, writeLessonText } from "./lesson-generation";
 import { recordKnownWordCheck } from "./known-word-checks";
 import { testImageGeneration } from "./services/image-generation.service";
 import { toPublicLessonView } from "./public-lesson-view";
@@ -1269,6 +1269,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
 
+      if (validatedData.studentId) {
+        const student = await storage.getStudent(validatedData.studentId);
+        if (!student || student.teacherId !== teacherId) {
+          releaseReservation();
+          return res.status(403).json({ message: "Student not found" });
+        }
+      }
+
       const freeTrialActive = isFreeTrialActive();
 
       const isSubscriber = user.subscriptionTier === 'unlimited';
@@ -1346,16 +1354,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         try {
           console.log(`[Job ${jobId}] Starting lesson generation, topic: ${validatedData.topic}, level: ${validatedData.cefrLevel}`);
 
-          const studentVocabulary = validatedData.studentId && validatedData.useStudentHistory !== false
-            ? await wordsToAvoid(validatedData.studentId, `[Job ${jobId}]`)
-            : [];
+          const { avoidWords: studentVocabulary, stillLearning: practiceWords } =
+            validatedData.studentId && validatedData.useStudentHistory !== false
+              ? await studentHistoryForTeacher(validatedData.studentId, teacherId, `[Job ${jobId}]`)
+              : { avoidWords: [], stillLearning: [] };
 
           const generationModel = lessonModelFor(user);
           console.log(`[Job ${jobId}] Using text model: ${generationModel}`);
 
           const openRouter = await getOpenRouterService();
           const { content: generatedContent, grammarSpotlight: grammarVisualization, knownWordCheck } =
-            await writeLessonText(openRouter, { ...validatedData, studentContext: await studentContextFor(validatedData.studentId, teacherId) }, studentVocabulary, generationModel, jobId);
+            await writeLessonText(
+              openRouter,
+              { ...validatedData, studentContext: await studentContextFor(validatedData.studentId, teacherId) },
+              studentVocabulary,
+              generationModel,
+              jobId,
+              practiceWords,
+            );
 
           // Never save an error placeholder as a lesson: failing here refunds the credit.
           if (!generatedContent || generatedContent.error || !generatedContent.title || !Array.isArray(generatedContent.sections)) {

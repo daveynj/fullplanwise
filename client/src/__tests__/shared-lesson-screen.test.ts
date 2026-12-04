@@ -50,4 +50,18 @@ describe("the shared lesson screen", () => {
   it("opens the student detail page on the lessons tab by default", () => {
     expect(studentDetail).toMatch(/useState\("lessons"\)/);
   });
+
+  it("shows the save-to-student box, nudge and word sheet offer only on public library lessons (never private lessons, fullscreen, class mode, or the student page)", () => {
+    expect(page).toMatch(/const isLibraryVisit = !!parsedContent && lesson\.isPublic && lesson\.teacherId !== user\?\.id;/);
+    expect(page).toMatch(/intro=\{isLibraryVisit && showExtras \? \(\s*<PublicLessonStart/);
+    expect(page).toMatch(/saveToStudentNudge=\{isLibraryVisit && showExtras && !isFullScreen \? \(\s*<SaveToStudentNudge/);
+    expect(page).toMatch(/isLibraryVisit && showExtras && !isFullScreen && showWordSheetOffer && \(\s*<WordSheetStudentOffer/);
+    expect(page).toMatch(/user && isLibraryVisit && showExtras && !isFullScreen && \(\s*<TeachFreeLessonDialog/);
+    const studentLessonPage = read("client/src/pages/student-page-lesson.tsx");
+    expect(studentLessonPage).not.toMatch(/PublicLessonStart|SaveToStudentNudge|WordSheetStudentOffer|TeachFreeLesson/);
+  });
+
+  it("keeps Download JSON restricted to admins only", () => {
+    expect(page).toMatch(/user\?\.isAdmin && !isFullScreen && showExtras && \(\s*<Button[\s\S]*?data-testid="button-download-json"/);
+  });
 });

@@ -103,7 +103,40 @@ describe("lesson prompt", () => {
 
     const plain = buildLessonPrompt(params("B1"));
     expect(plain).not.toContain("STUDENT'S PREVIOUS VOCABULARY");
+    expect(plain).not.toContain("WORDS THE STUDENT IS STILL PRACTISING");
     expect(plain).not.toContain("REQUIRED VOCABULARY");
+  });
+
+  it("passes still-learning flashcard words as preferred reading reuse, never as target words", () => {
+    const prompt = buildLessonPrompt(params("B2"), ["mitigate", "bottleneck", "habit"], ["mitigate", "bottleneck", "Mitigate", "  "]);
+    const readingSection = prompt.slice(prompt.indexOf("WRITE THE READING TEXT"), prompt.indexOf("CREATE 5 VOCABULARY CHECK QUESTIONS"));
+
+    expect(prompt).toContain("WORDS THE STUDENT IS STILL PRACTISING:");
+    expect(prompt).toContain("In flashcard practice, this student is still working on: mitigate, bottleneck");
+    expect(prompt).toContain("Do NOT choose any of these as the 5 new target words");
+    expect(readingSection).toContain("Prefer reusing these earlier words the student is still practising only where they fit the topic naturally: mitigate, bottleneck");
+    expect(readingSection).toContain("Never force them in, and never teach them as any of the 5 new target words.");
+    expect(prompt.toLowerCase()).not.toContain("automatically");
+
+    expect(buildLessonPrompt(params("B2"), ["habit"], [])).toBe(buildLessonPrompt(params("B2"), ["habit"]));
+  });
+
+  it("includes still-learning practice words when repairing the reading section or choosing missing vocabulary", () => {
+    const lesson: LessonSectionContext = {
+      title: "Getting to Work",
+      targetWords: ["commute", "deadline", "flexible", "balance", "routine"],
+      readingParagraphs: [],
+      discussionQuestions: [],
+    };
+    const reading = buildLessonSectionPrompt("reading", params("B1"), lesson, ["habit"], ["mitigate", "bottleneck"]);
+    expect(reading).toContain("Prefer reusing these earlier words the student is still practising only where they fit the topic naturally: mitigate, bottleneck");
+
+    const choosingVocab = buildLessonSectionPrompt("vocabulary", params("B1"), { ...lesson, targetWords: [] }, ["habit"], ["mitigate"]);
+    expect(choosingVocab).toContain("WORDS THE STUDENT IS STILL PRACTISING:");
+    expect(choosingVocab).toContain("Do NOT choose any of these as the 5 new target words");
+
+    const quiz = buildLessonSectionPrompt("quiz", params("B1"), lesson, ["habit"], ["mitigate"]);
+    expect(quiz).not.toContain("WORDS THE STUDENT IS STILL PRACTISING");
   });
 
   it("falls back to B1 guidance for an unknown level", () => {
@@ -112,9 +145,10 @@ describe("lesson prompt", () => {
 
   it("is the prompt the OpenRouter service sends", () => {
     const service = new OpenRouterService("test-key") as unknown as {
-      constructLessonPrompt(p: LessonGenerateParams, v: string[]): string;
+      constructLessonPrompt(p: LessonGenerateParams, v: string[], s?: string[]): string;
     };
     expect(service.constructLessonPrompt(params("B2"), ["habit"])).toBe(buildLessonPrompt(params("B2"), ["habit"]));
+    expect(service.constructLessonPrompt(params("B2"), ["habit"], ["mitigate"])).toBe(buildLessonPrompt(params("B2"), ["habit"], ["mitigate"]));
   });
 });
 

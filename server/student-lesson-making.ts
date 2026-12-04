@@ -1,7 +1,7 @@
 import { randomUUID } from "crypto";
 import type { Student, User } from "@shared/schema";
 import { storage, type StudentLessonReservation } from "./storage";
-import { addLessonPictures, lessonModelFor, wordsToAvoid, writeLessonText } from "./lesson-generation";
+import { addLessonPictures, lessonModelFor, stillLearningWords, wordsToAvoid, writeLessonText } from "./lesson-generation";
 import { studentLessonRequest } from "./student-page";
 import { recordKnownWordCheck } from "./known-word-checks";
 
@@ -30,9 +30,19 @@ async function makeStudentLesson(jobId: string, student: Student, teacher: User,
   try {
     console.log(`${logPrefix} Student ${student.id} is making a lesson, level: ${student.cefrLevel}`);
     const request = studentLessonRequest(student, topic);
-    const avoidWords = await wordsToAvoid(student.id, logPrefix);
+    const [avoidWords, practiceWords] = await Promise.all([
+      wordsToAvoid(student.id, logPrefix),
+      stillLearningWords(student.id, logPrefix),
+    ]);
     const openRouter = await getLessonAi();
-    const { content, grammarSpotlight, knownWordCheck } = await writeLessonText(openRouter, request, avoidWords, lessonModelFor(teacher), jobId);
+    const { content, grammarSpotlight, knownWordCheck } = await writeLessonText(
+      openRouter,
+      request,
+      avoidWords,
+      lessonModelFor(teacher),
+      jobId,
+      practiceWords,
+    );
     const lesson = await storage.completeStudentLessonJob(jobId, student, {
       teacherId: student.teacherId,
       studentId: student.id,

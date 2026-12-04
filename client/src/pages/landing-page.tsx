@@ -16,7 +16,7 @@ import {
   founder, pricing, verifiableProof, finalCta, faq, footer, FeatureIcon, FaqAnswerPart,
 } from '@shared/homepage-content';
 import { publicNav } from '@shared/marketing-pages';
-import { siteFacts, trialLessonsText } from '@shared/site-facts';
+import { siteFacts, trialLessonsText, yearlyMonthlyEquivalent, yearlyMonthlyEquivalentText } from '@shared/site-facts';
 import { cleanStudentName, saveSignupHandoff } from '@/lib/signup-handoff';
 import { CookieSettingsLink } from '@/components/consent-bar';
 
@@ -154,6 +154,7 @@ export default function LandingPage() {
   const [parsedLessonContent, setParsedLessonContent] = useState<any>(null);
   const [showStickyCta, setShowStickyCta] = useState(false);
   const [monthlyLessons, setMonthlyLessons] = useState(20);
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
   const [heroStudent, setHeroStudent] = useState('');
   const [heroTopic, setHeroTopic] = useState('');
   const [heroLevel, setHeroLevel] = useState<'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'>('B2');
@@ -794,6 +795,39 @@ export default function LandingPage() {
           <div className="container mx-auto max-w-4xl">
             <SectionHeading>{pricing.heading}</SectionHeading>
 
+            {/* Billing cycle toggle */}
+            <div className="flex justify-center mb-8">
+              <div className="inline-flex items-center rounded-full bg-white p-1.5 ring-1 ring-slate-200 shadow-sm" role="group" aria-label="Choose billing cycle">
+                <button
+                  type="button"
+                  aria-pressed={billingCycle === 'monthly'}
+                  onClick={() => setBillingCycle('monthly')}
+                  className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
+                    billingCycle === 'monthly'
+                      ? 'bg-brand-navy text-white shadow-sm'
+                      : 'text-slate-600 hover:text-brand-navy'
+                  }`}
+                >
+                  Monthly
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={billingCycle === 'yearly'}
+                  onClick={() => setBillingCycle('yearly')}
+                  className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition ${
+                    billingCycle === 'yearly'
+                      ? 'bg-brand-navy text-white shadow-sm'
+                      : 'text-slate-600 hover:text-brand-navy'
+                  }`}
+                >
+                  Yearly
+                  <span className="rounded-full bg-brand-yellow px-2.5 py-0.5 text-xs font-bold text-brand-navy">
+                    2 months free
+                  </span>
+                </button>
+              </div>
+            </div>
+
             {/* Interactive Tutor ROI & Prep-Time Savings Calculator */}
             <div className="mb-10 rounded-3xl bg-white p-6 md:p-8 ring-1 ring-amber-200/80 shadow-lg shadow-amber-900/5">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
@@ -817,7 +851,7 @@ export default function LandingPage() {
               <div className="grid grid-cols-3 gap-3 text-center">
                 <div className="rounded-2xl bg-amber-50/70 p-4 border border-amber-100">
                   <p className="text-2xl md:text-3xl font-nunito font-bold text-brand-navy">
-                    ${(19.99 / monthlyLessons).toFixed(2)}
+                    ${((billingCycle === 'yearly' ? yearlyMonthlyEquivalent : Number(siteFacts.priceValue)) / monthlyLessons).toFixed(2)}
                   </p>
                   <p className="text-xs text-slate-600 mt-1">Cost per complete lesson</p>
                 </div>
@@ -837,7 +871,11 @@ export default function LandingPage() {
             </div>
 
             <div className="grid md:grid-cols-2 gap-6 items-stretch">
-              {pricing.plans.map((plan) => (
+              {pricing.plans.map((plan) => {
+                const showYearly = billingCycle === 'yearly' && 'yearlyPrice' in plan && Boolean(plan.yearlyPrice);
+                const displayPrice = showYearly && 'yearlyPrice' in plan ? plan.yearlyPrice : plan.price;
+                const displaySuffix = showYearly && 'yearlyPriceSuffix' in plan ? plan.yearlyPriceSuffix : plan.priceSuffix;
+                return (
                 <div
                   key={plan.name}
                   className={`rounded-3xl p-8 flex flex-col ${
@@ -848,13 +886,18 @@ export default function LandingPage() {
                 >
                   {plan.highlighted && (
                     <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-brand-yellow text-brand-navy text-xs font-bold px-4 py-1.5 rounded-full whitespace-nowrap">
-                      MOST POPULAR
+                      {showYearly ? `BETTER VALUE · ${siteFacts.yearlySavingsText.toUpperCase()}` : 'MOST POPULAR'}
                     </span>
                   )}
                   <h3 className={`font-nunito text-2xl font-bold text-center ${plan.highlighted ? 'text-brand-yellow' : ''}`}>{plan.name}</h3>
                   <p className={`text-center text-sm mt-1 mb-6 ${plan.highlighted ? 'text-white/70' : 'text-slate-500'}`}>{plan.description}</p>
-                  <p className="text-4xl font-nunito font-bold text-center mb-6">
-                    {plan.price}<span className={`text-lg font-normal ${plan.highlighted ? 'text-white/60' : 'text-slate-400'}`}>{plan.priceSuffix}</span>
+                  <p className="text-4xl font-nunito font-bold text-center">
+                    {displayPrice}<span className={`text-lg font-normal ${plan.highlighted ? 'text-white/60' : 'text-slate-400'}`}>{displaySuffix}</span>
+                  </p>
+                  <p className={`text-center text-xs mt-1.5 mb-6 ${plan.highlighted ? 'text-brand-yellow/90' : 'text-transparent select-none'}`}>
+                    {'yearlyNote' in plan && plan.yearlyNote
+                      ? (showYearly ? `${yearlyMonthlyEquivalentText} billed yearly · ${siteFacts.yearlySavingsText}` : plan.yearlyNote)
+                      : '\u00a0'}
                   </p>
                   <ul className={`space-y-3 text-sm mb-8 flex-1 ${plan.highlighted ? 'text-white/85' : 'text-slate-600'}`}>
                     {plan.features.map((f, i) => (
@@ -876,7 +919,8 @@ export default function LandingPage() {
                     )}
                   </Link>
                 </div>
-              ))}
+                );
+              })}
             </div>
             <p className="text-center mt-8">
               <TextLink href="/pricing">Compare plans in detail →</TextLink>

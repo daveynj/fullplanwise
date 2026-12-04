@@ -9,7 +9,7 @@
  * leave PlanWise out. Shared facts (price, trial, generation time) come from
  * shared/site-facts.ts.
  */
-import { siteFacts, trialText, trialLessonsText, priceText, freeLessonsText } from './site-facts';
+import { siteFacts, trialText, trialLessonsText, priceText, yearlyPriceText, freeLessonsText } from './site-facts';
 
 export interface FaqLinkPart {
   type: 'link';
@@ -299,9 +299,13 @@ export const pricing = {
     },
     {
       name: 'Unlimited',
-      description: 'For Preply & italki tutors, freelance teachers, and language schools.',
+      description: 'For Cambly, Preply & italki tutors, freelance teachers, and language schools.',
       price: siteFacts.price,
       priceSuffix: `/${siteFacts.pricePeriod}`,
+      yearlyPrice: siteFacts.yearlyPrice,
+      yearlyPriceSuffix: `/${siteFacts.yearlyPricePeriod}`,
+      yearlySavingsText: siteFacts.yearlySavingsText,
+      yearlyNote: `Or ${yearlyPriceText} (${siteFacts.yearlySavingsText})`,
       features: [
         'Unlimited AI lesson generations on any topic',
         'Remembers each student’s words, so lessons build on each other',
