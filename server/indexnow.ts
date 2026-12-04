@@ -8,6 +8,7 @@
  */
 
 import { lessonPath, type LessonUrlFields } from "@shared/lesson-url";
+import { staticSitemapEntries } from "@shared/marketing-pages";
 
 export const INDEXNOW_HOST = "planwiseesl.com";
 export const INDEXNOW_SITE = `https://${INDEXNOW_HOST}`;
@@ -53,6 +54,27 @@ export function lessonIndexNowPaths(lesson: LessonUrlFields & { cefrLevel?: stri
 /** Pages that change when a blog post is published. */
 export function blogIndexNowPaths(post: { slug: string }): string[] {
   return [`/blog/${post.slug}`, "/blog"];
+}
+
+/**
+ * Information pages (and the home page, which links to the newest ones) whose
+ * last content change is within the last `days` days. Sent after a deploy so
+ * new and changed pages are crawled soon; pages older than that are left out.
+ */
+export function recentlyChangedPagePaths(now: Date = new Date(), days = 7): string[] {
+  const cutoff = new Date(now.getTime() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  return staticSitemapEntries()
+    .filter((entry) => entry.lastmod >= cutoff)
+    .map((entry) => entry.url);
+}
+
+let deployPingSent = false;
+
+/** Tells IndexNow about recently changed information pages, once per server start. Production only, never throws. */
+export function notifyDeployedPages(): void {
+  if (deployPingSent) return;
+  deployPingSent = true;
+  notifyIndexNow(recentlyChangedPagePaths());
 }
 
 export type IndexNowResult =

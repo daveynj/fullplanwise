@@ -45,7 +45,7 @@ import { lessonPath } from "@shared/lesson-url";
 import { isSelfCanonicalLesson } from "@shared/cross-domain-canonical";
 import { ensureLessonUrlSchema } from "./lesson-url-schema";
 import { lessonQuestionsPath, renderLessonQuestionsPage } from "./lesson-prerender";
-import { marketingPages } from "@shared/marketing-pages";
+import { marketingPages, staticSitemapEntries } from "@shared/marketing-pages";
 import { buildLlmsFullTxt, getLlmsFullTxt } from "./llms-full";
 import { registerTryALessonRoutes } from "./try-a-lesson";
 import { getConversationQuestionsPage, getConversationQuestionSitemapEntries, getEmptyPublicLessonIds } from "./conversation-questions";
@@ -3172,8 +3172,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const blogDates = posts.map((p) => toDate(p.updatedAt) || toDate(p.publishDate));
       const lessonDates = publicLessons.map((l) => toDate(l.createdAt));
 
-      entries.push({ url: '/' });
-      for (const page of marketingPages) entries.push({ url: page.path, lastmod: page.updated });
+      entries.push(...staticSitemapEntries());
       entries.push({ url: '/blog', lastmod: latest(blogDates) });
 
       if (publicLessons.length > 0) {

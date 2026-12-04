@@ -12,6 +12,7 @@
  */
 import { siteFacts, trialText, trialLessonsText, priceText, yearlyPriceText } from './site-facts';
 import { cefrLevelsGuide, planConversationLessonGuide, topicsByLevelGuide, personaliseGuide, freeAdultLessonsGuide, freeB1LessonsGuide, christmasNewYearGuide, thirtyMinuteLessonGuide, englishAsAHobbyGuide, guidesIndex } from './guides';
+import { answerPages } from './answer-pages';
 import { icpPages } from './icp-pages';
 import { comparisonPages } from './comparison-pages';
 import { studentExperiencePage } from './student-experience-page';
@@ -39,7 +40,12 @@ export interface MarketingSection {
   heading: string;
   paragraphs?: string[];
   bullets?: string[];
+  /** A numbered list. With howTo set, the steps are also published as HowTo structured data. */
+  steps?: string[];
+  howTo?: boolean;
   table?: MarketingTable;
+  /** Paragraphs shown after the list and table. */
+  after?: string[];
   workflowProof?: MarketingWorkflowProof;
 }
 
@@ -499,11 +505,21 @@ const compareChatGpt: MarketingPage = {
 };
 
 /** Guides, in the order the /guides page lists them. */
-export const guidePages: MarketingPage[] = [planConversationLessonGuide, topicsByLevelGuide, cefrLevelsGuide, personaliseGuide, freeAdultLessonsGuide, freeB1LessonsGuide, thirtyMinuteLessonGuide, christmasNewYearGuide, englishAsAHobbyGuide];
+export const guidePages: MarketingPage[] = [planConversationLessonGuide, topicsByLevelGuide, cefrLevelsGuide, personaliseGuide, freeAdultLessonsGuide, freeB1LessonsGuide, thirtyMinuteLessonGuide, christmasNewYearGuide, englishAsAHobbyGuide, ...answerPages];
 
 export { icpPages, comparisonPages, studentExperiencePage };
 
 export const marketingPages: MarketingPage[] = [howItWorks, studentExperiencePage, tryALessonPage, about, pricing, ...icpPages, ...comparisonPages, compareChatGpt, guidesIndex(guidePages), ...guidePages, ...legalPages];
+
+/**
+ * Sitemap entries for the home page and every information page, each with the
+ * date of its last real content change (never "now"). The home page links to
+ * the newest content, so its date is the newest date among these pages.
+ */
+export function staticSitemapEntries(): { url: string; lastmod: string }[] {
+  const newest = marketingPages.map((p) => p.updated).sort().pop()!;
+  return [{ url: '/', lastmod: newest }, ...marketingPages.map((p) => ({ url: p.path, lastmod: p.updated }))];
+}
 
 /**
  * The sign-up link for a page's call to action. Comparison pages carry

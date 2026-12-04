@@ -101,7 +101,8 @@ describe("the memory-first homepage", () => {
 
 describe("the public copy keeps to the copy rules", () => {
   it.each(publicCopy)("%s has no banned claims", (file) => {
-    const text = readFileSync(file, "utf8");
+    // One guide's address (fixed in the content plan) contains "recycling"; only the address is exempt.
+    const text = readFileSync(file, "utf8").split("/guides/speaking-warm-up-recycling-last-weeks-words").join("");
     for (const [name, pattern] of banned) expect(text, `${file}: ${name}`).not.toMatch(pattern);
   });
 

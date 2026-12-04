@@ -12,6 +12,7 @@ import { scheduleSubscriptionSync } from './subscription-sync';
 import { scheduleNextClassEmails } from './next-class-email';
 import { billingFailureStatus, startBillingHealthChecks } from './billing-health';
 import { captureRegistrationBody } from './registration-gateway';
+import { notifyDeployedPages } from './indexnow';
 
 const app = express();
 
@@ -182,6 +183,9 @@ app.use((req, res, next) => {
     host: "0.0.0.0",
   }, () => {
     log(`serving on port 5000`);
+
+    // Production only: tell IndexNow about information pages changed in the last week.
+    notifyDeployedPages();
 
     // Stripe set-up (schema migrations, webhook registration, backfill) takes
     // a few seconds of network calls. Run it after the server is answering so
