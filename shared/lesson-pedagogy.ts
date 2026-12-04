@@ -9,6 +9,7 @@
  * /how-it-works. Never uses the lesson's private topic field.
  */
 import { tryDecodeLessonContent } from './lesson-content';
+import { trialText } from './site-facts';
 
 export interface LessonStage {
   /** Section type the stage was built from. */
@@ -225,7 +226,7 @@ export const freeLibraryFaq = [
   {
     question: 'What if my student wants a lesson on a specific job or topic not in the free library?',
     answer:
-      'You can create a student profile in PlanWise ESL (14-day unlimited free trial, no credit card) to generate a complete CEFR A1–C2 lesson on any topic in 1–2 minutes, with per-student vocabulary tracking, no repeated words, and a password-free learner flashcard dashboard.',
+      `You can create a student profile in PlanWise ESL (${trialText}, no credit card) to generate a complete CEFR A1–C2 lesson on any topic in 1–2 minutes, with per-student vocabulary tracking (avoiding words the student already knows and reusing earlier ones where they fit naturally) and a password-free learner flashcard dashboard.`,
   },
 ];
 

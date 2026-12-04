@@ -21,8 +21,25 @@ describe("site facts stay consistent", () => {
     expect(llms).toContain(siteFacts.yearlySavingsText);
     expect(llms).toContain(siteFacts.generationTime);
     expect(llms).toContain(siteFacts.lessonFocus);
+    expect(llms).toContain("uses each new word in context");
+    expect(llms).not.toMatch(/2[–-]3 times/i);
     expect(homepageMeta.description).toContain(trialText);
     expect(pricing.plans.find((p) => p.highlighted)?.price).toBe(siteFacts.price);
+  });
+
+  it("public pages and auth/landing copy pull trial length and price from site-facts", () => {
+    for (const file of [
+      "shared/comparison-pages.ts",
+      "shared/student-experience-page.ts",
+      "shared/guides.ts",
+      "shared/lesson-pedagogy.ts",
+      "client/src/pages/auth-page.tsx",
+      "client/src/pages/landing-page.tsx",
+    ]) {
+      const text = readFileSync(file, "utf8");
+      expect(text, `${file}: hard-coded trial days`).not.toMatch(/\b14-day\b|\b14 days\b/i);
+      expect(text, `${file}: hard-coded price`).not.toContain("$19.99");
+    }
   });
 
   it("llms.txt only links to pages that exist", () => {

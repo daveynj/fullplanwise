@@ -166,7 +166,7 @@ export const planConversationLessonGuide: MarketingPage = {
     {
       heading: '3. Pre-teach about five words, then read',
       paragraphs: [
-        'Five new words is plenty for one conversation lesson. Teach them before the reading so the text is easy to understand, then let the reading use each word two or three times. Learners usually need many encounters with a word before they know it, so meeting it again in the text, the questions and the discussion matters more than adding more words.',
+        'Five new words is plenty for one conversation lesson. Teach them before the reading so the text is easy to understand, then let the reading use each word in context. Learners usually need many encounters with a word before they know it, so meeting it again in the text, the questions and the discussion matters more than adding more words.',
       ],
     },
     {
@@ -812,7 +812,7 @@ export const christmasNewYearGuide: MarketingPage = {
   ],
   cta: {
     heading: 'See all the holiday lessons',
-    text: 'All 12 are free, with no login. For a seasonal lesson written for one student, the 14-day free trial needs no credit card.',
+    text: `All 12 are free, with no login. For a seasonal lesson written for one student, the ${trialText} needs no credit card.`,
     label: 'See Holiday Lessons',
     href: '/esl-lessons/topics/holidays',
   },
