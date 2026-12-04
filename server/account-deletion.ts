@@ -32,6 +32,7 @@ export const TEACHER_KEYED_TABLES: ReadonlyArray<{ table: string; column: string
   { table: "cancel_reasons", column: "user_id" },
   { table: "next_class_emails", column: "teacher_id" },
   { table: "next_class_email_optouts", column: "teacher_id" },
+  { table: "attach_student_emails", column: "teacher_id" },
   { table: "student_ideas", column: "teacher_id" },
   { table: "student_lesson_jobs", column: "teacher_id" },
   { table: "student_lessons", column: "teacher_id" },
