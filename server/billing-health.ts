@@ -1,6 +1,6 @@
 import type Stripe from "stripe";
 import type { BillingAccountHealth, BillingHealth, BillingHealthStatus } from "@shared/billing-health";
-import { CHECKOUT_PRICES, LEGACY_STRIPE_ACCOUNT_ID } from "./billing-config";
+import { CHECKOUT_PRICES, CHECKOUT_PRICE_INTERVALS, LEGACY_STRIPE_ACCOUNT_ID } from "./billing-config";
 import { getBillingHealthAccounts } from "./stripeClient";
 import { processBillingAlerts } from "./billing-alerts";
 
@@ -31,11 +31,12 @@ async function checkAccount({ account, client }: Account): Promise<BillingAccoun
     // Legacy only serves existing subscribers; checkout prices belong to primary.
     if (account === "primary") {
       checkingPrice = true;
-      for (const id of Object.values(CHECKOUT_PRICES)) {
+      for (const [key, id] of Object.entries(CHECKOUT_PRICES)) {
+        const expectedInterval = CHECKOUT_PRICE_INTERVALS[key];
         const price = await client.prices.retrieve(id, { expand: ["product"] });
         const product = price.product;
         if (!price.active || !price.livemode || price.type !== "recurring"
-          || price.recurring?.interval !== "month"
+          || !expectedInterval || price.recurring?.interval !== expectedInterval
           || !product || typeof product === "string" || product.deleted || !product.active) {
           return { account, status: "price_invalid" };
         }

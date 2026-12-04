@@ -15,11 +15,15 @@ export const siteFacts = {
   founderRole: 'British English teacher and tech founder of PlanWise ESL',
   /** Dave's own tutoring site, where his background and student reviews live. */
   founderSite: 'https://speakwithdave.com',
-  /** Price of the Unlimited plan. */
+  /** Price of the Unlimited plan (monthly and yearly). */
   price: '$19.99',
   priceValue: '19.99',
   currency: 'USD',
   pricePeriod: 'month',
+  yearlyPrice: '$199',
+  yearlyPriceValue: '199',
+  yearlyPricePeriod: 'year',
+  yearlySavingsText: '2 months free',
   /** Length of the free trial new accounts get (server/storage.ts createUser). */
   trialDays: 14,
   /** Lessons a trial or free account can make in 24 hours (server/daily-generation-limit.ts DEFAULT_FREE_DAILY_LIMIT). */
@@ -98,3 +102,6 @@ export const trialText = `${siteFacts.trialDays}-day free trial`;
 /** What a trial or free account can make, for copy: never call the trial "unlimited". */
 export const trialLessonsText = `up to ${siteFacts.freeDailyLessons} lessons a day`;
 export const priceText = `${siteFacts.price}/${siteFacts.pricePeriod}`;
+export const yearlyPriceText = `${siteFacts.yearlyPrice}/${siteFacts.yearlyPricePeriod}`;
+export const yearlyMonthlyEquivalent = Number(siteFacts.yearlyPriceValue) / 12;
+export const yearlyMonthlyEquivalentText = `~$${yearlyMonthlyEquivalent.toFixed(2)}/${siteFacts.pricePeriod}`;

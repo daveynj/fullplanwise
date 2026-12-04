@@ -153,4 +153,23 @@ describe("checkout request serialization", () => {
       expect(mocks.checkout.mock.calls[0][2].freeUntil).toBeNull();
     });
   });
+
+  it.each([
+    ["unlimited_monthly", "price_unlimited_monthly", "price_1Timp4Bnt8Mku7BYBMYUVYrF"],
+    ["unlimited_yearly", "price_unlimited_yearly", "price_1Ui67qBnt8Mku7BYONzrByJd"],
+  ])("maps %s (%s) to its configured Stripe price and forwards trial end", async (planId, priceKey, expectedStripePrice) => {
+    const end = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000);
+    mocks.trial = true;
+    mocks.trialEnd = end;
+    await withServer(async (post) => {
+      const res = await post({ planId, priceId: priceKey });
+      expect(res.status).toBe(200);
+      expect(mocks.checkout).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.anything(),
+        expect.objectContaining({ planId, priceId: expectedStripePrice, freeUntil: end }),
+        expect.any(Function),
+      );
+    });
+  });
 });
