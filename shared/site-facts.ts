@@ -56,6 +56,18 @@ export const freeLessonLicence = {
   path: '/esl-lessons#free-to-use',
 } as const;
 
+/**
+ * Use rights, shown near the top of every free library lesson page (server
+ * HTML and React page). Never shown on teacher-private lessons or student pages.
+ */
+export const freeLessonUseRights =
+  "Free to screen-share, print and teach with your paying one-to-one students. Please don't resell or republish it.";
+
+/** Cancelling block on /pricing (marketing-pages.ts, rendered by the prerender and the React page). */
+export const cancellingHeading = 'Cancelling';
+export const cancellingText =
+  'Cancel anytime from your account; you keep access until the end of the period you paid for. The 14-day trial needs no card, so nothing is charged unless you subscribe. We do not refund past periods.';
+
 /** Real public profiles representing the PlanWise ESL organisation. */
 export const organizationSameAs = [
   'https://x.com/PlanwiseESL',

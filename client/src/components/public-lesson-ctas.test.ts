@@ -1,11 +1,18 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { createElement } from "react";
-import { TopRemixBanner, VocabFlashcardCTA } from "./public-lesson-ctas";
+import { TopRemixBanner, VocabFlashcardCTA, FreeLessonUseRightsNote } from "./public-lesson-ctas";
+import { freeLessonUseRights } from "@shared/site-facts";
 
 afterEach(cleanup);
 
 describe("public lesson conversion calls to action", () => {
+  it("shows the use rights exactly as worded", () => {
+    render(createElement(FreeLessonUseRightsNote));
+    expect(screen.getByText(freeLessonUseRights)).toBeTruthy();
+    expect(freeLessonUseRights).toBe("Free to screen-share, print and teach with your paying one-to-one students. Please don't resell or republish it.");
+  });
+
   it("shows a link to make this lesson for one student at the current level", () => {
     render(createElement(TopRemixBanner, {
       title: "Travel Plans",

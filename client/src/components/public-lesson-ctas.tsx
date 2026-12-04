@@ -1,5 +1,5 @@
 import { BookOpen } from "lucide-react";
-import { freeLessonLicence } from "@shared/site-facts";
+import { freeLessonLicence, freeLessonUseRights } from "@shared/site-facts";
 
 interface TopRemixBannerProps {
   title: string;
@@ -57,6 +57,15 @@ export function FreeLessonLicenceNote() {
         What you can do with free lessons
       </a>
       .
+    </p>
+  );
+}
+
+/** Use rights for a free public lesson, shown near the top of the page (same wording as the server-rendered page). */
+export function FreeLessonUseRightsNote() {
+  return (
+    <p className="my-4 max-w-4xl mx-auto text-sm text-slate-700" data-testid="free-lesson-use-rights">
+      {freeLessonUseRights}
     </p>
   );
 }

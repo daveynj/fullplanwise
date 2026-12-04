@@ -5,7 +5,7 @@ import { tryDecodeLessonContent } from '@shared/lesson-content';
 import { CEFR_LEVEL_NAMES, lessonContentsParts, joinList, levelText, lessonPublicMetadata, publicLessonRemixHref } from '@shared/lesson-public-metadata';
 import { expressionItemsOf, withoutMarks } from '@shared/lesson-expressions';
 import { publicNav } from '@shared/marketing-pages';
-import { founderPerson, freeLessonLicence } from '@shared/site-facts';
+import { founderPerson, freeLessonLicence, freeLessonUseRights } from '@shared/site-facts';
 import { lessonStages, lessonTeaches, lessonDesign, lessonDifference, libraryDesign, freeLibraryTeachingGuide, freeLibraryFaq, soloLearnerAiGuide } from '@shared/lesson-pedagogy';
 import {
   PUBLIC_LESSON_TAGS,
@@ -528,6 +528,7 @@ export function buildLessonPageHtml(lesson: LessonForPrerender, sections: any[],
         <p class="lp-meta"><span class="lp-tag">CEFR ${e(level)}${levelName ? ` &middot; ${e(levelName)}` : ''}</span>${label ? `<span class="lp-tag">${e(label)}</span>` : ''}</p>
         <p class="lp-about"><strong>About this lesson:</strong> ${e(aboutLesson(lesson, sections))}</p>
       </header>
+      ${lesson.isPublic ? `<p class="lp-use-rights">${e(freeLessonUseRights)}</p>` : ''}
       ${lesson.isPublic ? `<aside class="lp-cta lp-remix"><p>Teaching <strong>${e(lesson.title)}</strong> to one student? Make a lesson like this for your own student: type their first name, pick their level and a topic. PlanWise ESL remembers the words they learn.</p><p><a href="${e(publicLessonRemixHref(lesson.title, level, false))}" rel="nofollow">Make this lesson for your student</a></p></aside>` : ''}
       ${lesson.isPublic && lesson.publicSlug && lesson.publicLevel ? `<p class="lp-print"><a href="${e(lessonQuestionsPath(lesson))}" rel="nofollow">Print just the discussion questions</a></p>` : ''}
       ${lessonDesignHtml(lesson.content)}

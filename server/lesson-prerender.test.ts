@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { lessonPublicMetadata, publicLessonRemixHref, lessonDescription } from "@shared/lesson-public-metadata";
-import { freeLessonLicence } from "@shared/site-facts";
+import { freeLessonLicence, freeLessonUseRights } from "@shared/site-facts";
 
 const getLesson = vi.fn();
 const getLessonByPublicSlug = vi.fn();
@@ -914,6 +914,21 @@ describe("public lesson pages: vocabulary pictures and licence", () => {
       .map((s) => JSON.parse(s.textContent || "null"))
       .find((d) => d?.["@type"] === "LearningResource");
     expect(resource.license).toBe(`https://planwiseesl.com${freeLessonLicence.path}`);
+  });
+
+  it("shows the use rights near the top of a public lesson, and not on a private or shared one", async () => {
+    getLesson.mockResolvedValue(baseLesson);
+    const publicHtml = await injectLessonPrerender(TEMPLATE, "/lessons/42");
+    const doc = new DOMParser().parseFromString(publicHtml!, "text/html");
+    expect(doc.querySelector(".lp-use-rights")?.textContent).toBe(freeLessonUseRights);
+    // Before the lesson sections, not buried at the bottom.
+    expect(publicHtml!.indexOf(freeLessonUseRights)).toBeLessThan(publicHtml!.indexOf('class="lp-licence"'));
+
+    for (const state of [{ isPublic: false }, { isPublic: false, isShared: true }]) {
+      getLesson.mockResolvedValue({ ...baseLesson, ...state });
+      const html = await injectLessonPrerender(TEMPLATE, "/lessons/42");
+      if (html) expect(html).not.toContain(freeLessonUseRights);
+    }
   });
 
   it("explains the licence on the library hub", async () => {
