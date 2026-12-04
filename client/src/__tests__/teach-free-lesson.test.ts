@@ -55,17 +55,51 @@ describe("signed-out visitor", () => {
     expect(wantsTeachPicker("?class=1")).toBe(false);
   });
 
-  it("shows “Teach … to your student” linking to sign-up (the lesson itself goes in sessionStorage)", () => {
+  it("shows “Save to my student” linking to sign-up and stores the lesson handoff in sessionStorage", () => {
+    window.sessionStorage.clear();
+    api.trackEvent.mockClear();
     render(withQueries(h(TeachFreeLesson, { lessonId: 900, lessonPath: LESSON_PATH, title: "Robots at Work", level: "B1", signedIn: false })));
-    const link = screen.getByRole("link", { name: /Teach “Robots at Work” to your student/ });
+    const link = screen.getByRole("link", { name: /Save to my student/ });
     expect(link.getAttribute("href")).toBe("/auth?register=true&source=library-teach");
+    link.click();
+    expect(api.trackEvent).toHaveBeenCalledWith("teach_free_lesson_clicked", { lesson_id: 900, cefr_level: "B1", signed_in: false });
   });
 });
 
 describe("signed-in teacher", () => {
-  it("shows “Teach this to a student”", () => {
+  it("shows “Save to my student”", () => {
     render(withQueries(h(TeachFreeLesson, { lessonId: 900, lessonPath: LESSON_PATH, title: "Robots at Work", level: "B1", signedIn: true })));
-    expect(screen.getByRole("button", { name: /Teach this to a student/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Save to my student/ })).toBeTruthy();
+  });
+
+  it("calls onOpenPicker when sharing one dialog across multiple triggers", () => {
+    api.trackEvent.mockClear();
+    const onOpenPicker = vi.fn();
+    render(withQueries(h(TeachFreeLesson, { lessonId: 900, lessonPath: LESSON_PATH, title: "Robots at Work", level: "B1", signedIn: true, onOpenPicker })));
+    screen.getByRole("button", { name: /Save to my student/ }).click();
+    expect(onOpenPicker).toHaveBeenCalledOnce();
+    expect(api.trackEvent).toHaveBeenCalledWith("teach_free_lesson_clicked", { lesson_id: 900, cefr_level: "B1", signed_in: true });
+  });
+
+  it("shows a calm message without crashing when saving a second time returns 409", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({
+      message: "Maria already has this lesson.",
+      lessonId: 55,
+    }), { status: 409 }));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      render(withQueries(
+        h(TeachFreeLesson, { lessonId: 900, lessonPath: LESSON_PATH, title: "Robots at Work", level: "B1", signedIn: true, autoOpen: true }),
+        { targetWords: 5, students: [{ id: 5, name: "Maria", cefrLevel: "B1", lessonId: null, knownWords: 0 }] },
+      ));
+      const addButton = await screen.findByRole("button", { name: "Add for Maria" });
+      addButton.click();
+      const alert = await screen.findByRole("alert");
+      expect(alert.textContent).toBe("Maria already has this lesson.");
+      expect(screen.getByRole("dialog")).toBeTruthy();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

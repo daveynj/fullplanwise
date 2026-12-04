@@ -82,6 +82,8 @@ interface LessonContentProps {
   vocabularyCta?: React.ReactNode;
   /** Shown between the lesson's title and its sections (free library lessons: what's inside and how to start). */
   intro?: React.ReactNode;
+  /** Shown near the discussion and quiz sections (free library lessons: save these words to a student). */
+  saveToStudentNudge?: React.ReactNode;
   /** Shown under the navigation once the last section is open. */
   endOfLesson?: React.ReactNode;
   /** Called whenever a section opens (for analytics: how far visitors get). */
@@ -135,7 +137,7 @@ function SectionReporter({ section, onSectionChange }: { section: LessonSectionI
   return null;
 }
 
-export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSectionChange, stageIds, classMode }: LessonContentProps) {
+export function LessonContent({ content, vocabularyCta, intro, saveToStudentNudge, endOfLesson, onSectionChange, stageIds, classMode }: LessonContentProps) {
   const [parsedContent, setParsedContent] = useState<ParsedLessonContent | null>(null);
   const [activeTab, setActiveTab] = useState<string>(""); 
   const [location, setLocation] = useLocation();
@@ -2240,7 +2242,12 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
         (() => {
           const discussionData = findSection('discussion');
           if (!discussionData) return null;
-          return <DiscussionSection section={discussionData} eagerImages={firstVisibleId === 'discussion'} />;
+          return (
+            <>
+              <DiscussionSection section={discussionData} eagerImages={firstVisibleId === 'discussion'} />
+              {saveToStudentNudge}
+            </>
+          );
         })()
       )
     },
@@ -2251,7 +2258,12 @@ export function LessonContent({ content, vocabularyCta, intro, endOfLesson, onSe
       render: (
         (() => {
           if (!hasSectionType('quiz')) return null;
-          return <QuizExtractor content={parsedContent} />;
+          return (
+            <>
+              <QuizExtractor content={parsedContent} />
+              {saveToStudentNudge}
+            </>
+          );
         })()
       )
     }
