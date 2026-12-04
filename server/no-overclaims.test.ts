@@ -53,17 +53,18 @@ const banned: [string, RegExp][] = [
   ["a never-re-teach promise", /never re-?teach|never re-?taught|never teach(es)? (it|them|these) again/i],
   ["a won't-teach promise", /won['’]?t (re-?)?teach/i],
   ["a skips-the-words promise", /\bskips? (the |those |these )?[^.]{0,40}words|\bskips? them\b/i],
-  ["a plans-every-lesson line", /\bplans every\b/i],
-  ["excluding known words", /\bexcludes? (words|them)\b/i],
+  ["a plans-lessons line", /\bplans (every|lessons|[^.]{0,25}\blessons?\b)\b|\bplan lessons\b|\bplan your next\b/i],
+  ["excluding known words", /\bexclud(e|es|ed|ing)\b[^.]{0,40}\b(words?|vocabulary|them)\b/i],
   ["excluding known words outright", /exclude[sd]? [^.]{0,40}from being (re-taught|pre-taught)/i],
-  ["a counted reuse in the reading", /\b(uses|appears)\b[^.]{0,30}two or three times/i],
+  ["a no-repeated-words promise", /\bno repeated words\b/i],
+  ["a counted reuse in the reading", /\b(uses|appears)\b[^.]{0,30}two or three times|2[–-]3 times/i],
   ["word tracking driving fluency", /drives? fluency/i],
   ["a retention result", /stay longer/i],
   ["AI evaluators", /AI evaluators/i],
   ["'try everything' in the trial", /try everything/i],
   [
     "an unlimited trial",
-    /unlimited lessons? (generations? )?(during|for \d|until)|(trial|free)[^.]{0,25}(with|includes) unlimited lesson|try unlimited lessons free|\(unlimited lessons,|unlimited lesson generations? for free/i,
+    /unlimited (free )?trial|unlimited (custom )?lessons? (generations? )?(during|for \d|until)|(trial|free)[^.]{0,25}(with|includes) unlimited lesson|try unlimited lessons free|\(unlimited lessons,|unlimited lesson generations? for free/i,
   ],
 ];
 
@@ -172,6 +173,7 @@ describe("reading wording", () => {
   it.each([
     "client/src/components/shared/loading-overlay.tsx",
     "shared/comparison-pages.ts",
+    "public/llms.txt",
   ])("%s does not promise each word 2–3 times", (file) => {
     expect(readFileSync(file, "utf8")).not.toMatch(/2[–-]3 times/);
   });

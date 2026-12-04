@@ -66,7 +66,7 @@ export const compareHubPage: MarketingPage = {
       table: {
         headers: ['Tool', 'Type', 'Custom topics for your student', 'Remembers each student’s vocabulary', 'Free option', 'Best for'],
         rows: [
-          [`**${brand}**`, 'AI lesson builder + free library', `Yes — full lesson in ${generationTime}`, 'Yes: keeps a word list, avoids re-teaching, reuses where it fits', '190+ free lessons, no login + 14-day trial', '1-on-1 & small-group conversation, A1–C2'],
+          [`**${brand}**`, 'AI lesson builder + free library', `Yes — full lesson in ${generationTime}`, 'Yes: keeps a word list, avoids re-teaching, reuses where it fits', `${freeLessonsText} free lessons, no login + ${trialText}`, '1-on-1 & small-group conversation, A1–C2'],
           ['[Engoo Daily News](/compare/engoo)', 'Free news library', 'No', 'No', 'Yes', 'Daily news discussion'],
           ['[Breaking News English](/compare/breaking-news-english)', 'Free news library', 'No', 'No', 'Yes (3,000+ handouts)', 'News reading & graded listening'],
           ['[PrintDiscuss](/compare/printdiscuss)', 'Question lists', 'No', 'No', 'Yes', 'Free-talk with fluent students'],
@@ -440,7 +440,7 @@ export const compareEslBrainsPage: MarketingPage = {
     },
     {
       question: 'Does PlanWise ESL have sample lessons I can inspect first?',
-      answer: 'Yes. You can inspect complete, ready-to-teach lessons at every level in our public library at /esl-lessons, or test unlimited custom lessons during your 14-day free trial (no credit card required).',
+      answer: `Yes. You can inspect complete, ready-to-teach lessons at every level in our public library at /esl-lessons, or test custom lessons (${trialLessonsText}) during your ${trialText} (no credit card required).`,
     },
   ],
   disclaimer: 'PlanWise ESL is not affiliated with or endorsed by ESL Brains. Product features can change—check eslbrains.com for current details.',
@@ -625,7 +625,7 @@ export const compareOff2ClassPage: MarketingPage = {
       heading: 'When PlanWise ESL fits better than Off2Class, and when it doesn’t',
       bullets: [
         '**Where Off2Class fits better:** Off2Class suits a fixed grammar track with a placement test. PlanWise ESL suits conversation students whose lessons should follow their own job, hobbies or goals.',
-        '**No student caps, no student logins:** Off2Class starter tiers cap active students and require student accounts. PlanWise ESL is a flat $19.99/month for unlimited lessons and unlimited students—with a zero-login [private learner dashboard](/student-experience) for every student and [live 4-lesson memory tracking](/compare/student-memory-proof).',
+        `**No student caps, no student logins:** Off2Class starter tiers cap active students and require student accounts. PlanWise ESL is a flat ${priceText} for unlimited lessons and unlimited students—with a zero-login [private learner dashboard](/student-experience) for every student and [live 4-lesson memory tracking](/compare/student-memory-proof).`,
         '**Printable study PDFs:** Every PlanWise ESL lesson generates a clean, color-coded Vocabulary Review study PDF students can save or print.',
         '**Test full lessons & PDFs with zero signup:** Inspect [First Day at a New Job (A1)](/esl-lessons/a1/first-day-at-a-new-job-meeting-your-team), [Handling Difficult Guests Like a Pro (B1)](/esl-lessons/b1/handling-difficult-guests-like-a-pro), and [Delivering the Numbers (C1)](/esl-lessons/c1/delivering-the-numbers-talking-about-risk-and-uncertainty) in our [free public library](/esl-lessons), or compare quality on our [CEFR Comparison](/compare/cefr-benchmark).',
       ],
@@ -1332,7 +1332,7 @@ export const compareEslPalsPage: MarketingPage = {
         planwiseTitle: `${brand} Workflow (${generationTime})`,
         planwiseSteps: [
           'Open your student profile (their CEFR level and learned vocabulary are already stored) and enter their exact next real-world goal—or pick from their own topic suggestions.',
-          'Generate the full lesson in 1–2 minutes; PlanWise excludes previously taught target words so every new lesson delivers 5 genuinely fresh words and reuses earlier vocabulary in the reading and questions where it fits naturally.',
+          'Generate the full lesson in 1–2 minutes; new lessons avoid words the student already knows and reuse old ones in the reading and questions only where they fit naturally.',
           'Screen-share in full-screen teaching mode and click "We did this" after class to update their permanent word history.',
           'Student reviews anytime via their private zero-login flashcard dashboard and printable colour-coded Vocabulary Review PDF.',
         ],
@@ -1475,7 +1475,7 @@ export const compareBreakingNewsEnglishPage: MarketingPage = {
     },
     {
       question: 'Does PlanWise ESL only cover news, or any conversation topic?',
-      answer: 'Any topic. The free library covers career, travel, technology, AI, culture, holidays and everyday conversation, and registered teachers (free 14-day trial or $19.99/month Unlimited) can generate bespoke lessons on any niche student interest in 1–2 minutes.',
+      answer: `Any topic. The free library covers career, travel, technology, AI, culture, holidays and everyday conversation, and registered teachers (${trialText} or ${priceText} Unlimited) can generate bespoke lessons on any niche student interest in ${generationTime}.`,
     },
     {
       question: 'Why does PlanWise ESL use 5 target words and a sequence instead of dozens of drills?',
@@ -1744,7 +1744,7 @@ export const compareImmerlyPage: MarketingPage = {
           'Open any of 190+ free A1–C2 lessons across 17 themes with zero signup—complete with full-screen teaching mode and a 30/60-minute pacing guide.',
           'Pre-teach 5 illustrated words in depth (phonetics, levelled definition, 4 examples, word family, collocations, usage notes, semantic map), read a levelled text, run flashcards/tiered frames/exercises, and spend the core of class talking.',
           'Click Download for PDF at the top of any free lesson to save/print the colour-coded study sheet for your student.',
-          'When you add regular students on a free 14-day trial or Unlimited ($19.99/mo), build custom topics in 1–2 minutes without ever repeating previously learned vocabulary.',
+          `When you add regular students on a ${trialText} or Unlimited (${priceText}), build custom topics in ${generationTime} without ever repeating previously learned vocabulary.`,
         ],
         competitorTitle: 'Static No-Signup Library Workflow (Immerly)',
         competitorSteps: [

@@ -49,7 +49,7 @@ Every PlanWise ESL lesson follows the same research-backed teaching sequence, wr
 
 1. **Warm-up discussion questions** — activate prior knowledge and help the student recall vocabulary they already know about the subject.
 2. **Pre-taught key vocabulary (5 target words)** — each word includes its part of speech, pronunciation guide, levelled definition, 4 real-world example sentences, **word families** (with explanation), **common collocations**, **usage notes** and a picture, giving a solid grounding before reading.
-3. **Levelled reading & comprehension** — a 5-paragraph CEFR-levelled reading that uses each target word 2–3 times in natural context (asking the AI to keep new words to a small share of the text), followed by comprehension questions checking word meaning in context.
+3. **Levelled reading & comprehension** — a 5-paragraph CEFR-levelled reading that uses each new word in context (asking the AI to keep new words to a small share of the text), followed by comprehension questions checking word meaning in context.
 4. **In-lesson recall flashcards** — interactive flip cards where the student recalls each word's meaning from memory and creates their own original sentence.
 5. **Semantic maps (synonyms, antonyms & connections)** — explores synonyms, antonyms, related concepts, common contexts and associated words to build deep lexical understanding.
 6. **Guided practice** — a quiz, **tiered sentence frames** (emerging, developing, expanding with model answers—especially supportive for beginners), a shuffled **fill-in-the-blanks** exercise, and **sentence unscramble** activities.

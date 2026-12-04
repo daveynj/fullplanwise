@@ -193,7 +193,7 @@ export const freelanceTeachersPage: MarketingPage = {
     },
   ],
   cta: {
-    heading: 'Plan your next private student’s course in minutes',
+    heading: 'Make your next private student’s lessons in minutes',
     text: `Test ${brand} with your toughest niche student topic. Your ${trialText} includes ${trialLessonsText}, with no credit card required.`,
     ...trialCta,
   },
@@ -448,7 +448,7 @@ export const italkiTutorsPage: MarketingPage = {
   ],
   disclaimer: 'PlanWise ESL is not affiliated with or endorsed by italki. italki is a trademark of its respective owner.',
   cta: {
-    heading: 'Plan your next italki package in minutes',
+    heading: 'Make your next italki lessons in minutes',
     text: `Build a tailored CEFR A1–C2 lesson in ${generationTime} with zero-login student review included. Your ${trialText} needs no credit card.`,
     ...trialCta,
   },
@@ -538,7 +538,7 @@ export const experiencedEslTeachersPage: MarketingPage = {
   h1: 'Built by a working ESL teacher, teaching English since 2015, for experienced tutors who refuse to hand out generic worksheets',
   intro: [
     'Once you have taught for several years, your bottleneck is rarely "how do I run a class?"—it is **time and continuity across dozens of regular students**. Digging through years of Google Drive PDFs, finding static library articles your B2–C2 professionals have outgrown, or spending 30–60 minutes adapting ChatGPT prompts so the reading stays at the right CEFR band quietly eats your evenings.',
-    `${brand} was built by [Dave Jackson](/about)—a working British ESL teacher since 2015 with over 2,000 students taught who still plans his own students’ lessons with it. It gives experienced teachers a repeatable, research-grounded architecture ([Nation’s Four Strands](/how-it-works)) that creates bespoke lessons in **${generationTime}**, tracks every student’s vocabulary across months without accidental repeats, and gives learners a private zero-login dashboard that keeps them rebooking.`,
+    `${brand} was built by [Dave Jackson](/about)—a working British ESL teacher since 2015 with over 2,000 students taught who still makes his own students’ lessons with it. It gives experienced teachers a repeatable, research-grounded architecture ([Nation’s Four Strands](/how-it-works)) that creates bespoke lessons in **${generationTime}**, tracks every student’s vocabulary across months without accidental repeats, and gives learners a private zero-login dashboard that keeps them rebooking.`,
   ],
   verdict: {
     heading: 'Why experienced ESL teachers upgrade to PlanWise ESL',
@@ -567,7 +567,7 @@ export const experiencedEslTeachersPage: MarketingPage = {
   faq: [
     {
       question: 'As an experienced teacher with custom vocab lists, can I supply my own target words?',
-      answer: 'Yes. You can either let PlanWise select 5 CEFR-appropriate target words around your topic (excluding words the student already knows) or type your own specific target words so the reading, exercises, flashcards and study PDF are built directly around them.',
+      answer: 'Yes. You can either let PlanWise select 5 CEFR-appropriate target words around your topic (avoiding words the student already knows and reusing old ones only where they fit naturally) or type your own specific target words so the reading, exercises, flashcards and study PDF are built directly around them.',
     },
     {
       question: 'Does it actually hold up for advanced B2, C1 and C2 professionals?',
