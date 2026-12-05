@@ -4,6 +4,8 @@ import {
   publicNav,
   renderInline,
   plainInline,
+  TEACHER_NOTE_HEADING,
+  teacherNoteAttribution,
   type MarketingPage,
   type MarketingSection,
 } from '@shared/marketing-pages';
@@ -50,6 +52,7 @@ export const marketingPrerenderCss = `
 #marketing-prerender .mp-cta { background: #f8f5ec; border-radius: 12px; padding: 20px; margin-top: 2.5rem; }
 #marketing-prerender .mp-btn { display: inline-block; background: #edc437; color: #051d40; font-weight: 600; padding: 12px 24px; border-radius: 8px; text-decoration: none; }
 #marketing-prerender .mp-refs { font-size: 0.9rem; color: #444; }
+#marketing-prerender .mp-note { border: 1px solid #e5c76b; border-radius: 8px; padding: 12px 16px; margin: 16px 0; }
 #marketing-prerender a { color: #b8912a; }
 `;
 
@@ -114,6 +117,7 @@ export function buildMarketingPageHtml(page: MarketingPage): string {
         ${page.byline ? `<p>By ${e(page.byline.author)}${page.byline.author === siteFacts.founder ? `, ${e(siteFacts.founderRole)}` : ''} &bull; <time datetime="${e(page.byline.published)}">${e(page.byline.published)}</time>${page.byline.note ? ` &bull; ${e(page.byline.note)}` : ''}</p>` : ''}
         ${page.intro.map((p) => `<p>${renderInline(p)}</p>`).join('\n        ')}
       </header>
+      ${page.teacherNote ? `<aside class="mp-note" aria-label="${e(TEACHER_NOTE_HEADING)}"><h2>${e(TEACHER_NOTE_HEADING)}</h2><p>${e(page.teacherNote.text)}</p><p><small>${e(teacherNoteAttribution(page.teacherNote.date))}</small></p></aside>` : ''}
       ${verdictHtml}
       ${page.sections.map(sectionHtml).join('\n      ')}
       ${faqHtml}

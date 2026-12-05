@@ -9,7 +9,7 @@
  * {{freeLessonCount}}, filled in here from shared/site-facts.ts so the facts
  * cannot drift from the rest of the site.
  */
-import type { MarketingPage, MarketingSection, MarketingFaq } from './marketing-pages';
+import type { MarketingPage, MarketingSection, MarketingFaq, TeacherNote } from './marketing-pages';
 import { siteFacts, trialText } from './site-facts';
 import { answerPageData } from './answer-pages-data';
 
@@ -30,6 +30,8 @@ export interface AnswerPageData {
   intro: string[];
   sections: MarketingSection[];
   faq: MarketingFaq[];
+  /** Optional first-hand note from Dave's own lessons. Leave out until he has written one. */
+  teacherNote?: TeacherNote;
 }
 
 const facts: Record<string, string> = {
@@ -70,6 +72,6 @@ export const answerPages: MarketingPage[] = answerPageData.map((entry) => {
       href: '/auth?register=true',
     },
     schemaType: 'Article' as const,
-    updated: ANSWER_PAGES_DATE,
+    updated: data.teacherNote && data.teacherNote.date > ANSWER_PAGES_DATE ? data.teacherNote.date : ANSWER_PAGES_DATE,
   };
 });

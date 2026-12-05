@@ -77,8 +77,42 @@ export interface MarketingPage {
   schemaType: 'WebPage' | 'AboutPage' | 'Article';
   /** For guides: who wrote it and when it was first published (YYYY-MM-DD). */
   byline?: { author: string; published: string; note?: string };
+  /** Optional short first-hand note from the founder's own lessons (plain text). Shown after the intro. */
+  teacherNote?: TeacherNote;
   /** Last meaningful content change (YYYY-MM-DD), used for the sitemap and dateModified. */
   updated: string;
+}
+
+export interface TeacherNote {
+  text: string;
+  /** YYYY-MM-DD */
+  date: string;
+}
+
+export const TEACHER_NOTE_HEADING = "From Dave's own lessons";
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+function isRealDate(date: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) && new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) === date;
+}
+
+export const TEACHER_NOTE_MAX_CHARS = 400;
+
+/** Returns a list of problems with a teacher note (empty when it is fine). `today` is YYYY-MM-DD. */
+export function validateTeacherNote(note: TeacherNote, today: string): string[] {
+  const errors: string[] = [];
+  if (!isRealDate(note.date)) errors.push('date is not a real YYYY-MM-DD date');
+  else if (note.date > today) errors.push('date is in the future');
+  if (!note.text || !note.text.trim()) errors.push('text is empty');
+  else if (note.text.length > TEACHER_NOTE_MAX_CHARS) errors.push(`text is over ${TEACHER_NOTE_MAX_CHARS} characters`);
+  return errors;
+}
+
+/** "Dave Jackson, British English teacher, 5 December 2026" for a teacher note's YYYY-MM-DD date. */
+export function teacherNoteAttribution(date: string): string {
+  if (!isRealDate(date)) throw new Error(`Invalid teacher note date: ${date}`);
+  const [y, m, d] = date.split('-').map(Number);
+  return `${siteFacts.founder}, British English teacher, ${d} ${MONTHS[m - 1]} ${y}`;
 }
 
 const { brand, generationTime } = siteFacts;
