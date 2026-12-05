@@ -45,8 +45,8 @@ describe("platform disclaimer", () => {
   it("appears once, not twice, on the page HTML", () => {
     for (const path of ["/for/online-tutors", "/guides", "/compare"]) {
       const page = marketingPages.find((p) => p.path === path);
-      if (!page) continue;
-      const html = buildMarketingPageHtml(page);
+      expect(page, path).toBeDefined();
+      const html = buildMarketingPageHtml(page!);
       expect(html.split(platformDisclaimer).length - 1, path).toBeLessThanOrEqual(1);
     }
   });
@@ -119,6 +119,7 @@ describe("Trustpilot anchor on every public prerender type", () => {
 
   it("covers each page type", async () => {
     const pages = buildConversationQuestionPages([qLesson]);
+    expect(pages.topics.size).toBeGreaterThan(0);
     const samples: Record<string, string> = {
       homepage: buildLandingPrerenderHtml(),
       "blog index": buildBlogIndexHtml([post]),

@@ -55,11 +55,11 @@ export const trustpilotLinkLabel = 'PlanWise ESL on Trustpilot';
 export const trustpilotQuotes = [
   {
     text: 'This website saves me so much time creating interesting lessons for my students. The lessons are complete with open-ended questions, vocabulary, reading, and comprehension.',
-    attribution: 'Online English tutor, United States, Trustpilot review',
+    attribution: 'English teacher, United States, Trustpilot review',
   },
   {
     text: 'This site is brilliant, and very adaptable to individual students. ... The lessons are generated very quickly and good that you can choose the level you want.',
-    attribution: 'Online English tutor, United Kingdom, Trustpilot review, December 2026',
+    attribution: 'English teacher, United Kingdom, Trustpilot review, December 2026',
   },
 ] as const;
 export const trustpilotSummaryText = '2 reviews on Trustpilot, both 5 stars';
