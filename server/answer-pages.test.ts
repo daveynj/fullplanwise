@@ -370,7 +370,8 @@ describe("answer guides: optional teacher note", () => {
   });
 
   it("a long quoted narrative claim is still caught", () => {
-    const claim = '"In my lessons this works every time with nervous adults", says Dave.';
+    const claim = '"In my lessons this works every time with nervous adult beginners who freeze when asked to speak", says Dave.';
+    expect(claim.match(/"([^"]*)"/)![1].length).toBeGreaterThan(60);
     expect(withoutQuotes(claim)).toMatch(FIRST_HAND);
   });
 
