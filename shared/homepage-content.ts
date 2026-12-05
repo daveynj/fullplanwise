@@ -81,9 +81,9 @@ export const hero = {
   },
   audienceIntro: "Who it's for:",
   audience: [
-    'Online English tutors on Preply, italki, Cambly and other platforms.',
+    'One-to-one online English tutors on Preply, italki, Cambly and other platforms.',
     'Freelance teachers with their own private students.',
-    'Small language schools that want the same quality from every teacher.',
+    'Small language schools can use it too.',
   ],
   primaryCta: "Make my first student's lesson free",
   secondaryCta: 'See a real lesson',
@@ -299,7 +299,7 @@ export const pricing = {
     },
     {
       name: 'Unlimited',
-      description: 'For Cambly, Preply & italki tutors, freelance teachers, and language schools.',
+      description: 'For one-to-one tutors on Cambly, Preply & italki, and freelance teachers.',
       price: siteFacts.price,
       priceSuffix: `/${siteFacts.pricePeriod}`,
       yearlyPrice: siteFacts.yearlyPrice,
@@ -376,7 +376,7 @@ export const faq = {
       answer: [
         {
           type: 'text',
-          text: 'Online ESL tutors on Cambly, Preply, italki and other platforms, freelance and independent English teachers, and small to medium language schools. It is built for one-to-one and small-group classes with teenagers and adults.',
+          text: 'One-to-one online English tutors on Cambly, Preply, italki and other platforms, and freelance and independent English teachers. It is built for conversation classes with teenagers and adults. Small language schools and small groups can use it too.',
         },
       ] as FaqAnswerPart[],
     },

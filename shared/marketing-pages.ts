@@ -234,8 +234,8 @@ const howItWorks: MarketingPage = {
       answer: 'You choose the level, from A1 to C2, and the AI writes the reading length, sentence style and definitions to the targets in the table on this page, guided by CEFR descriptors. The level is the AI’s judgement, not a measured word count, so look over a lesson before you teach it. The lesson’s structure and answers are checked by code before it is saved.',
     },
     {
-      question: 'Does it work for Cambly, Preply and italki tutors, freelance teachers and language schools?',
-      answer: 'Yes. Lessons are built for online tutors on Cambly, Preply and italki, independent freelance English teachers, and small to medium language schools teaching one-to-one or small-group teenage and adult classes.',
+      question: 'Does it work for Cambly, Preply and italki tutors and freelance teachers?',
+      answer: 'Yes. Lessons are built for one-to-one online tutors on Cambly, Preply and italki and independent freelance English teachers teaching teenagers and adults. Small to medium language schools and small groups can use it too.',
     },
   ],
   references: [
@@ -339,7 +339,7 @@ const pricing: MarketingPage = {
     `${brand} has a ${trialText} (${trialLessonsText}, no card needed). The Unlimited plan is ${priceText} or ${yearlyPriceText} (${siteFacts.yearlySavingsText}), cancel anytime.`,
   navLabel: 'Pricing',
   eyebrow: 'Pricing',
-  h1: 'Simple pricing for ESL teachers and language schools',
+  h1: 'Simple pricing for one-to-one English tutors',
   intro: [
     `Start with a ${trialText}: ${trialLessonsText} and every teaching feature, no credit card (students making their own lessons is on Unlimited). Then keep going on the Unlimited plan for ${priceText}, or ${yearlyPriceText} (${siteFacts.yearlySavingsText}), or stop and keep everything you made.`,
   ],

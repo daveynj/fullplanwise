@@ -468,12 +468,12 @@ export const compareEslBrainsPage: MarketingPage = {
 
 export const compareLinguahousePage: MarketingPage = {
   path: '/compare/linguahouse',
-  title: `${brand} vs Linguahouse for ESL Teachers & Schools`,
+  title: `${brand} vs Linguahouse for One-to-One ESL Tutors`,
   description:
     `Honest comparison of ${brand} and Linguahouse: static worksheet library & fixed flashcard decks vs. custom topics, dynamic vocab memory & study PDFs.`,
   navLabel: 'PlanWise vs Linguahouse',
   eyebrow: 'Comparison',
-  h1: 'PlanWise ESL vs. Linguahouse for ESL teachers and language schools',
+  h1: 'PlanWise ESL vs. Linguahouse for one-to-one ESL tutors',
   intro: [
     'Linguahouse is one of the largest established ESL worksheet libraries, offering thousands of downloadable PDFs, multimedia resources, Business English tracks, Spanish (ELE) materials, and spaced-repetition flashcards through Expemo.',
     'The key difference between Linguahouse and PlanWise ESL is **static library vs. adaptive personalisation**: Linguahouse gives you pre-written worksheets and fixed Expemo decks, whereas PlanWise ESL generates a full, structured conversation lesson on *any* topic your student wants in 1–2 minutes and keeps their learned vocabulary on record so later lessons avoid re-teaching it and reuse earlier words where they fit naturally.',
@@ -569,18 +569,18 @@ export const compareLinguahousePage: MarketingPage = {
 
 export const compareOff2ClassPage: MarketingPage = {
   path: '/compare/off2class',
-  title: `${brand} vs Off2Class for Online ESL Tutors & Schools`,
+  title: `${brand} vs Off2Class for One-to-One Online ESL Tutors`,
   description:
     `${brand} vs Off2Class: a ready-made curriculum vs. custom conversation lessons, printable study PDFs and a private page for every student.`,
   navLabel: 'PlanWise vs Off2Class',
   eyebrow: 'Comparison',
-  h1: 'PlanWise ESL vs. Off2Class for online ESL tutors and language schools',
+  h1: 'PlanWise ESL vs. Off2Class for one-to-one online ESL tutors',
   intro: [
     'Off2Class is a respected platform built around a structured ESL curriculum of more than 1,500 lessons, ready to teach (new lessons added continuously, per its pricing page, checked 5 December 2026), with placement tests, unit checks and homework activities. If you want a structured curriculum with progress tracking, Off2Class does that very well.',
     'Off2Class is built around a curriculum, so topics follow its sequence. Its Independent & International plan starts at $24/month with annual payment and covers one teacher and up to 5 students; plans can be upgraded for more students and teachers (pricing page, checked 5 December 2026). PlanWise ESL was built for teachers who want flexible, custom conversation lessons with **printable Vocabulary Review study PDFs** and a private page for every student.',
   ],
   verdict: {
-    heading: 'PlanWise ESL vs. Off2Class: Which should tutors & small schools choose?',
+    heading: 'PlanWise ESL vs. Off2Class: Which should one-to-one tutors choose?',
     text: `**Choose ${brand}** (${priceText} Unlimited after a ${trialText}, no card) if you teach ongoing conversation learners or small-school classes who need custom topics at any CEFR A1–C2 level, **printable color-coded Vocabulary Review PDFs**, **zero student logins**, and cross-lesson vocabulary memory ([live 4-lesson example](/compare/student-memory-proof)). **Choose Off2Class** if your priority is placement tests, unit checks and progress dashboards tied to a ready-made curriculum.`,
   },
   sections: [
@@ -1629,7 +1629,7 @@ export const compareEdioPage: MarketingPage = {
     `Honest comparison of ${brand} vs edio.ai: interactive LMS whiteboards vs. 190+ free A1–C2 lessons, SLA vocab memory & student pages.`,
   navLabel: 'PlanWise vs edio.ai',
   eyebrow: 'Comparison',
-  h1: 'PlanWise ESL vs. edio.ai for online tutors & schools',
+  h1: 'PlanWise ESL vs. edio.ai for one-to-one online tutors',
   intro: [
     'edio.ai combines AI lesson creation with an interactive live digital classroom and school-management layer, where students type into live exercises on screen while teachers watch in real time. For tutors or small academies looking for an all-in-one LMS and scheduling shell, that workflow has clear appeal.',
     `Where teachers compare **${brand}** with edio.ai is **pedagogical vocabulary depth and zero-login student continuity**. Built by [Dave Jackson](/about)—a working British ESL teacher since 2015—PlanWise ESL pairs [over 190 free zero-login A1–C2 lessons](/esl-lessons) with an SLA sequence ([how it works](/how-it-works)), cross-lesson vocabulary memory, a password-free spaced-repetition student dashboard, and printable colour-coded Vocabulary Review PDFs at a flat ${priceText} with unlimited students.`,
