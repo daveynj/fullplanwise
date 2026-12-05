@@ -124,6 +124,22 @@ describe("level-by-theme pages have real, unique server text", () => {
     expect(html).not.toContain("Key words:");
   });
 
+  it("escapes markup in titles and lesson content", async () => {
+    const xss = `<script>alert(1)</script> "><img src=x onerror=y>`;
+    const evil = lesson(1, "B1", ["work"], xss, xss, [xss, "shift", "colleague", "probation", "deadline"], xss);
+    evil.content.sections[2] = { type: "vocabulary", words: [{ term: xss, definition: xss }] } as any;
+    const all = [evil, library[1], library[2]];
+    getPublicLessonSummaries.mockResolvedValue(all.map(({ content, ...summary }) => summary));
+    getPublicLessonContentsByIds.mockImplementation(async (ids: number[]) =>
+      all.filter((l) => ids.includes(l.id)).map((l) => ({ id: l.id, content: l.content })),
+    );
+    const html = (await injectLessonPrerender(TEMPLATE, "/esl-lessons/b1/topics/work"))!;
+    const body = html.slice(html.indexOf("<body"));
+    expect(body).not.toContain("<script>alert");
+    expect(body).not.toContain("<img src=x");
+    expect(body).toContain("&lt;script&gt;");
+  });
+
   it("builds an excerpt from public content only", () => {
     const snippet = lessonSnippet(library[0].content);
     expect(snippet.words).toEqual(["onboarding", "shift", "colleague", "probation", "deadline"]);
