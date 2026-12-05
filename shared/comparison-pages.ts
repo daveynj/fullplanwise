@@ -33,7 +33,7 @@ export const compareHubPage: MarketingPage = {
   h1: 'ESL lesson tools compared by teaching need: PlanWise ESL and 15 libraries, AI tools and chatbots',
   intro: [
     'Most ESL teaching tools fall into three camps: **pre-made lesson libraries** (Engoo, Breaking News English, ESL Brains, Fluentize, Linguahouse, ESL Pals, Off2Class, Immerly, PrintDiscuss), **AI worksheet, slide or classroom tools** (Twee, ESL Joy, edio.ai, MagicSchool, Diffit) and **general chatbots** (ChatGPT, Gemini, Claude).',
-    'This page is written by a working ESL teacher for tutors, language schools and self-study learners who want a straight answer. Every tool below is genuinely useful for someone. We say who each one suits, where each one falls short, and link to a detailed head-to-head page and live lessons you can inspect with **no login**.',
+    'This page is written by a working ESL teacher for one-to-one tutors and self-study learners who want a straight answer. Every tool below is genuinely useful for someone. We say who each one suits, where each one falls short, and link to a detailed head-to-head page and live lessons you can inspect with **no login**.',
   ],
   verdict: {
     heading: 'Quick answer: which ESL lesson tool should you use?',
