@@ -49,6 +49,14 @@ function parseBlocks(lines) {
       i++;
       const text = [];
       while (i < lines.length && !lines[i].startsWith('### ')) { if (!isBlank(lines[i])) text.push(lines[i].trim()); i++; }
+      // "### Name" followed only by "- " bullets: its own small section (heading plus list).
+      if (text.length && text[0].startsWith('- ')) {
+        const bullets = text.filter((l) => l.startsWith('- '));
+        const rest = text.filter((l) => !l.startsWith('- '));
+        blocks.push({ type: 'subsection', title: clean(title), items: bullets.map((l) => clean(l.slice(2))) });
+        if (rest.length) blocks.push({ type: 'paragraph', text: clean(rest.join(' ')) });
+        continue;
+      }
       const item = clean(`**${title}.** ${text.join(' ')}`);
       const last = blocks[blocks.length - 1];
       if (last && last.type === 'steps') last.items.push(item); else blocks.push({ type: 'steps', items: [item] });
@@ -88,6 +96,12 @@ function buildSections(heading, blocks) {
   const start = () => { sections.push(cur); cur = { heading: '' }; };
   const hasList = () => cur.bullets || cur.steps;
   for (const b of blocks) {
+    if (b.type === 'subsection') {
+      start();
+      cur.heading = b.title;
+      cur.bullets = b.items;
+      continue;
+    }
     if (b.type === 'paragraph') {
       if (hasList() || cur.table || cur.after) (cur.after ||= []).push(b.text);
       else (cur.paragraphs ||= []).push(b.text);
@@ -106,7 +120,7 @@ function buildSections(heading, blocks) {
 const HOW_TO = /^how to |\bsteps?\b|\broutine\b|step by step/i;
 
 export function parseDraft(markdown) {
-  const text = markdown.replace(/\r\n/g, '\n').split(/\n## (?:Review notes \(private, never published\)|Claims\s+to\s+check)/)[0];
+  const text = markdown.replace(/\r\n/g, '\n').split(/\n## (?:Review notes \((?:private, )?never published\)|Claims\s+to\s+check)/)[0];
   const lines = text.split('\n');
   const title = (lines.find((l) => l.startsWith('# ')) || '').slice(2).trim();
   const slug = (text.match(/\*\*Slug:\*\*\s*`([^`]+)`/) || [])[1];

@@ -18,7 +18,7 @@ import { answerPageData } from './answer-pages-data';
  * fixed value, not "today": change it by hand when the text of a guide
  * changes. It feeds the byline, datePublished, dateModified and the sitemap.
  */
-export const ANSWER_PAGES_DATE = '2026-12-04';
+export const ANSWER_PAGES_DATE = '2026-12-05';
 
 export interface AnswerPageData {
   path: string;

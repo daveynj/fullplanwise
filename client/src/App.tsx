@@ -156,6 +156,15 @@ function Router() {
       <Route path="/guides/show-conversation-student-progress-three-months" component={MarketingPage} />
       <Route path="/guides/tutor-notes-after-preply-cambly-italki-lessons" component={MarketingPage} />
       <Route path="/guides/vocabulary-tracker-for-online-english-tutors" component={MarketingPage} />
+      <Route path="/guides/zero-prep-activities-for-online-tutors" component={MarketingPage} />
+      <Route path="/guides/simplify-news-article-to-b1-for-conversation-lesson" component={MarketingPage} />
+      <Route path="/guides/teach-job-interview-english-online-b1-c1" component={MarketingPage} />
+      <Route path="/guides/teach-meetings-english-one-to-one" component={MarketingPage} />
+      <Route path="/guides/teach-negotiation-language-b2-c1" component={MarketingPage} />
+      <Route path="/guides/teach-idioms-and-phrasal-verbs-in-conversation-lessons" component={MarketingPage} />
+      <Route path="/guides/british-vs-american-english-what-to-teach-adult-students" component={MarketingPage} />
+      <Route path="/guides/find-a-new-students-level-in-the-first-lesson" component={MarketingPage} />
+      <Route path="/guides/free-conversation-lesson-resources-for-one-to-one-tutors" component={MarketingPage} />
       <Route path="/forgot-password" component={ForgotPasswordPage} />
       <Route path="/reset-password/:token" component={ResetPasswordPage} />
       <Route path="/twitter-card" component={TwitterCardPreview} />
