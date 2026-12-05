@@ -181,7 +181,7 @@ describe("/conversation-questions hub has real server text", () => {
     expect(html).toContain(`href="/conversation-questions/${first}"`);
     expect(html).toContain(`href="/conversation-questions/${first}#a2"`);
     expect(html).toContain("A few to start with:");
-    expect(html).toMatch(new RegExp(`Another ${first} question \\d: how has it changed`));
+    expect(html).toMatch(new RegExp(`Discussion on ${first} number \\d: why does it matter`));
     expect(wordCount(html)).toBeGreaterThanOrEqual(450);
     for (const secret of [SECRET_TOPIC, SECRET_NOTES, "SECRET-ANSWER"]) {
       expect(html).not.toContain(secret);

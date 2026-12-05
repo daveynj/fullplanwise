@@ -997,7 +997,7 @@ export function buildLessonIndexHtml(
       const toLevelTopic = !!topic && hasLevelTopicPage(counts, lv, topic);
       const href = toLevelTopic ? levelTopicPath(lv, topic!) : `/esl-lessons/${lv.toLowerCase()}`;
       const text = toLevelTopic ? `${lv} ${e(topicLabel)} lessons (${inLevel.length})` : `${lv} ${e(CEFR_LEVEL_NAMES[lv])}`;
-      return `<section><h2><a href="${e(href)}">${text}</a></h2>${inLevel.map(lessonCardHtml).join('\n')}</section>`;
+      return `<section><h2><a href="${e(href)}">${text}</a></h2>${inLevel.map((l) => lessonCardHtml(l)).join('\n')}</section>`;
     }).join('\n');
   }
 
