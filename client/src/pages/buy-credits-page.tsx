@@ -273,7 +273,7 @@ export default function BuyCreditsPage() {
 
                   <CardHeader className="pb-2">
                     <CardDescription className="text-slate-600 text-base">
-                      Everything you need to teach personalised, high-retention ESL classes—for one-to-one tutors on Cambly, Preply and italki, and freelance teachers.
+                      Everything you need to teach personalised, high-retention ESL classes—for Cambly, Preply and italki tutors and freelance teachers.
                     </CardDescription>
                   </CardHeader>
 

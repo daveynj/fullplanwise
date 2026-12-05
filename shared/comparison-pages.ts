@@ -581,7 +581,7 @@ export const compareOff2ClassPage: MarketingPage = {
   ],
   verdict: {
     heading: 'PlanWise ESL vs. Off2Class: Which should one-to-one tutors choose?',
-    text: `**Choose ${brand}** (${priceText} Unlimited after a ${trialText}, no card) if you teach ongoing conversation learners or small-school classes who need custom topics at any CEFR A1–C2 level, **printable color-coded Vocabulary Review PDFs**, **zero student logins**, and cross-lesson vocabulary memory ([live 4-lesson example](/compare/student-memory-proof)). **Choose Off2Class** if your priority is placement tests, unit checks and progress dashboards tied to a ready-made curriculum.`,
+    text: `**Choose ${brand}** (${priceText} Unlimited after a ${trialText}, no card) if you teach ongoing conversation learners or small groups who need custom topics at any CEFR A1–C2 level, **printable color-coded Vocabulary Review PDFs**, **zero student logins**, and cross-lesson vocabulary memory ([live 4-lesson example](/compare/student-memory-proof)). **Choose Off2Class** if your priority is placement tests, unit checks and progress dashboards tied to a ready-made curriculum.`,
   },
   sections: [
     {

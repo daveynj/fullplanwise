@@ -313,7 +313,7 @@ const about: MarketingPage = {
     {
       heading: 'Who it is for',
       paragraphs: [
-        'PlanWise ESL is built for [Cambly, Preply and italki tutors](/for/online-tutors), [freelance and independent English teachers](/for/freelance-esl-teachers), and [small to medium language schools](/for/language-schools). It works for any ESL or EFL teacher with teenage or adult learners who wants structured, high-quality, personalised conversation lessons instead of generic off-the-shelf material.',
+        'PlanWise ESL is built for [Cambly, Preply and italki tutors](/for/online-tutors) and [freelance and independent English teachers](/for/freelance-esl-teachers). [Small to medium language schools](/for/language-schools) can use it too. It works for any ESL or EFL teacher with teenage or adult learners who wants structured, high-quality, personalised conversation lessons instead of generic off-the-shelf material.',
       ],
     },
     {
