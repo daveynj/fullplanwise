@@ -576,7 +576,7 @@ export const compareOff2ClassPage: MarketingPage = {
   eyebrow: 'Comparison',
   h1: 'PlanWise ESL vs. Off2Class for online ESL tutors and language schools',
   intro: [
-    'Off2Class is a respected platform built around a structured ESL curriculum of 1,500+ ready-to-teach lessons (new lessons added continuously, per its pricing page, checked 5 December 2026), with placement tests, unit checks and homework activities. If you want a structured curriculum with progress tracking, Off2Class does that very well.',
+    'Off2Class is a respected platform built around a structured ESL curriculum of more than 1,500 lessons, ready to teach (new lessons added continuously, per its pricing page, checked 5 December 2026), with placement tests, unit checks and homework activities. If you want a structured curriculum with progress tracking, Off2Class does that very well.',
     'Off2Class is built around a curriculum, so topics follow its sequence. Its Independent & International plan starts at $24/month with annual payment and covers one teacher and up to 5 students; plans can be upgraded for more students and teachers (pricing page, checked 5 December 2026). PlanWise ESL was built for teachers who want flexible, custom conversation lessons with **printable Vocabulary Review study PDFs** and a private page for every student.',
   ],
   verdict: {
