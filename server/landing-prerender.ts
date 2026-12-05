@@ -315,7 +315,7 @@ export function buildLandingStructuredData(): string {
     audience: {
       '@type': 'EducationalAudience',
       educationalRole: 'teacher',
-      audienceType: 'Preply, italki and Cambly tutors, freelance ESL and EFL teachers, and small to medium language schools',
+      audienceType: 'One-to-one online English tutors (Cambly, Preply and italki), and freelance ESL and EFL teachers',
     },
     featureList: features.items.map((f) => f.title),
     offers: [
