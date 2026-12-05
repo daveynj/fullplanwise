@@ -3,6 +3,7 @@ import type { BlogPost } from '@shared/schema';
 import { blogPublicMetadata } from '@shared/blog-public-metadata';
 import { publicNav } from '@shared/marketing-pages';
 import { founderPerson } from '@shared/site-facts';
+import { trustpilotLinkHtml } from './prerender-footer';
 
 /**
  * Server-side prerender of the blog index (/blog) and blog posts (/blog/:slug).
@@ -230,6 +231,7 @@ export function buildBlogIndexHtml(posts: BlogPost[]): string {
     <p>Expert tips, strategies, and insights for English language educators</p>
     ${cards}
   </main>
+  <footer class="bp-footer"><p><small>${trustpilotLinkHtml()}</small></p></footer>
 </div>`;
 }
 
@@ -251,6 +253,7 @@ export async function buildBlogPostHtml(post: BlogPost): Promise<string> {
       ${demoteH1(await sanitizeContentHtml(post.content))}
     </article>
   </main>
+  <footer class="bp-footer"><p><small>${trustpilotLinkHtml()}</small></p></footer>
 </div>`;
 }
 

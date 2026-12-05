@@ -985,6 +985,7 @@ export function buildLessonIndexHtml(
     </aside>
     <p><small>Created by ${e(founderPerson.name)} (British ESL teacher, teaching English since 2015, 2,000+ students). These lessons are designed to be teacher-led. If you're an English learner who wants to take them 1-on-1 with a teacher, you can book with Dave at <a href="${e(founderPerson.url)}" rel="noopener noreferrer">SpeakWithDave.com</a>.</small></p>
   </main>
+  <footer class="lp-footer"><p><small>${trustpilotLinkHtml()}</small></p></footer>
 </div>`;
 }
 

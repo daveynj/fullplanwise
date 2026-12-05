@@ -9,7 +9,9 @@ vi.mock("./storage", () => ({ storage: {} }));
 
 import { buildLandingPrerenderHtml } from "./landing-prerender";
 import { buildMarketingPageHtml } from "./marketing-prerender";
-import { buildLessonPageHtml, buildLessonQuestionsHtml } from "./lesson-prerender";
+import { buildLessonPageHtml, buildLessonQuestionsHtml, buildLessonIndexHtml } from "./lesson-prerender";
+import { buildBlogIndexHtml, buildBlogPostHtml } from "./blog-prerender";
+import { buildConversationQuestionPages } from "./conversation-questions";
 
 const platforms = /cambly|preply|italki/i;
 
@@ -98,5 +100,38 @@ describe("homepage 'What tutors say' block", () => {
     expect(html).not.toMatch(/5\.0|TrustScore/i);
     expect(html).not.toContain("AggregateRating");
     expect(html).not.toMatch(/"@type"\s*:\s*"Review"/);
+  });
+});
+
+describe("Trustpilot anchor on every public prerender type", () => {
+  const link = `<a href="${trustpilotProfileUrl}" rel="noopener">${trustpilotLinkLabel}</a>`;
+  const post = {
+    id: 1, title: "Tips", slug: "tips", excerpt: "x", content: "<p>Hello</p>", author: "T",
+    publishDate: "2026-10-01", category: "Teaching", tags: [], readTime: "5 min", featured: false,
+    featuredImageUrl: null, featuredImageAlt: null,
+  } as any;
+  const summaries = [{ id: 1, title: "Trip", cefrLevel: "B1", publicSlug: "trip", publicLevel: "b1", publicCategory: null, tags: ["travel"], createdAt: new Date() }] as any;
+  const qLesson = {
+    id: 1, title: "Trip", cefrLevel: "B1", publicSlug: "trip", publicLevel: "b1", isPublic: true,
+    tags: ["travel"], createdAt: new Date("2026-03-01"),
+    content: { sections: [{ type: "warmup", questions: ["Where do you travel?"] }, { type: "discussion", questions: [{ question: "What makes a good holiday?" }] }] },
+  } as any;
+
+  it("covers each page type", async () => {
+    const pages = buildConversationQuestionPages([qLesson]);
+    const samples: Record<string, string> = {
+      homepage: buildLandingPrerenderHtml(),
+      "blog index": buildBlogIndexHtml([post]),
+      "blog post": await buildBlogPostHtml(post),
+      "library hub": buildLessonIndexHtml(summaries),
+      "library level hub": buildLessonIndexHtml(summaries, "b1"),
+      "library topic hub": buildLessonIndexHtml(summaries, undefined, "travel"),
+      "conversation questions hub": pages.hub,
+      ...Object.fromEntries([...pages.topics].map(([tag, html]) => [`conversation questions ${tag}`, html])),
+    };
+    for (const page of marketingPages) samples[`marketing ${page.path}`] = buildMarketingPageHtml(page);
+    expect(Object.keys(samples).length).toBeGreaterThan(10);
+    expect(marketingPages.some((p) => p.path === "/try-a-lesson")).toBe(true);
+    for (const [name, html] of Object.entries(samples)) expect(html, name).toContain(link);
   });
 });
