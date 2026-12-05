@@ -72,6 +72,6 @@ export const answerPages: MarketingPage[] = answerPageData.map((entry) => {
       href: '/auth?register=true',
     },
     schemaType: 'Article' as const,
-    updated: ANSWER_PAGES_DATE,
+    updated: data.teacherNote && data.teacherNote.date > ANSWER_PAGES_DATE ? data.teacherNote.date : ANSWER_PAGES_DATE,
   };
 });

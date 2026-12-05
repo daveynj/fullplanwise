@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { answerPages, ANSWER_PAGES_DATE } from "../shared/answer-pages";
+import { validateTeacherNote, teacherNoteAttribution } from "../shared/marketing-pages";
 import { guidePages, marketingPages, marketingPageByPath, plainInline, staticSitemapEntries, type MarketingPage } from "../shared/marketing-pages";
 import { validClientRoutes } from "../shared/client-routes";
 import { buildMarketingPageHtml, injectMarketingPrerender, marketingStructuredData } from "./marketing-prerender";
@@ -342,11 +343,12 @@ describe("answer guides: no duplicate text", () => {
 });
 
 // Dave's rule: until a guide carries a real teacherNote, it makes no first-hand or "tutor-written" claim.
-const FIRST_HAND = /tutor-written|written by (a|an experienced) (tutor|teacher)|from (my|our) (own )?(lessons|classes)|in my (own )?(lessons|classes)|classroom-tested|tried and tested|tested (it |this |them )?with (real |my )?students|(I|we) (have )?(tested|tried) (this|it) (with|in)/i;
+// "I teach" is a claim only as a statement: "Should I teach a script?" (a question the reader asks) is fine.
+const FIRST_HAND = /tutor-written|written by (a|an experienced|tutors|teachers|Dave)\b|Dave['’]s own lessons|from (my|our) (own )?(lessons|classes)|in my (own )?(lessons|classes)|(classroom|tutor|teacher|field)-tested|tried and tested|tested (it |this |them )?with (real |my )?students|(I|we) (have )?(tested|tried) (this|it) (with|in)|in my experience|(?<!\b(?:do|should|can|could|would|shall|must|will|to|when|if) )\bI teach\b|\bI['’]ve (used|taught|tested)\b/i;
 
-/** Text without quoted example phrases (straight or curly double quotes), which may be a student's words. */
+/** Text without SHORT quoted example phrases (straight or curly double quotes, up to 60 characters), which may be a student's words. Long quoted passages stay in. */
 function withoutQuotes(s: string): string {
-  return s.replace(/"[^"]*"|“[^”]*”/g, " ");
+  return s.replace(/"[^"]{1,60}"|“[^”]{1,60}”/g, " ");
 }
 
 describe("answer guides: optional teacher note", () => {
@@ -359,22 +361,41 @@ describe("answer guides: optional teacher note", () => {
   });
 
   it("the first-hand check catches claims and ignores quoted student phrases", () => {
-    for (const bad of ["Tutor-written advice.", "From my own lessons.", "We have tested this with real students.", "It is classroom-tested."]) {
-      expect(withoutQuotes(bad)).toMatch(FIRST_HAND);
+    for (const bad of ["Tutor-written advice.", "From my own lessons.", "We have tested this with real students.", "It is classroom-tested.",
+      "Written by tutors.", "Written by Dave.", "From Dave's own lessons.", "It is field-tested.", "In my experience it works.", "I teach adults every day.", "I've used this a lot.", "I've taught this."]) {
+      expect(withoutQuotes(bad), bad).toMatch(FIRST_HAND);
     }
     expect(withoutQuotes('A student says "in my lessons I am blocked because".')).not.toMatch(FIRST_HAND);
+    expect(withoutQuotes("Should I teach a script?")).not.toMatch(FIRST_HAND);
+  });
+
+  it("a long quoted narrative claim is still caught", () => {
+    const claim = '"In my lessons this works every time with nervous adults", says Dave.';
+    expect(withoutQuotes(claim)).toMatch(FIRST_HAND);
+  });
+
+  it("validateTeacherNote accepts a good note and rejects bad ones", () => {
+    const today = "2026-12-05";
+    expect(validateTeacherNote({ text: "A short note.", date: "2026-12-05" }, today)).toEqual([]);
+    expect(validateTeacherNote({ text: "x", date: "2026-02-30" }, today).length).toBeGreaterThan(0);
+    expect(validateTeacherNote({ text: "x", date: "not a date" }, today).length).toBeGreaterThan(0);
+    expect(validateTeacherNote({ text: "x", date: "2026-12-06" }, today).length).toBeGreaterThan(0);
+    expect(validateTeacherNote({ text: "x".repeat(401), date: "2026-12-01" }, today).length).toBeGreaterThan(0);
+    expect(validateTeacherNote({ text: "x".repeat(400), date: "2026-12-01" }, today)).toEqual([]);
+    expect(validateTeacherNote({ text: "", date: "2026-12-01" }, today).length).toBeGreaterThan(0);
+    expect(() => teacherNoteAttribution("2026-13-40")).toThrow();
   });
 
   it("any teacherNote has a real past-or-today date and at most 400 characters", () => {
     const today = new Date().toISOString().slice(0, 10);
     for (const p of answerPages.filter((x) => x.teacherNote)) {
-      const { text, date } = p.teacherNote!;
-      expect(date, p.path).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10), `${p.path}: not a real date`).toBe(date);
-      expect(date <= today, `${p.path}: date in the future`).toBe(true);
-      expect(text.length, p.path).toBeGreaterThan(0);
-      expect(text.length, p.path).toBeLessThanOrEqual(400);
+      expect(validateTeacherNote(p.teacherNote!, today), p.path).toEqual([]);
+      expect(p.updated >= p.teacherNote!.date, p.path).toBe(true);
     }
+  });
+
+  it("a note's date moves the page's updated date forward, never back", () => {
+    expect(answerPages.every((p) => p.updated >= ANSWER_PAGES_DATE)).toBe(true);
   });
 
   it("the Article author stays the organisation on every page", () => {
