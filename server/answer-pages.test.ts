@@ -26,6 +26,15 @@ const SLUGS = [
   "/guides/show-conversation-student-progress-three-months",
   "/guides/tutor-notes-after-preply-cambly-italki-lessons",
   "/guides/vocabulary-tracker-for-online-english-tutors",
+  "/guides/zero-prep-activities-for-online-tutors",
+  "/guides/simplify-news-article-to-b1-for-conversation-lesson",
+  "/guides/teach-job-interview-english-online-b1-c1",
+  "/guides/teach-meetings-english-one-to-one",
+  "/guides/teach-negotiation-language-b2-c1",
+  "/guides/teach-idioms-and-phrasal-verbs-in-conversation-lessons",
+  "/guides/british-vs-american-english-what-to-teach-adult-students",
+  "/guides/find-a-new-students-level-in-the-first-lesson",
+  "/guides/free-conversation-lesson-resources-for-one-to-one-tutors",
 ];
 
 /** Every string shown on a page (headings, text, list items, table cells, FAQ). */
@@ -62,7 +71,7 @@ function visibleText(html: string): string {
 const norm = (s: string) => s.replace(/\s+/g, " ").trim();
 
 describe("answer guides: set and wording", () => {
-  it("are the 15 planned pages, as guides in the guides list", () => {
+  it("are the 24 planned pages, as guides in the guides list", () => {
     expect(answerPages.map((p) => p.path)).toEqual(SLUGS);
     for (const slug of SLUGS) {
       expect(guidePages.map((p) => p.path)).toContain(slug);
@@ -76,7 +85,10 @@ describe("answer guides: set and wording", () => {
 
   it.each(SLUGS)("%s has none of the banned words", (slug) => {
     const text = pageStrings(marketingPageByPath(slug)!).join("\n");
-    for (const pattern of [/lesson planner/i, /plan lessons/i, /automatically/i, /forever/i, /without ever repeating/i, /recycl/i, /lesson[- ]planning tool/i]) {
+    for (const pattern of [/lesson planner/i, /plan lessons/i, /automatically/i, /forever/i, /without ever repeating/i, /recycl/i, /lesson[- ]planning tool/i,
+      // Copy rules from server/truth-pass.test.ts, and no price comparison or private notes.
+      /billed annually/i, /cheaper|lowest-priced|Paid from/i, /\b96%/, /\b200\+|over 200\b/, /never repeat words|you never repeat/i,
+      /review notes|never published|status:\s*draft|checker and dave|gemini|F-2026\d{4}-\d+/i]) {
       expect(text, `${slug}: ${pattern}`).not.toMatch(pattern);
     }
     expect(text).not.toMatch(/claims\s+to\s+check/i);
@@ -92,10 +104,29 @@ describe("answer guides: set and wording", () => {
     expect(slug).not.toMatch(/recycl/i);
   });
 
-  it("the only lesson-plan wording is the quoted search term", () => {
+  it("the only lesson-plan wording is the quoted search term and the British Council's own resources", () => {
+    const generator = "/guides/ai-esl-lesson-generator-for-one-to-one-tutors";
+    const freeList = "/guides/free-conversation-lesson-resources-for-one-to-one-tutors";
     const hits = answerPages.flatMap((p) => pageStrings(p).filter((t) => /lesson[- ]plan/i.test(t)).map((t) => [p.path, t]));
-    expect(hits.map(([path]) => path)).toEqual(["/guides/ai-esl-lesson-generator-for-one-to-one-tutors"]);
-    expect(hits[0][1]).toContain("search");
+    expect(hits.length).toBeGreaterThan(0);
+    for (const [path, text] of hits) {
+      expect([generator, freeList], path).toContain(path);
+      if (path === generator) expect(text).toContain("search");
+    }
+    // Intro and FAQ never use the wording, except the generator guide's quoted search term.
+    for (const p of answerPages) {
+      const introAndFaq = [...p.intro, ...(p.faq ?? []).flatMap((f) => [f.question, f.answer])];
+      for (const t of introAndFaq.filter((x) => /lesson[- ]plan/i.test(x))) {
+        expect(p.path, `lesson-plan wording in intro or FAQ: ${t.slice(0, 60)}`).toBe(generator);
+        expect(t).toContain("search");
+      }
+    }
+    // On the free-resources page, "lesson plans" only describes the British Council's site, never PlanWise.
+    const freePage = answerPages.find((p) => p.path === freeList)!;
+    for (const s of freePage.sections) {
+      const text = [...(s.paragraphs ?? []), ...(s.bullets ?? []), ...(s.after ?? [])].join(" ");
+      if (/lesson[- ]plan/i.test(text)) expect(s.heading).toMatch(/British Council/);
+    }
   });
 
   it("every page opens with a direct answer, an example labelled as an illustration, and a FAQ", () => {
@@ -127,6 +158,24 @@ describe("answer guides: links", () => {
         if (path.startsWith("/guides/")) expect(guideSlugs.has(path), `${page.path} links to missing guide ${path}`).toBe(true);
       }
     }
+  });
+});
+
+describe("answer guides: pages that go live together link to each other", () => {
+  it("the British/American, first-lesson level and idioms guides link to their siblings", () => {
+    const siblings = [
+      "/guides/british-vs-american-english-what-to-teach-adult-students",
+      "/guides/find-a-new-students-level-in-the-first-lesson",
+      "/guides/teach-idioms-and-phrasal-verbs-in-conversation-lessons",
+    ];
+    const linked = (path: string) => new Set([...pageStrings(marketingPageByPath(path)!).join("\n").matchAll(/\]\((\/guides\/[^)\s#?]*)/g)].map((m) => m[1]));
+    const links = Object.fromEntries(siblings.map((s) => [s, linked(s)]));
+    // Each of the three links to at least one of the other two, and every such link resolves.
+    for (const slug of siblings) {
+      const others = siblings.filter((s) => s !== slug);
+      expect(others.some((o) => links[slug].has(o)), `${slug} links to a sibling`).toBe(true);
+    }
+    for (const slug of siblings) for (const l of links[slug]) expect(marketingPageByPath(l), `${slug} -> ${l}`).toBeDefined();
   });
 });
 
@@ -202,7 +251,7 @@ describe("answer guides: sitemap, llms.txt and IndexNow", () => {
   const entries = staticSitemapEntries();
   const llms = readFileSync("public/llms.txt", "utf8");
 
-  it("the sitemap lists the 15 pages with the publish date, and the home page has a real lastmod", () => {
+  it("the sitemap lists the 24 pages with the publish date, and the home page has a real lastmod", () => {
     for (const slug of SLUGS) expect(entries.find((e) => e.url === slug)?.lastmod, slug).toBe(ANSWER_PAGES_DATE);
     const home = entries.find((e) => e.url === "/");
     expect(home?.lastmod).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -211,7 +260,7 @@ describe("answer guides: sitemap, llms.txt and IndexNow", () => {
     expect(staticSitemapEntries()).toEqual(entries);
   });
 
-  it("llms.txt lists the 15 pages", () => {
+  it("llms.txt lists the 24 pages", () => {
     for (const slug of SLUGS) expect(llms, slug).toContain(`https://planwiseesl.com${slug})`);
   });
 
@@ -225,7 +274,7 @@ describe("answer guides: sitemap, llms.txt and IndexNow", () => {
   });
 });
 
-// Duplicate-text check: the 15 pages must not repeat each other, or an
+// Duplicate-text check: the 24 pages must not repeat each other, or an
 // existing guide. Only content-specific text is compared. The shared template
 // is removed first: headings, bold step labels, the call to action, and the
 // standard tool/price/trial wording (sentences about pricing, the free trial,
@@ -272,7 +321,7 @@ describe("answer guides: no duplicate text", () => {
     for (const m of mine) expect(m.grams.size, m.path).toBeGreaterThan(80);
   });
 
-  it("no two of the 15 pages share more than 60 percent of their content text", () => {
+  it("no two of the 24 pages share more than 60 percent of their content text", () => {
     for (let i = 0; i < mine.length; i++) {
       for (let j = i + 1; j < mine.length; j++) {
         expect(sharedShare(mine[i].grams, mine[j].grams), `${mine[i].path} vs ${mine[j].path}`).toBeLessThanOrEqual(MAX_SHARED);

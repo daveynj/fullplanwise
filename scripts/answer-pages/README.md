@@ -37,8 +37,13 @@ data; any other numbered list is shown as a list only.
 **Question, word for word as shown?**
 Answer on the next line.
 
+### Name of a resource
+- "### Name" followed by "- " bullets becomes its own small section: the name
+  as the heading, the bullets as the list.
+
 ## Review notes (private, never published)
-Everything from here down is dropped. It is never published. (Older drafts that use a claims-table heading are dropped the same way.)
+Everything from here down is dropped. The heading may also read
+"Review notes (never published)". It is never published. (Older drafts that use a claims-table heading are dropped the same way.)
 ```
 
 The script turns `https://planwiseesl.com/...` links into site paths and

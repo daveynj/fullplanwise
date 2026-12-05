@@ -1724,6 +1724,987 @@ export const answerPageData: AnswerPageData[] =
         "answer": "It can help. Ask the student to write their own sentence for each word."
       }
     ]
+  },
+  {
+    "path": "/guides/zero-prep-activities-for-online-tutors",
+    "title": "Zero-Prep Activities for Online Tutors (5 to 10 Minutes)",
+    "description": "Five zero-prep activities for one-to-one online tutors, each 5 to 10 minutes, needing no materials, most using words and topics from your student's life.",
+    "navLabel": "Zero-Prep Activities for Online Tutors",
+    "h1": "Zero-Prep Activities for Online Tutors: 5 to 10 Minute Fillers That Use Your Student's Words",
+    "intro": [
+      "When you have no time to prepare, use an activity that runs on the student's own language: their last lesson's words, their day, or a photo from your screen. Pick one of the five below, set a timer, and finish by writing three useful phrases in the chat so the filler leaves something behind."
+    ],
+    "sections": [
+      {
+        "heading": "How this page is different",
+        "paragraphs": [
+          "[Structure free-talk lessons](/guides/structure-free-talk-lessons) covers a whole unplanned lesson. [Prepare a trial lesson in 10 minutes](/guides/prepare-trial-lesson-in-10-minutes) covers a first class. This page is for the small gaps: the first ten minutes, a class that finishes early, or a student who arrives with nothing to say."
+        ]
+      },
+      {
+        "heading": "Five activities that need no materials",
+        "paragraphs": [
+          "**1. The word-bank interview (5 to 8 minutes).** Open your notes from the last class and pick three words the student met. Ask three questions, each needing one word: \"When did you last feel *overwhelmed*?\" The student answers in full sentences. If they avoid a word, move on and try it again at the end.",
+          "**2. Two truths and a stretch (5 to 10 minutes).** The student tells you three statements about their week: two true, one invented. You guess which is invented and ask follow-up questions. It produces past tenses, details and natural questions from you, and needs nothing but a topic from their life.",
+          "**3. One image, ten questions (8 to 10 minutes).** Share any photo from your own screen: a street, a kitchen, a market. Start with what they see, then ask what happened just before the photo, what the people are thinking, and what they would do there. This moves from description (easier) to speculation (harder) without a script.",
+          "**4. The 60-second talk (5 to 8 minutes).** Give a topic from the last lesson or the student's work. They talk for 60 seconds while you note errors and good phrases. Then ask one follow-up question and let them try the same talk again with the best phrases added. The second attempt can be smoother, and the student can hear the difference.",
+          "**5. Explain it to me (8 to 10 minutes).** Ask the student to teach you something from their job, hobby or city: how to make a dish, how a process works, how to get around. You play the beginner and ask for clarification. The student has to find the words, and you hear which ones they lack."
+        ]
+      },
+      {
+        "heading": "How to end any filler",
+        "paragraphs": [
+          "Spend the last two minutes on what was useful. Write three phrases or words from the conversation in the chat, one of which you supplied. Ask the student to say each in a new sentence. Copy the three into your notes so next time you can start from them ([what to record in two minutes](/guides/tutor-notes-after-preply-cambly-italki-lessons))."
+        ]
+      },
+      {
+        "heading": "Worked example (an illustration, not a real student)",
+        "paragraphs": [
+          "A B1 student joins a class and you have five minutes before it starts. Your notes from last week say the words were *deadline*, *workload* and *delegate*. You run activity 1. \"Tell me about a time you had a tight *deadline*.\" \"What happens when your *workload* is too heavy?\" \"Is it easy for you to *delegate*?\" The student answers the first two well and hesitates on the third, which tells you that *delegate* needs another go. In the last two minutes you write \"I'd rather delegate than work late\" in the chat and ask for two new sentences with it."
+        ]
+      },
+      {
+        "heading": "Make a filler safer",
+        "bullets": [
+          "Keep one activity per class so it feels like a choice, not a scramble.",
+          "Write the student's best sentence on screen as they say it. It shows you listened and gives them something to copy.",
+          "If the student seems tired, choose activity 2 or 3, which ask for less accuracy.",
+          "Do not correct every error. Pick one that blocks meaning."
+        ]
+      },
+      {
+        "heading": "From the classroom",
+        "paragraphs": [
+          "Keep a short list of your five fillers somewhere you can reach in one click, and keep the student's last three words next to it. A tutor with the list and the words can start within thirty seconds. A filler can work best when the student has already met the words at least once, because you are asking them to use something rather than guess."
+        ]
+      },
+      {
+        "heading": "Already have a lesson? Use a library lesson",
+        "paragraphs": [
+          "A free lesson makes a good back-up when you want more than a filler: [Small Talk That Goes Somewhere (B2)](/esl-lessons/b2/small-talk-that-goes-somewhere-moving-beyond-how-are-you). Browse more in the [free library](/esl-lessons)."
+        ]
+      },
+      {
+        "heading": "Where a tool can help",
+        "paragraphs": [
+          "PlanWise ESL keeps each student's word list once you press \"We did this\" after class, so the words for activity 1 are already in front of you. The free library stays free; creating new custom lessons needs Unlimited ({{price}} a month or {{yearlyPrice}} a year, with a {{trial}} for new accounts; see [pricing](/pricing)). Old words appear in new lessons only where they fit naturally."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "question": "Which activity suits a B1 student?",
+        "answer": "Activities 1, 3 and 4 work well at B1. Use 5 for B2 and above."
+      },
+      {
+        "question": "What if the student wants grammar?",
+        "answer": "Take a mistake from the filler and spend two minutes on it. Fix one thing, not five."
+      },
+      {
+        "question": "How long should a filler be?",
+        "answer": "Five to ten minutes. Longer than that and it becomes the lesson, so choose a topic you can sustain."
+      },
+      {
+        "question": "Can I use these with a beginner?",
+        "answer": "Yes, with shorter answers: choose activity 3 and ask only what they can see."
+      }
+    ]
+  },
+  {
+    "path": "/guides/simplify-news-article-to-b1-for-conversation-lesson",
+    "title": "How to Simplify a News Article to B1 for a Conversation Lesson",
+    "description": "How a one-to-one tutor can turn a news article into a B1 reading for a conversation lesson: what to cut, what to keep and how to check the level.",
+    "navLabel": "How to Simplify a News Article to B1 for a Conversation Lesson",
+    "h1": "How to Simplify a News Article to B1 for a Conversation Lesson",
+    "intro": [
+      "To simplify a news article to B1, cut it to about 150 to 250 words, keep the who, what, where and why, replace rare words with common ones, and keep three to five useful words for the student to learn. Then check the result yourself, because any tool or chatbot can drift above or below the level you asked for."
+    ],
+    "sections": [
+      {
+        "heading": "Why bother",
+        "paragraphs": [
+          "A real article is a good start for adult conversation because the student has opinions about it. The problem is that most news is written for native readers, with long sentences, idioms and background knowledge. A B1 student can often follow the story but not the sentences."
+        ]
+      },
+      {
+        "heading": "Steps",
+        "paragraphs": [
+          "**1. Choose a story that already suits conversation.** Pick something with a clear human angle and a question the student can answer from experience: a new rule, a change at work, a local event. Avoid stories that need a lot of political background.",
+          "**2. Cut to the core.** Keep the headline idea and one or two supporting facts. Remove quotes from officials, statistics lists and side stories. Aim for 150 to 250 words as a rough guide for B1.",
+          "**3. Shorten the sentences.** Split long sentences in two. Aim for one main idea per sentence. Move the subject and verb to the front, and change passive forms to active where it is natural (\"The council has approved the plan\" rather than \"The plan has been approved\").",
+          "**4. Swap rare words, keep useful ones.** Replace low-frequency words the student does not need with simpler ones. Keep three to five words that are useful beyond this story, and note them. These are what you will teach before reading.",
+          "**5. Check with a quick read-through.** Read it aloud once. If you stumble, the student will. Use a word-frequency or readability tool if you like, but treat the result as a rough guide only: B1 is a judgement, not an exact measure ([CEFR levels explained](/guides/cefr-levels-explained)).",
+          "**6. Add three questions at two levels.** One about the facts (so the student shows they understood), one about their own life, and one that asks for an opinion."
+        ]
+      },
+      {
+        "heading": "Where to find already-levelled news",
+        "paragraphs": [
+          "If you would rather not simplify yourself, some sites publish news at set levels. [Breaking News English](https://breakingnewsenglish.com/) lists lessons with levels 0 to 6 and a free printable mini-lesson for each story (checked 5 Dec 2026). Use its texts as published: its [copyright page](https://breakingnewsenglish.com/copyright.html) does not allow cutting and pasting its materials to make different versions, nor posting them elsewhere online, so do not simplify Breaking News English texts yourself. Simplify only texts you are allowed to adapt. See also the [fair comparison with Breaking News English](/compare/breaking-news-english)."
+        ]
+      },
+      {
+        "heading": "Worked example (an illustration, not a real story or student)",
+        "paragraphs": [
+          "Original: \"Local authorities announced yesterday that a controversial scheme to ban cars from the city centre on Sundays, which had been the subject of lengthy consultation, would go ahead from next spring despite objections from some traders.\"",
+          "B1 version: \"The city will ban cars from the centre on Sundays from next spring. Some traders are unhappy. They say they will lose customers. The city says the centre will be cleaner and quieter.\"",
+          "Words to teach first (all in the B1 text): *ban*, *traders*, *lose customers*. Questions: \"What will happen from next spring?\" (facts), \"Is there a street in your city with no cars?\" (life), \"Would you support this idea? Why?\" (opinion)."
+        ]
+      },
+      {
+        "heading": "Check for drift",
+        "paragraphs": [
+          "If you use a chatbot to simplify, give it the target word count and ask for the list of words it kept. Then read the result with the student in mind. Texts can drift above the level you asked for, especially in sentence length and idioms."
+        ]
+      },
+      {
+        "heading": "From the classroom",
+        "paragraphs": [
+          "Do the reading in the lesson, not before it. Share your screen, read the first sentence together, then let the student read the rest alone for 90 seconds and tell you the story in their own words. Their retelling shows you the true level faster than a comprehension quiz, and you can note which words they avoided."
+        ]
+      },
+      {
+        "heading": "If you want a ready-made lesson",
+        "paragraphs": [
+          "A free library lesson at B1 on a current-affairs style theme: [Robots at Work: Friends or Rivals? (B1)](/esl-lessons/b1/robots-at-work-friends-or-rivals). Browse more by [level and topic](/guides/esl-conversation-topics-by-level)."
+        ]
+      },
+      {
+        "heading": "Where a tool can help",
+        "paragraphs": [
+          "PlanWise ESL writes the reading at the level you choose, using five words for the student's lesson, and keeps that student's words once you press \"We did this\". It is not a news tool: it creates a topic-based lesson, not a simplified copy of an article. The free library stays free; new custom lessons need Unlimited ({{price}} a month or {{yearlyPrice}} a year; {{trial}} for new accounts; [pricing](/pricing))."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "question": "How long should a B1 reading be?",
+        "answer": "About 150 to 250 words is a rough guide for a conversation lesson."
+      },
+      {
+        "question": "Can I copy an article and simplify it?",
+        "answer": "Check the source's terms. Many news sites restrict republishing, so use it with one student on screen and do not post the simplified version."
+      },
+      {
+        "question": "Do I need to teach all the hard words?",
+        "answer": "No. Choose three to five, replace the rest."
+      },
+      {
+        "question": "What if the student wants the real article?",
+        "answer": "Read the simplified version first, then show a paragraph of the original as a stretch."
+      }
+    ]
+  },
+  {
+    "path": "/guides/teach-job-interview-english-online-b1-c1",
+    "title": "How to Teach Job-Interview English Online (B1 to C1)",
+    "description": "A one-to-one tutor's guide to teaching job-interview English online at B1 to C1: what to practise, a four-step routine and a worked example.",
+    "navLabel": "How to Teach Job-Interview English Online",
+    "h1": "How to Teach Job-Interview English Online (B1 to C1)",
+    "intro": [
+      "Teach job-interview English as a short series, not one class: gather the student's real role and questions, practise five common question types, and rehearse out loud with feedback each time. At B1 aim for clear, simple answers; at B2 and C1 add structure, examples and tact."
+    ],
+    "sections": [
+      {
+        "heading": "Before you start",
+        "paragraphs": [
+          "Ask for the job description or the type of role, the interview format (video, panel, phone), and the date. Ask what the student fears most. Write the answers in your notes so each lesson builds on them."
+        ]
+      },
+      {
+        "heading": "Five common question types to practise",
+        "steps": [
+          "**\"Tell me about yourself.\"** A 60-second answer: present role, past experience, why this job.",
+          "**Experience questions.** \"Tell me about a project you led.\" Needs past tenses and sequence words.",
+          "**Strengths and weaknesses.** Needs honest, positive framing, not a rehearsed cliché.",
+          "**Behavioural questions.** \"Tell me about a time you disagreed with a colleague.\" The STAR method (situation, task, action, result) gives B2 and C1 students a shape.",
+          "**Their questions at the end.** Some students have none ready. Teach three."
+        ]
+      },
+      {
+        "heading": "A four-step routine for each lesson",
+        "paragraphs": [
+          "**Step 1: Frame (3 minutes).** Say which question type you will cover and what a good answer sounds like.",
+          "**Step 2: Model (5 minutes).** Show a short example answer and ask what makes it work. Highlight three phrases the student can borrow.",
+          "**Step 3: Rehearse (15 minutes).** The student answers aloud. Interrupt as a real interviewer would, with one follow-up question. Record the answer if the student agrees.",
+          "**Step 4: Refine (7 minutes).** Replay or note down three things: a phrase to keep, an error to fix and an idea to add. Ask for a second attempt."
+        ]
+      },
+      {
+        "heading": "Level differences",
+        "table": {
+          "headers": [
+            "Level",
+            "Aim",
+            "Typical help"
+          ],
+          "rows": [
+            [
+              "B1",
+              "Clear, simple, correct",
+              "Sentence starters (\"In my last job I was responsible for...\"), short answers of 30 to 45 seconds"
+            ],
+            [
+              "B2",
+              "Structured, with an example",
+              "STAR shape, linking words, one detail per answer"
+            ],
+            [
+              "C1",
+              "Confident, tactful, natural",
+              "Hedging (\"I'd say my main area to develop is...\"), handling tough or unexpected questions"
+            ]
+          ]
+        },
+        "after": [
+          "These are a judgement, not an exact measure; see [CEFR levels explained](/guides/cefr-levels-explained)."
+        ]
+      },
+      {
+        "heading": "Worked example (an illustration, not a real student)",
+        "paragraphs": [
+          "A B2 student is applying for a project manager role. Question: \"Tell me about a time a project went wrong.\" Student: \"We had a big problem in my last project.\" You ask for structure. Second version: \"Last year, our team was building a new payment system (situation). I was responsible for the timeline (task). When a supplier was late, I rearranged the tasks and told the client straight away (action). We delivered one week late, and the client kept working with us (result).\" You note the phrases *I was responsible for*, *straight away* and *rearranged*, and ask for the same answer about a different project."
+        ]
+      },
+      {
+        "heading": "If you want a ready-made lesson",
+        "paragraphs": [
+          "A free lesson to screen-share at B1: [Getting Ready for an English Job Interview](/esl-lessons/b1/getting-ready-for-an-english-job-interview). The library has more interview topics at other levels; browse the [work topic](/esl-lessons/topics/work) or the [free library](/esl-lessons).",
+          "For role-play practice with colleagues rather than interviewers, see [business English role-play scenarios at B2 and C1](/guides/business-english-role-play-scenarios-b2-c1)."
+        ]
+      },
+      {
+        "heading": "From the classroom",
+        "paragraphs": [
+          "Play the interviewer with your camera on and the student's answer unscripted. Do not interrupt at the first error: let them finish, then give two points only, one about language and one about content. Two points are easier to act on than six. End by asking them to say the best answer once more without notes, so they leave with a version they have said aloud."
+        ]
+      },
+      {
+        "heading": "Where a tool can help",
+        "paragraphs": [
+          "PlanWise ESL can make a custom interview lesson for a named student, using their role and level, and keep the words they learn once you press \"We did this\", so later lessons can bring them back where they fit naturally. The free library stays free. Creating new custom lessons needs Unlimited ({{price}} a month or {{yearlyPrice}} a year, with a {{trial}} for new accounts) ([pricing](/pricing))."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "question": "How many lessons should I give for interview practice?",
+        "answer": "Three to five is a common shape: self-introduction, experience, behavioural, their questions, then a full mock interview. Adjust to the date of the interview."
+      },
+      {
+        "question": "Should I teach a script?",
+        "answer": "Teach structures and phrases, not word-for-word scripts. A memorised answer breaks when the question changes."
+      },
+      {
+        "question": "What if the student is nervous?",
+        "answer": "Start with questions they can answer easily and record a short answer so they can hear improvement."
+      },
+      {
+        "question": "Do I need to know the industry?",
+        "answer": "No. Ask the student to explain their field to you; their explanation is the practice."
+      }
+    ]
+  },
+  {
+    "path": "/guides/teach-meetings-english-one-to-one",
+    "title": "How to Teach Meetings English One-to-One",
+    "description": "How to teach meetings English to one student online: the phrases that matter, a role-play routine you run alone, and a worked example at B1 to C1.",
+    "navLabel": "How to Teach Meetings English One-to-One",
+    "h1": "How to Teach Meetings English One-to-One",
+    "intro": [
+      "You can teach meetings English one-to-one by splitting a meeting into four moves: opening, giving an update, interrupting or disagreeing politely, and closing with actions. Teach a few phrases for each, then play the other people in the meeting yourself so the student speaks in real time."
+    ],
+    "sections": [
+      {
+        "heading": "How this page is different",
+        "paragraphs": [
+          "[Business English role-play scenarios at B2 and C1](/guides/business-english-role-play-scenarios-b2-c1) gives scenario ideas. This page is about the language of meetings and how to teach it to one student, at B1 as well as above."
+        ]
+      },
+      {
+        "heading": "The four moves and what to teach",
+        "paragraphs": [
+          "**1. Opening and agenda.** \"Let's get started.\" \"The aim of today is to...\" \"First on the agenda is...\" At B1, two or three set phrases are enough.",
+          "**2. Giving an update.** \"Since last week, we've finished...\" \"We're still waiting for...\" \"The main issue is...\" This is where the student uses present perfect and simple status words (*on track*, *delayed*, *blocked*).",
+          "**3. Interrupting, agreeing and disagreeing.** \"Sorry to interrupt, but...\" \"Can I just add something?\" \"I see your point, but...\" \"I'm not sure that will work because...\" This is where many students freeze, because disagreeing politely is hard in a second language.",
+          "**4. Closing and actions.** \"To sum up...\" \"So the next steps are...\" \"Who will take that?\" \"Let's meet again on Thursday.\""
+        ]
+      },
+      {
+        "heading": "A routine that works one-to-one",
+        "steps": [
+          "**Warm-up (5 minutes).** Ask about the meetings the student attends or avoids and why. Listen for the kind of meeting: video call, stand-up, client meeting.",
+          "**Teach one move (10 minutes).** Show the phrases, ask the student to sort them by formal and informal, and practise saying them with your intonation.",
+          "**Mini role-play (15 minutes).** You play two colleagues. Give the student a card with their role and one problem to raise. Interrupt once, disagree once, and ask a question they have to answer on the spot.",
+          "**Feedback (10 minutes).** Replay the three phrases the student used well and fix one error. Run the same role-play again with a small twist."
+        ],
+        "howTo": true
+      },
+      {
+        "heading": "Level differences",
+        "table": {
+          "headers": [
+            "Level",
+            "What to aim for"
+          ],
+          "rows": [
+            [
+              "B1",
+              "Short, polite phrases for opening, updating and closing"
+            ],
+            [
+              "B2",
+              "Interrupting and disagreeing politely, asking for clarification"
+            ],
+            [
+              "C1",
+              "Steering the meeting, softening criticism, summarising other people's points"
+            ]
+          ]
+        },
+        "after": [
+          "These levels are a judgement, not an exact measure."
+        ]
+      },
+      {
+        "heading": "Worked example (an illustration, not a real student)",
+        "paragraphs": [
+          "A B1 student in IT joins daily team meetings by video. You teach the update move. Phrases: *Yesterday I worked on..., Today I'm going to..., I'm blocked because...* You play the team leader: \"Anything blocking you?\" The student: \"I'm blocked because I am waiting for the files.\" You note that the idea is clear and correct the preposition (*waiting for*) once. Then you add a twist: the team leader asks, \"When do you think it will be ready?\" The student must answer with *by Friday* or *I'm not sure yet, but I'll tell you tomorrow*."
+        ]
+      },
+      {
+        "heading": "If you want a ready-made lesson",
+        "paragraphs": [
+          "A free lesson built around this topic: [Daily Stand-Up Meetings in Tech Teams (B1)](/esl-lessons/b1/daily-stand-up-meetings-in-tech-teams). Browse more in the [free library](/esl-lessons) or the [work topic](/esl-lessons/topics/work)."
+        ]
+      },
+      {
+        "heading": "Common problems",
+        "bullets": [
+          "**The student talks too long.** Give them a 30-second limit for updates.",
+          "**The student only agrees.** Give a role card that requires disagreement.",
+          "**The student reads phrases from a list.** Remove the list after the first run and ask them to say it from memory."
+        ]
+      },
+      {
+        "heading": "From the classroom",
+        "paragraphs": [
+          "Keep the screen simple during role-play: one slide with the agenda and one phrase bank that you can hide. Meetings are fast, so turn your camera on and speak at a natural pace, even if it feels brisk, then slow down only for feedback. The second run is usually easier because the student knows what is coming; use that to raise the difficulty with a new question."
+        ]
+      },
+      {
+        "heading": "Where a tool can help",
+        "paragraphs": [
+          "PlanWise ESL can make a meetings lesson for a named student, at their level, with five useful words, and keeps that student's words once you press \"We did this\". Words are brought back in later lessons where they fit naturally. The free library stays free; new custom lessons need Unlimited ({{price}} a month or {{yearlyPrice}} a year, {{trial}} for new accounts; [pricing](/pricing))."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "question": "Can I teach meetings English at B1?",
+        "answer": "Yes. Focus on opening, updating and closing with a small set of phrases."
+      },
+      {
+        "question": "Do I need business experience?",
+        "answer": "No. Ask the student to describe their meetings; you supply the language."
+      },
+      {
+        "question": "How long does it take?",
+        "answer": "One or two lessons for a basic set; longer for polite disagreement."
+      },
+      {
+        "question": "What about video call problems?",
+        "answer": "Teach phrases for \"Can you hear me?\", \"Could you repeat that?\" and \"You're on mute\". They are used often."
+      }
+    ]
+  },
+  {
+    "path": "/guides/teach-negotiation-language-b2-c1",
+    "title": "How to Teach Negotiation Language at B2 to C1",
+    "description": "How to teach negotiation English to B2 and C1 students one-to-one: the key moves, softening language, a role-play routine and a worked example.",
+    "navLabel": "How to Teach Negotiation Language at B2 to C1",
+    "h1": "How to Teach Negotiation Language at B2 to C1",
+    "intro": [
+      "Teach negotiation language as moves, not vocabulary lists: state a position, ask questions, make a conditional offer, soften a refusal, and close. Give the student a goal, a limit and a role-play where you push back, because negotiating in English is mostly about tone and flexibility."
+    ],
+    "sections": [
+      {
+        "heading": "How this page is different",
+        "paragraphs": [
+          "[Business English role-play scenarios at B2 and C1](/guides/business-english-role-play-scenarios-b2-c1) lists scenarios. This page is the language and method for one of them, negotiation, and shows what to correct."
+        ]
+      },
+      {
+        "heading": "The moves and the language that goes with them",
+        "table": {
+          "headers": [
+            "Move",
+            "Example language"
+          ],
+          "rows": [
+            [
+              "Stating a position",
+              "\"Our priority is...\" \"What we'd like to propose is...\""
+            ],
+            [
+              "Asking questions",
+              "\"What would it take for you to...?\" \"How flexible is the timeline?\""
+            ],
+            [
+              "Conditional offers",
+              "\"If you can commit to X, we could do Y.\" \"We'd be willing to... provided that...\""
+            ],
+            [
+              "Softening a no",
+              "\"I'm afraid that's difficult for us.\" \"That's a little higher than we had in mind.\""
+            ],
+            [
+              "Pausing and checking",
+              "\"Let me make sure I've understood.\" \"Can I come back to you on that?\""
+            ],
+            [
+              "Closing",
+              "\"So, to confirm, we've agreed that...\" \"Shall I put that in writing?\""
+            ]
+          ]
+        },
+        "after": [
+          "The conditional (*if... could*, *provided that*) is one of the most useful structures. Spend time on it."
+        ]
+      },
+      {
+        "heading": "A routine for one student",
+        "steps": [
+          "**Set the scene (5 minutes).** Ask about the last time the student negotiated in any language, and what made it hard.",
+          "**Teach two moves (10 minutes).** Pick two from the table. Have the student rewrite blunt sentences (\"No, too expensive\") into softer ones.",
+          "**Role-play (15 minutes).** Give the student a card: goal, limit, one thing they can offer. You take the other side with your own goal and limit.",
+          "**Debrief (10 minutes).** Replay moments where the student was too direct or too vague, and model a better version. Run a second role-play with new numbers."
+        ],
+        "howTo": true
+      },
+      {
+        "heading": "What to listen for",
+        "bullets": [
+          "**Too blunt.** \"I want a discount.\" Teach \"We'd appreciate it if you could...\"",
+          "**Too agreeable.** Saying yes too early. Teach \"Let me think about that.\"",
+          "**Missing the condition.** \"I give you more volume.\" Teach \"If we increase the volume, could you...\"",
+          "**Over-formal.** Some students sound stiff. Teach one friendly phrase per move."
+        ]
+      },
+      {
+        "heading": "Worked example (an illustration, not a real student)",
+        "paragraphs": [
+          "A C1 student manages a small export business and wants a better payment term from a supplier. You play the supplier. The student's card: goal 60 days, limit 45, can offer a bigger order next quarter. The student opens: \"We'd like to discuss payment terms.\" You say: \"Our standard is 30 days.\" The student: \"I understand, but if we increase our order next quarter, would you consider 60?\" You: \"That's a bit long for us.\" Student: \"What would be possible?\" You: \"45.\" The student: \"Let me check that with my director and come back to you tomorrow.\" In the debrief you praise *if we increase... would you consider* and *let me check that*, and note that the student's opening \"We'd like to discuss payment terms\" is tactful, while a blunter \"I want 60 days\" could be made softer with *we were hoping for*."
+        ]
+      },
+      {
+        "heading": "If you want a ready-made lesson",
+        "paragraphs": [
+          "A free lesson on negotiating at B2: [Asking for More: How to Negotiate a Salary or Promotion](/esl-lessons/b2/asking-for-more-how-to-negotiate-a-salary-or-promotion). The [free library](/esl-lessons) also has C1 business lessons."
+        ]
+      },
+      {
+        "heading": "From the classroom",
+        "paragraphs": [
+          "Prepare the cards in advance, but do not show the student your limit. When you hold back, the student has to ask questions rather than guess. Say each figure twice, since numbers are easily misheard on video calls. If the student wins too easily, tighten your limit next round, because a negotiation with no resistance does not stretch the language."
+        ]
+      },
+      {
+        "heading": "Where a tool can help",
+        "paragraphs": [
+          "PlanWise ESL can create a negotiation lesson for a named student, at B2 or C1, with five words and a discussion, and keeps that student's words once you press \"We did this\" so later lessons can reuse them where they fit naturally. The free library stays free; new custom lessons need Unlimited ({{price}} a month or {{yearlyPrice}} a year; {{trial}} for new accounts; [pricing](/pricing)). Roles and limits for the role-play are still yours to write."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "question": "Should I teach negotiation at B1?",
+        "answer": "Teach simple requests and polite refusals at B1. Conditionals come into their own at B2."
+      },
+      {
+        "question": "What if the student negotiates in my culture's way rather than theirs?",
+        "answer": "Ask how it works in their culture and discuss what changes in English. Do not assume one style is right."
+      },
+      {
+        "question": "How long should the role-play be?",
+        "answer": "Ten to fifteen minutes. Longer and you cannot give useful feedback."
+      },
+      {
+        "question": "Can I do this without business experience?",
+        "answer": "Yes. Use everyday negotiations such as a salary, a rent or a deadline."
+      }
+    ]
+  },
+  {
+    "path": "/guides/teach-idioms-and-phrasal-verbs-in-conversation-lessons",
+    "title": "Teach Idioms and Phrasal Verbs in Conversation Lessons",
+    "description": "Teach idioms and phrasal verbs in conversation lessons without long meaning lists: pick few, teach them in a story, and make the student use them.",
+    "navLabel": "How to Teach Idioms and Phrasal Verbs in Conversation Lessons Without Lists of Meanings",
+    "h1": "How to Teach Idioms and Phrasal Verbs in Conversation Lessons Without Lists of Meanings",
+    "intro": [
+      "Teach fewer idioms and phrasal verbs, and teach each inside a short real situation instead of a list of meanings. Pick two to four that the student is likely to hear or want, show them in context, then ask the student to use each in a sentence about their own life before the lesson ends."
+    ],
+    "sections": [
+      {
+        "heading": "Why lists struggle",
+        "paragraphs": [
+          "A list gives a meaning but not a moment: when you would say it, who with, and how it sounds. Idioms and phrasal verbs are also hard to guess from their parts, so a student can read a meaning and still not use the phrase. Conversation gives the moment."
+        ]
+      },
+      {
+        "heading": "How to choose what to teach",
+        "steps": [
+          "**Choose by usefulness.** Pick phrases the student will meet in their work, shows or social life, and that you hear often (*catch up*, *figure out*, *on the same page*).",
+          "**Choose by level.** At B1, common phrasal verbs (*look for*, *find out*, *turn down*) matter more than idioms. At B2 and C1, add idioms that fit a situation (*back to square one*, *the ball is in your court*).",
+          "**Choose from the conversation.** If the student says \"I tried to solve the problem but I was stuck\", offer *work it out* or *come up with*. Use a phrase the student almost said.",
+          "**Limit it.** Two to four per lesson. More becomes a list again."
+        ],
+        "howTo": true
+      },
+      {
+        "heading": "A four-step routine",
+        "paragraphs": [
+          "**Step 1: Situation first (3 minutes).** Describe a short scene (\"Your team has spent a week on a plan and the client changes everything\"). Ask what the student would say. Listen before giving the phrase.",
+          "**Step 2: Offer the phrase (3 minutes).** Say it in a full sentence: \"So you're back to square one.\" Ask what it means from the scene. Confirm it in your own words.",
+          "**Step 3: Say it and notice it (4 minutes).** Practise the sentence stress. Show how a phrasal verb splits or does not (*figure it out*, not *figure out it*).",
+          "**Step 4: Use it (5 minutes).** The student gives two sentences about their own life. Write the best one in the chat. In the next lesson, ask a question that needs the phrase again."
+        ]
+      },
+      {
+        "heading": "Phrasal verbs: three practical points",
+        "bullets": [
+          "**Teach the pattern with the phrase.** Show whether it takes an object and where it goes (*turn it down*).",
+          "**Group by verb or particle sparingly.** *Take off*, *take over*, *take up* can be grouped, but only if the student knows the verb.",
+          "**Offer a one-word alternative.** *Figure out* means *understand* or *solve*; this is a help, not a list."
+        ]
+      },
+      {
+        "heading": "Idioms: three practical points",
+        "bullets": [
+          "**Prefer idioms people really say.** Many dictionary idioms are rare or old.",
+          "**Check register.** Some are informal or regional.",
+          "**Do not force them.** A student who uses one natural phrase correctly has done more than one who recites ten."
+        ]
+      },
+      {
+        "heading": "Worked example (an illustration, not a real student)",
+        "paragraphs": [
+          "A B2 student in marketing says, \"We changed the campaign three times and it didn't work, so now we start again from the beginning.\" You note that she needs *back to square one*. You describe a scene (a client rejects the final design), ask what she would say, then offer: \"We're back to square one.\" She guesses the meaning. You practise it with natural stress, then ask for two sentences. Hers: \"If the client says no, we're back to square one.\" You write it in the chat and tell her you will ask again next lesson with a new question."
+        ]
+      },
+      {
+        "heading": "British and American differences",
+        "paragraphs": [
+          "Some idioms differ by country: the British *a storm in a teacup* is *a tempest in a teapot* in American English. See [British vs American English: what to teach](/guides/british-vs-american-english-what-to-teach-adult-students)."
+        ]
+      },
+      {
+        "heading": "If you want a ready-made lesson",
+        "paragraphs": [
+          "A free B2 lesson for conversation around everyday work talk, where phrases like these come up naturally: [Work-Life Balance: Can You Really Have It All? (B2)](/esl-lessons/b2/work-life-balance-can-you-really-have-it-all). Lessons can include idioms and phrasal verbs as an optional section; browse the [free library](/esl-lessons)."
+        ]
+      },
+      {
+        "heading": "From the classroom",
+        "paragraphs": [
+          "When a phrase comes up in conversation, write it in the chat in a sentence the student just said. Then ask a question that needs the phrase straight away. Stopping the conversation to explain a whole list kills the flow, so deal with one phrase and come back to the talk."
+        ]
+      },
+      {
+        "heading": "Where a tool can help",
+        "paragraphs": [
+          "PlanWise ESL lessons can include idioms and phrasal verbs as an optional section, and the lesson's words stay on the student's list once you press \"We did this\", so you can bring them back where they fit naturally. The free library stays free; creating new custom lessons needs Unlimited ({{price}} a month or {{yearlyPrice}} a year; {{trial}} for new accounts; [pricing](/pricing))."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "question": "How many idioms per lesson?",
+        "answer": "Two to four is a sensible guide. Fewer, used well, beats more."
+      },
+      {
+        "question": "Should I teach idioms at B1?",
+        "answer": "A few very common ones; put more weight on phrasal verbs."
+      },
+      {
+        "question": "What if the student wants a long list?",
+        "answer": "Give them the list, but run the routine on three of them in the lesson."
+      },
+      {
+        "question": "How do I know if a phrase is natural?",
+        "answer": "Check a current learner dictionary and listen for it in recent talk or shows."
+      }
+    ]
+  },
+  {
+    "path": "/guides/british-vs-american-english-what-to-teach-adult-students",
+    "title": "British vs American English: What to Teach Adult Students",
+    "description": "British vs American English for adult conversation students: which differences matter, what to let slide and how to answer \"which should I learn?\"",
+    "navLabel": "British vs American English",
+    "h1": "British vs American English: What to Teach Adult Conversation Students",
+    "intro": [
+      "For adult conversation students, choose one variety for the student to produce, usually the one they hear most or need for work, and teach the other for recognition only. Be consistent in spelling and key vocabulary, but do not spend lesson time on small differences that never cause misunderstanding."
+    ],
+    "sections": [
+      {
+        "heading": "What students ask",
+        "paragraphs": [
+          "\"Should I speak British or American English?\" A fair answer is that both are correct and understood worldwide. The more useful question is: which will you hear most, and which do you need for your job, exams or move? Neither is better. The aim is consistency and clarity."
+        ]
+      },
+      {
+        "heading": "What is worth teaching",
+        "table": {
+          "headers": [
+            "Area",
+            "British",
+            "American",
+            "Teach as"
+          ],
+          "rows": [
+            [
+              "Vocabulary",
+              "*flat, lift, holiday, biscuit*",
+              "*apartment, elevator, vacation, cookie*",
+              "Recognition of both, production of one"
+            ],
+            [
+              "Spelling",
+              "*colour, centre, organise*",
+              "*color, center, organize*",
+              "One set, kept consistent"
+            ],
+            [
+              "Prepositions and dates",
+              "*at the weekend, 25/12*",
+              "*on the weekend, 12/25*",
+              "Mention when it appears"
+            ],
+            [
+              "Pronunciation",
+              "Linking, different vowels",
+              "Pronounced *r*, flapped *t*",
+              "Intelligible, not copied"
+            ]
+          ]
+        },
+        "after": [
+          "Some everyday words mean different things in each country, such as *pants* (trousers in the US, underwear in Britain) and *biscuit*, so mention these when they come up."
+        ]
+      },
+      {
+        "heading": "What not to over-teach",
+        "bullets": [
+          "**Accent copying.** Aim for clear speech. A student does not need to sound British or American.",
+          "**Long lists.** A list of 50 word pairs does not help a conversation. Add two or three when they arise.",
+          "**Correcting valid forms.** If a student says *apartment* and you say *flat*, do not mark it wrong. Say that both are used."
+        ]
+      },
+      {
+        "heading": "A practical routine",
+        "steps": [
+          "**Ask early.** In the first lesson ask which English the student needs and why (see [finding a new student's level in the first lesson](/guides/find-a-new-students-level-in-the-first-lesson)).",
+          "**Pick a production variety.** Agree one for spelling and vocabulary.",
+          "**Note differences as they appear.** Keep a short list in your notes ([what to record in two minutes](/guides/tutor-notes-after-preply-cambly-italki-lessons)).",
+          "**Test recognition.** Occasionally ask: \"How would an American say this?\""
+        ],
+        "howTo": true
+      },
+      {
+        "heading": "Worked example (an illustration, not a real student)",
+        "paragraphs": [
+          "A B1 student writes \"organise\" in the chat, and you have said *flat*. You ask which English she needs. She says she is moving to the US for work. You agree to use American vocabulary and spelling for production, and ask her to keep it consistent: *organize*, not *organise*. When she says \"holiday\", you add \"vacation\" to her notes. She will still understand *flat* and *lift* when she hears them. Over a few lessons you collect six pairs, not fifty.",
+          "Other varieties, such as Australian or Indian English, have their own patterns, so ask what your student will meet."
+        ]
+      },
+      {
+        "heading": "If you want a ready-made lesson",
+        "paragraphs": [
+          "A library lesson that suits international English: [Working Together Across Time Zones (B2)](/esl-lessons/b2/working-together-across-time-zones). It is a useful base for talking about which English a student meets at work. Browse more in the [free library](/esl-lessons)."
+        ]
+      },
+      {
+        "heading": "From the classroom",
+        "paragraphs": [
+          "Say your own spelling aloud when you write: \"I'm using British spelling here.\" It shows the choice is deliberate and invites the student to say which they prefer. If a student uses a mix, do not worry in conversation lessons; just agree on one for anything written."
+        ]
+      },
+      {
+        "heading": "Where a tool can help",
+        "paragraphs": [
+          "PlanWise ESL keeps each student's word list once you press \"We did this\", so you can see which words you have taught; the choice of variety and any notes on it stay your job. Check a lesson's spelling and vocabulary against your student's chosen variety before class. The free library stays free; new custom lessons need Unlimited ({{price}} a month or {{yearlyPrice}} a year; {{trial}} for new accounts; [pricing](/pricing))."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "question": "Which is easier to learn?",
+        "answer": "Neither is easier in general. The easier one is the one the student hears most."
+      },
+      {
+        "question": "Should I mark American spellings wrong?",
+        "answer": "Not if the student is consistent. Both are correct."
+      },
+      {
+        "question": "Can a student mix them?",
+        "answer": "In speech it rarely matters. In writing, ask for consistency."
+      },
+      {
+        "question": "What if my own English is mixed?",
+        "answer": "Say so, and tell the student which forms you will use as the model."
+      }
+    ]
+  },
+  {
+    "path": "/guides/find-a-new-students-level-in-the-first-lesson",
+    "title": "How to Find a New Student's Level in the First Lesson",
+    "description": "How a one-to-one tutor can find a new student's level in the first lesson: a 20-minute routine, what to listen for and why CEFR is only a judgement.",
+    "navLabel": "How to Find a New Student's Level in the First Lesson",
+    "h1": "How to Find a New Student's Level in the First Lesson",
+    "intro": [
+      "Find a new student's level by talking, not testing: in about twenty minutes, move from easy questions to harder ones and listen for how much they say, how accurately, and how they cope when you push. Treat the result as a working guess you can change, because CEFR levels are a judgement and no first-lesson method measures one exactly."
+    ],
+    "sections": [
+      {
+        "heading": "How this page is different",
+        "paragraphs": [
+          "[CEFR levels explained](/guides/cefr-levels-explained) describes what each level looks like. [Prepare a trial lesson in 10 minutes](/guides/prepare-trial-lesson-in-10-minutes) covers preparation. This page is the in-class routine for deciding where to start. Once you know the level, [British vs American English: what to teach adult students](/guides/british-vs-american-english-what-to-teach-adult-students) helps you choose which variety to model."
+        ]
+      },
+      {
+        "heading": "The 20-minute routine",
+        "paragraphs": [
+          "**Minutes 0 to 5: easy questions.** Ask about their day, work and family. Notice how quickly they answer, whether they use full sentences, and whether they ask you to repeat. Let silence run for a few seconds before helping.",
+          "**Minutes 5 to 10: past and future.** Ask \"What did you do last weekend?\" and \"What are you going to do next year?\" Listen for past and future forms, linking words and whether they keep going without prompts.",
+          "**Minutes 10 to 15: a harder question.** Ask for an opinion or a story: \"Tell me about a decision that changed your life\" or \"Do you think working from home is better?\" Notice whether the student gives reasons and examples, or short answers only.",
+          "**Minutes 15 to 20: stretch and listen.** Ask a follow-up that is a little too hard (hypotheticals: \"What would you do if...?\"). Do they try? Do they stop? Can they say \"I don't understand\" and ask for help? The way they cope with difficulty tells you as much as what they know."
+        ]
+      },
+      {
+        "heading": "What to listen for",
+        "table": {
+          "headers": [
+            "Sign",
+            "May suggest"
+          ],
+          "rows": [
+            [
+              "Short answers, simple present, many pauses",
+              "Around A2 or below"
+            ],
+            [
+              "Complete sentences, past and future, some errors, can tell a story",
+              "Around B1"
+            ],
+            [
+              "Reasons and examples, longer answers, errors rarely block meaning",
+              "Around B2"
+            ],
+            [
+              "Fluent, flexible, discusses abstract ideas, uses idioms",
+              "C1 or above"
+            ]
+          ]
+        },
+        "after": [
+          "This is a guide, not a measure. Students are often stronger in speaking than writing, or the other way, and nervousness can make a first lesson look weaker."
+        ]
+      },
+      {
+        "heading": "Check the other skills briefly",
+        "paragraphs": [
+          "Two minutes of reading aloud a short paragraph or a quick listening task can show a gap between skills. Ask the student what they find hardest, and what they would like to be able to do. Their own account often matches what you hear."
+        ]
+      },
+      {
+        "heading": "Worked example (an illustration, not a real student)",
+        "paragraphs": [
+          "A new student says \"I work in hospital. I like my job but it is stress.\" You move to the past: \"What did you do yesterday?\" \"Yesterday I go to work and after I cook.\" Then the harder question: \"What would you change about your job?\" The student says \"I don't know... more time.\" You judge that this is about A2 to B1: she communicates, but has few connecting words and lacks past forms. You plan to start at A2 or low B1, and write in your notes: \"Past simple, reasons with *because*. Review at lesson 3.\""
+        ]
+      },
+      {
+        "heading": "Be ready to change your mind",
+        "bullets": [
+          "Start the second lesson one step lower than your guess if unsure. A comfortable first success helps the student, and you can raise it quickly.",
+          "Record what you heard, not just a level ([what to record in two minutes](/guides/tutor-notes-after-preply-cambly-italki-lessons)).",
+          "Revisit your guess after three lessons."
+        ],
+        "after": [
+          "For correcting adult mistakes and gauging level, the site also has a blog post: [how to correct adult ESL mistakes and gauge CEFR level](/blog/how-to-correct-adult-esl-mistakes-and-gauge-cefr-level)."
+        ]
+      },
+      {
+        "heading": "If you want a ready-made lesson",
+        "paragraphs": [
+          "A free lesson that works when you are unsure of a student's level: [Making Small Talk With New People (A2)](/esl-lessons/a2/making-small-talk-with-new-people). Use it as a warm-up and move to the B1 or B2 level if the student finds it too easy. Browse by [level and topic](/guides/esl-conversation-topics-by-level) or in the [free library](/esl-lessons)."
+        ]
+      },
+      {
+        "heading": "From the classroom",
+        "paragraphs": [
+          "Do not announce a level to the student in the first lesson. Say \"We will start here and adjust.\" A number can feel like a verdict, and a nervous student may hear it as a ceiling. Keep your notes private and share what to work on instead."
+        ]
+      },
+      {
+        "heading": "Where a tool can help",
+        "paragraphs": [
+          "When you create a custom lesson in PlanWise ESL you choose a level; the level comes from the AI's judgement of the text, so check it against what you heard, and pick a different level next time if it was too easy or hard. The student's words are kept once you press \"We did this\". The free library stays free; new custom lessons need Unlimited ({{price}} a month or {{yearlyPrice}} a year; {{trial}} for new accounts; [pricing](/pricing))."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "question": "Should I give a placement test?",
+        "answer": "A short chat usually tells you enough to start. A formal test is a choice for schools that must record a level."
+      },
+      {
+        "question": "How accurate is my guess?",
+        "answer": "It is a judgement. Expect to adjust by one level."
+      },
+      {
+        "question": "What if the student says they are B2 but sounds A2?",
+        "answer": "Start from what you hear, say \"we will start here and adjust\", and revisit after a few lessons."
+      },
+      {
+        "question": "What about an exam level?",
+        "answer": "Say that CEFR labels are broad and an exam result is a separate measure."
+      }
+    ]
+  },
+  {
+    "path": "/guides/free-conversation-lesson-resources-for-one-to-one-tutors",
+    "title": "Free Conversation Lesson Resources for One-to-One Tutors",
+    "description": "A fair list of free conversation lesson resources for one-to-one English tutors: what each offers, what is free, and where PlanWise's free library fits.",
+    "navLabel": "Free Conversation Lesson Resources for One-to-One Tutors",
+    "h1": "Free Conversation Lesson Resources for One-to-One Tutors (a Fair List)",
+    "intro": [
+      "Several good free resources exist for one-to-one conversation lessons, and they suit different needs: news-based lessons, free samples from paid libraries, teacher resources from a national organisation, and a library built around adult conversation. Use two or three and match them to your student's level and goal. Below is what each offers, what is free and what to check."
+    ],
+    "sections": [
+      {
+        "heading": "How this page is different",
+        "paragraphs": [
+          "[Free ESL conversation lessons for adults](/guides/free-esl-conversation-lessons-for-adults) describes PlanWise's own free lessons. This page lists other sites alongside it, in no ranking order. Details were checked on the dates given and can change."
+        ]
+      },
+      {
+        "heading": "The list (alphabetical)", "paragraphs": ["Each site below is listed alphabetically, with PlanWise last, not ranked."]
+      },
+      {
+        "heading": "Breaking News English",
+        "bullets": [
+          "**What it is:** a free site by Sean Banville with news-based lessons. The homepage lists lessons at seven levels (0 to 6) and a free printable mini-lesson for each story, plus activities such as speed reading and discussion questions.",
+          "**What is free:** the lessons and mini-lessons. The only paid item the homepage mentions is the author's e-book.",
+          "**Check:** the [copyright page](https://breakingnewsenglish.com/copyright.html). It allows printing for your own students and sharing a link to the page, and it does not allow selling or earning money from the materials, posting them elsewhere online, or making different versions of the texts.",
+          "**Good for:** current-events discussion, with a reading at a set level.",
+          "**Source:** [breakingnewsenglish.com](https://breakingnewsenglish.com/), checked 5 Dec 2026. See also the [PlanWise comparison](/compare/breaking-news-english)."
+        ]
+      },
+      {
+        "heading": "British Council TeachingEnglish",
+        "bullets": [
+          "**What it is:** the British Council's site for English teachers, with full lesson plans, shorter activities and resource books, organised by CEFR level, with an age filter that includes adults.",
+          "**What is free:** the site states that its teaching resources are free to download.",
+          "**Check:** there is no separate adult section, and many plans are for younger learners or mixed age groups, so use the Adults filter.",
+          "**Good for:** structured, teacher-written lesson plans with clear stages.",
+          "**Source:** [TeachingEnglish teaching resources page](https://www.teachingenglish.org.uk/teaching-resources), read in a browser on 5 Dec 2026. The page says there are more than 400 lesson plans for primary, secondary or adult learners, organised by CEFR level, and that all its teaching resources are free to download."
+        ],
+        "after": [
+          "(The British Council's LearnEnglish Teens site is written for students, so it is not listed here.)"
+        ]
+      },
+      {
+        "heading": "ESL Brains (free lessons)",
+        "bullets": [
+          "**What it is:** a library of video-based lessons from A1 to C2, in business, general, global issues, technology and other categories, as printable PDFs or online e-lessons.",
+          "**What is free:** the site links free sample lessons. Its [subscription plans page](https://eslbrains.com/?p=7057) says you can browse 38 free lessons using the Free filter (checked 5 Dec 2026); check the current number. Saved lessons need a Premium or Unlimited subscription.",
+          "**Good for:** a first look at a polished lesson format, with video.",
+          "**Source:** [eslbrains.com](https://eslbrains.com/), checked 5 Dec 2026. See also the [PlanWise comparison](/compare/esl-brains)."
+        ]
+      },
+      {
+        "heading": "PlanWise ESL free library",
+        "bullets": [
+          "**What it is:** a library of conversation lessons from A1 to C2 that PlanWise ESL makes and publishes; the site says \"over {{freeLessonCount}}\". Each lesson has a warm-up, five words, a reading, activities and discussion questions.",
+          "**What is free:** the library stays free. Making your own new custom lesson for a named student needs Unlimited.",
+          "**Check:** the lesson page states you may screen-share, print and teach with your paying one-to-one students and share the link with other teachers, but not resell or republish it.",
+          "**Good for:** adult conversation, with vocabulary and discussion built in.",
+          "**Source:** [free library](/esl-lessons) and [level and topic guide](/guides/esl-conversation-topics-by-level)."
+        ]
+      },
+      {
+        "heading": "How to choose",
+        "table": {
+          "headers": [
+            "If you want...",
+            "Look at"
+          ],
+          "rows": [
+            [
+              "A current news story at a fixed level",
+              "Breaking News English"
+            ],
+            [
+              "Detailed teacher-written plans for different ages",
+              "British Council TeachingEnglish"
+            ],
+            [
+              "A polished video lesson sample",
+              "ESL Brains free lessons"
+            ],
+            [
+              "A ready-made adult conversation lesson with words and discussion",
+              "PlanWise free library"
+            ]
+          ]
+        },
+        "after": [
+          "None of these replaces knowing your student. Whichever you use, adapt the topic and questions to them."
+        ]
+      },
+      {
+        "heading": "Worked example (an illustration, not a real student)",
+        "paragraphs": [
+          "A tutor has a B1 student who works in logistics and likes the news. Monday: a Breaking News English story on shipping at a suitable level, with the free mini-lesson. Thursday: a free library lesson on a work topic, with the questions adapted to the student. The tutor writes the five words from each in their notes and opens the next class with them."
+        ]
+      },
+      {
+        "heading": "If you want a ready-made lesson",
+        "paragraphs": [
+          "A free library lesson to try: [Remote Work vs Working in an Office (B1)](/esl-lessons/b1/remote-work-vs-working-in-an-office). Browse more in the [free library](/esl-lessons)."
+        ]
+      },
+      {
+        "heading": "From the classroom",
+        "paragraphs": [
+          "Keep a short list of your own resources in one place, with a note beside each: level, topic, how long it takes and what you changed. After a few weeks you will see which ones your students respond to, and you can stop searching every time. Check each site's terms before sharing materials with others."
+        ]
+      },
+      {
+        "heading": "Where a tool can help",
+        "paragraphs": [
+          "Free resources give you materials; they do not remember your student. PlanWise ESL keeps each student's word list once you press \"We did this\", and reuses old words in new lessons only where they fit naturally. The free library stays free; creating new custom lessons needs Unlimited ({{price}} a month or {{yearlyPrice}} a year; {{trial}} for new accounts; [pricing](/pricing))."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "question": "Are these free for commercial tutoring?",
+        "answer": "Rules differ. Breaking News English does not allow selling, reposting or making different versions of its texts; PlanWise's lesson line allows teaching your paying one-to-one students. Check each site's terms."
+      },
+      {
+        "question": "Do I need an account?",
+        "answer": "It varies by site and can change, so open each link yourself before you send it to a student."
+      },
+      {
+        "question": "Can I mix resources?",
+        "answer": "Yes. Keep the student's words in one record so the mix stays coherent."
+      },
+      {
+        "question": "Where can I read about other libraries?",
+        "answer": "PlanWise has comparison pages for [Linguahouse](/compare/linguahouse) and [Fluentize](/compare/fluentize)."
+      }
+    ]
   }
 ]
 // END ENTRIES
