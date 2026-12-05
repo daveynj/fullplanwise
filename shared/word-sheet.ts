@@ -40,7 +40,7 @@ export function wordSheetWordCount(content: unknown): number {
 /** One factual sentence about the sheet. The count comes from the lesson, never a fixed number. */
 export function wordSheetSentence(wordCount: number): string {
   const words = wordCount === 1 ? 'the 1 target word' : `the ${wordCount} target words`;
-  return `The word sheet covers ${words} of this lesson, each with its part of speech, pronunciation, definition, example sentences, word family, common collocations, usage notes, and synonyms and antonyms. It is free, needs no login and prints on A4.`;
+  return `The word sheet covers ${words} of this lesson, each with its part of speech, definition and example sentences, plus pronunciation, word family, collocations, usage notes and synonyms and antonyms where the lesson has them. It is free, needs no login and prints on A4.`;
 }
 
 export const wordSheetHtmlSentence = 'The HTML version is editable and works offline.';
