@@ -16,7 +16,7 @@ import {
   founder, pricing, verifiableProof, finalCta, faq, footer, FeatureIcon, FaqAnswerPart,
 } from '@shared/homepage-content';
 import { publicNav } from '@shared/marketing-pages';
-import { siteFacts, trialLessonsText, yearlyMonthlyEquivalent, yearlyMonthlyEquivalentText, trustpilotProfileUrl } from '@shared/site-facts';
+import { siteFacts, trialLessonsText, yearlyMonthlyEquivalent, yearlyMonthlyEquivalentText, trustpilotProfileUrl, trustpilotLinkLabel, platformDisclaimer, trustpilotQuotes, trustpilotSummaryText, tutorsSayHeading } from '@shared/site-facts';
 import { cleanStudentName, saveSignupHandoff } from '@/lib/signup-handoff';
 import { CookieSettingsLink } from '@/components/consent-bar';
 
@@ -928,6 +928,24 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {/* What tutors say: two Trustpilot reviews, quoted word for word */}
+        <section className="py-16 md:py-20 px-6 bg-white">
+          <div className="container mx-auto max-w-4xl">
+            <SectionHeading>{tutorsSayHeading}</SectionHeading>
+            <div className="grid gap-4 md:grid-cols-2">
+              {trustpilotQuotes.map((q, i) => (
+                <blockquote key={i} className="bg-gradient-to-b from-amber-50/40 to-white rounded-2xl p-6 ring-1 ring-slate-900/5">
+                  <p className="text-slate-700 mb-3">&ldquo;{q.text}&rdquo;</p>
+                  <footer className="text-sm text-slate-500">{q.attribution}</footer>
+                </blockquote>
+              ))}
+            </div>
+            <p className="mt-6 text-center text-sm">
+              <a href={trustpilotProfileUrl} target="_blank" rel="noopener noreferrer" className="text-brand-navy underline">{trustpilotSummaryText}</a>
+            </p>
+          </div>
+        </section>
+
         {/* FAQ */}
         <section className="py-16 md:py-20 px-6 bg-white">
           <div className="container mx-auto max-w-4xl">
@@ -1023,7 +1041,7 @@ export default function LandingPage() {
                     rel="noopener noreferrer"
                     className="text-white/60 hover:text-white transition-colors duration-200"
                   >
-                    Read our Trustpilot reviews
+                    {trustpilotLinkLabel}
                   </a>
                 </li>
                 <li>
@@ -1050,6 +1068,7 @@ export default function LandingPage() {
               <span className="text-white/40 text-xs">{footer.tagline}</span>
             </div>
           </div>
+          <p className="text-white/40 text-xs mt-4">{platformDisclaimer}</p>
         </div>
       </footer>
 

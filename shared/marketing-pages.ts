@@ -10,7 +10,7 @@
  * Every claim must be true of the product today; lesson numbers come from
  * the lesson prompt (server/services/lesson-prompt.ts).
  */
-import { siteFacts, trialText, trialLessonsText, priceText, yearlyPriceText, cancellingHeading, cancellingText } from './site-facts';
+import { siteFacts, trialText, trialLessonsText, priceText, yearlyPriceText, cancellingHeading, cancellingText, platformDisclaimer, platformNames } from './site-facts';
 import { cefrLevelsGuide, planConversationLessonGuide, topicsByLevelGuide, personaliseGuide, freeAdultLessonsGuide, freeB1LessonsGuide, christmasNewYearGuide, thirtyMinuteLessonGuide, englishAsAHobbyGuide, guidesIndex } from './guides';
 import { answerPages } from './answer-pages';
 import { icpPages } from './icp-pages';
@@ -513,7 +513,21 @@ export const guidePages: MarketingPage[] = [planConversationLessonGuide, topicsB
 
 export { icpPages, comparisonPages, studentExperiencePage };
 
-export const marketingPages: MarketingPage[] = [howItWorks, studentExperiencePage, tryALessonPage, about, pricing, ...icpPages, ...comparisonPages, compareChatGpt, guidesIndex(guidePages), ...guidePages, ...legalPages];
+/**
+ * Adds the shared "not affiliated" line to a page that names Cambly, Preply or
+ * italki in its title, description, H1, intro or FAQ, unless the page already
+ * carries it or its own disclaimer already covers every platform it names.
+ */
+export function withPlatformDisclaimer(page: MarketingPage): MarketingPage {
+  const named = [page.title, page.description, page.h1, ...page.intro, ...(page.faq ?? []).flatMap((f) => [f.question, f.answer])].join(' ');
+  const existing = page.disclaimer ?? '';
+  if (existing.includes(platformDisclaimer)) return page;
+  const missing = platformNames.filter((name) => new RegExp(name, 'i').test(named) && !new RegExp(name, 'i').test(existing));
+  if (missing.length === 0) return page;
+  return { ...page, disclaimer: existing ? `${existing} ${platformDisclaimer}` : platformDisclaimer };
+}
+
+export const marketingPages: MarketingPage[] = [howItWorks, studentExperiencePage, tryALessonPage, about, pricing, ...icpPages, ...comparisonPages, compareChatGpt, guidesIndex(guidePages), ...guidePages, ...legalPages].map(withPlatformDisclaimer);
 
 /**
  * Sitemap entries for the home page and every information page, each with the

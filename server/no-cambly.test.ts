@@ -41,12 +41,19 @@ const storyClaims = [
   /\b(chats?|hours|conversations?)\b[^.\n]{0,40}\bon cambly/i,
   /\b(taught|teaching|worked|tutored)\b[^.\n]{0,30}\b(on|for|at|with) cambly/i,
 ];
-// A line that mentions Cambly must not also be about Dave himself.
-const aboutDave = /\b(Dave|Jackson|founder|I built|I have taught|I['’]ve taught|my own|my story|my students)\b/;
+// The strongest story claims are checked over the WHOLE file, with no Dave word needed on the same line.
+const wholeFileClaims = [
+  /super tutor/i,
+  /\b(taught|teaching|worked|tutored)\b[^.\n]{0,30}\b(on|for|at|with) cambly/i,
+];
+// A line that mentions Cambly must not also be about Dave himself (first-person forms included).
+const aboutDave = /\b(Dave|Jackson|founder|I built|I have taught|I['’]ve taught|my own|my story|my students)\b|\bI\b|\bI['’](ve|m|d)\b|\bmy\b/;
 
 describe("Cambly is an audience, not part of Dave's story", () => {
   it.each(publicCopy)("%s makes no Cambly claims about Dave", (file) => {
-    const lines = readFileSync(file, "utf8").split(RETIRED_GUIDE).join("").split("\n");
+    const text = readFileSync(file, "utf8").split(RETIRED_GUIDE).join("");
+    const lines = text.split("\n");
+    for (const claim of wholeFileClaims) expect(text, `${file}: ${claim} anywhere in the file`).not.toMatch(claim);
     const daveReferences = lines.filter((line) => aboutDave.test(line)).join("\n");
     for (const claim of storyClaims) expect(daveReferences, `${file}: ${claim}`).not.toMatch(claim);
     for (const line of lines) {

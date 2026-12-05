@@ -1,4 +1,5 @@
 import { storage } from './storage';
+import { trustpilotLinkHtml } from './prerender-footer';
 import { lessonPath } from '@shared/lesson-url';
 import { CEFR_LEVEL_NAMES } from '@shared/lesson-public-metadata';
 import {
@@ -184,7 +185,7 @@ ${ld}
 ${opts.body}
 </main>
 <footer class="site">
-<a href="/">Home</a><a href="/esl-lessons">Free lessons</a><a href="/conversation-questions">Conversation questions</a><a href="/how-it-works">How it works</a><a href="/auth?register=true">Sign up</a>
+<a href="/">Home</a><a href="/esl-lessons">Free lessons</a><a href="/conversation-questions">Conversation questions</a><a href="/how-it-works">How it works</a><a href="/auth?register=true">Sign up</a>${trustpilotLinkHtml()}
 </footer>
 </body>
 </html>`;

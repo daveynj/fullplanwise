@@ -43,6 +43,32 @@ export const siteFacts = {
 } as const;
 
 export const trustpilotProfileUrl = 'https://www.trustpilot.com/review/planwiseesl.com';
+/** Footer link label for the Trustpilot profile (React and server-rendered footers). */
+export const trustpilotLinkLabel = 'PlanWise ESL on Trustpilot';
+
+/**
+ * Homepage "What tutors say" block. Each quote must match the Trustpilot
+ * review word for word (the omission in the second is marked with " ... ")
+ * and must be removed if the reviewer deletes their review. Reviewers stay
+ * anonymous. Never add a score or Review/AggregateRating structured data.
+ */
+export const trustpilotQuotes = [
+  {
+    text: 'This website saves me so much time creating interesting lessons for my students. The lessons are complete with open-ended questions, vocabulary, reading, and comprehension.',
+    attribution: 'English teacher, United States, Trustpilot review',
+  },
+  {
+    text: 'This site is brilliant, and very adaptable to individual students. ... The lessons are generated very quickly and good that you can choose the level you want.',
+    attribution: 'English teacher, United Kingdom, Trustpilot review, December 2026',
+  },
+] as const;
+export const trustpilotSummaryText = '2 reviews on Trustpilot, both 5 stars';
+export const tutorsSayHeading = 'What tutors say';
+
+/** One shared line for every page that names Cambly, Preply or italki. */
+export const platformDisclaimer = 'PlanWise ESL is not affiliated with or endorsed by Cambly, Preply or italki. Those names belong to their respective owners.';
+/** Platform names that trigger the disclaimer when a page names them. */
+export const platformNames = ['Cambly', 'Preply', 'italki'] as const;
 
 export const freeLessonsText = `${siteFacts.freeLessonCount}+`;
 
