@@ -42,6 +42,8 @@ export const siteFacts = {
   freeLessonCount: 190,
 } as const;
 
+export const trustpilotProfileUrl = 'https://www.trustpilot.com/review/planwiseesl.com';
+
 export const freeLessonsText = `${siteFacts.freeLessonCount}+`;
 
 /**
@@ -73,7 +75,7 @@ export const organizationSameAs = [
   // "PlanWise" is the ESL product (many other products share the name).
   'https://www.g2.com/products/planwise-esl/reviews',
   'https://www.capterra.com/p/10296345/PlanWise-ESL/',
-  'https://www.trustpilot.com/review/planwiseesl.com',
+  trustpilotProfileUrl,
   // Crunchbase company profile (checked live 29 Nov 2026).
   'https://www.crunchbase.com/organization/planwise-esl',
 ] as const;

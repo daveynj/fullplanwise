@@ -457,7 +457,7 @@ export const personaliseGuide: MarketingPage = {
         `**Type the topic and a note about the student** (for example, “works in fashion, loves travel, B2”), and a finished, ready-to-teach conversation lesson is ready in ${generationTime}: warm-up, new words, a levelled reading, exercises and discussion ([how it works](/how-it-works)).`,
         '**It keeps the word list for you:** lessons made for a student avoid words they already know and bring earlier words back in new readings and questions, as in Kenji’s four lessons above.',
         '**Each student gets a private page with no login:** their lessons, words and flashcards, and a place to suggest topics for your next class. On Unlimited they can make their own lessons too ([see the student page](/student-experience)).',
-        'Built for tutors who see the same students every week: [online tutors](/for/online-tutors), [Preply tutors](/for/preply-tutors), [italki tutors](/for/italki-tutors) and [freelance teachers](/for/freelance-esl-teachers).',
+        'Built for tutors who see the same students every week: [online tutors, including Cambly teachers](/for/online-tutors), [Preply tutors](/for/preply-tutors), [italki tutors](/for/italki-tutors) and [freelance teachers](/for/freelance-esl-teachers).',
       ],
     },
   ],
@@ -1092,7 +1092,7 @@ export function guidesIndex(guides: MarketingPage[]): MarketingPage {
     path: '/guides',
     title: `Guides for ESL Teachers and Online Tutors | ${brand}`,
     description:
-      'Practical guides for ESL teachers and online tutors on Preply and italki: CEFR levels, conversation lessons, topics by level and personalising.',
+      'Practical guides for ESL teachers and online tutors on Cambly, Preply and italki: CEFR levels, lesson topics, personalising and more.',
     navLabel: 'Guides',
     eyebrow: 'Guides',
     h1: 'Guides for ESL teachers and online tutors',

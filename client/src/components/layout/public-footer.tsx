@@ -1,6 +1,7 @@
 import { Link } from 'wouter';
 import { footer } from '@shared/homepage-content';
 import { publicNav } from '@shared/marketing-pages';
+import { trustpilotProfileUrl } from '@shared/site-facts';
 import { CookieSettingsLink } from '@/components/consent-bar';
 
 /** Footer for public information pages; same links and wording as the homepage footer. */
@@ -24,11 +25,14 @@ export function PublicFooter() {
             { label: '4-Lesson Memory Example', href: '/compare/student-memory-proof' },
             { label: 'Blog', href: '/blog' },
             { label: 'Start Free Trial', href: '/auth?register=true' },
+            { label: 'Read our Trustpilot reviews', href: trustpilotProfileUrl, external: true },
             { label: 'Privacy', href: '/privacy' },
             { label: 'Terms', href: '/terms' },
-          ].map((l: { label: string; href: string; serverPage?: boolean }) => (
+          ].map((l: { label: string; href: string; serverPage?: boolean; external?: boolean }) => (
             <li key={l.href}>
-              {l.serverPage
+              {l.external
+                ? <a href={l.href} target="_blank" rel="noopener noreferrer" className="text-white/60 hover:text-white">{l.label}</a>
+                : l.serverPage
                 ? <a href={l.href} className="text-white/60 hover:text-white">{l.label}</a>
                 : <Link href={l.href} className="text-white/60 hover:text-white">{l.label}</Link>}
             </li>

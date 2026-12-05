@@ -78,7 +78,7 @@ export const studentExperiencePage: MarketingPage = {
     {
       heading: 'Why it makes your classes feel personal',
       paragraphs: [
-        `For [Preply and italki tutors](/for/online-tutors), [freelance teachers](/for/freelance-esl-teachers), and [small to medium language schools](/for/language-schools), student retention is everything. Giving a learner a custom lesson built around their own life, a zero-login dashboard with their full history and flashcards, and a rich color-coded Vocabulary Review PDF after every call makes your classes feel unmistakably personal—and takes **${generationTime}** to prepare on a flat **${priceText}** Unlimited plan (after a **${trialText}**, no credit card needed).`,
+        `For [Cambly, Preply and italki tutors](/for/online-tutors), [freelance teachers](/for/freelance-esl-teachers), and [small to medium language schools](/for/language-schools), student retention is everything. Giving a learner a custom lesson built around their own life, a zero-login dashboard with their full history and flashcards, and a rich color-coded Vocabulary Review PDF after every call makes your classes feel unmistakably personal—and takes **${generationTime}** to prepare on a flat **${priceText}** Unlimited plan (after a **${trialText}**, no credit card needed).`,
       ],
     },
   ],
