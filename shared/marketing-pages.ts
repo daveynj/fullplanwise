@@ -484,6 +484,12 @@ const compareChatGpt: MarketingPage = {
         '**Side-by-side comparisons:** [9-point CEFR Comparison (Raw ChatGPT vs. PlanWise ESL)](/compare/cefr-benchmark) and our [4-Lesson Student Memory Example](/compare/student-memory-proof).',
       ],
     },
+    {
+      heading: 'See the five tools side by side',
+      paragraphs: [
+        'A dated, fair table of PlanWise ESL, ChatGPT, ESL Brains, Off2Class and Twee for one-to-one tutors is on [the five-tool comparison](/compare/esl-tools-for-one-to-one-tutors-2026) (last checked 5 December 2026).',
+      ],
+    },
   ],
   faq: [
     {
@@ -505,7 +511,7 @@ const compareChatGpt: MarketingPage = {
     ...trialCta,
   },
   schemaType: 'WebPage',
-  updated: '2026-11-26',
+  updated: '2026-12-05',
 };
 
 /** Guides, in the order the /guides page lists them. */
