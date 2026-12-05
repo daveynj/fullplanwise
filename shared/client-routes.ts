@@ -90,6 +90,7 @@ export const clientRoutePaths: string[] = [
   "/compare/cefr-benchmark",
   "/compare/student-memory-proof",
   "/compare/same-lesson-three-tools",
+  "/compare/esl-tools-for-one-to-one-tutors-2026",
   "/guides",
   "/guides/how-to-plan-an-esl-conversation-lesson",
   "/guides/esl-conversation-topics-by-level",

@@ -10,13 +10,14 @@
  *  - /compare/off2class
  *  - /compare/student-memory-proof
  *  - /compare/same-lesson-three-tools
+ *  - /compare/esl-tools-for-one-to-one-tutors-2026
  * (Plus /compare/chatgpt in shared/marketing-pages.ts.)
  *
  * Rendered by the same single-source system as shared/marketing-pages.ts
  * (React page + crawler-readable SSR HTML + JSON-LD + /sitemap.xml + /llms-full.txt).
  */
 import type { MarketingPage } from './marketing-pages';
-import { siteFacts, trialText, trialLessonsText, priceText, freeLessonsText } from './site-facts';
+import { siteFacts, trialText, trialLessonsText, priceText, freeLessonsText, platformDisclaimer } from './site-facts';
 
 const { brand, generationTime } = siteFacts;
 const updated = '2026-11-26';
@@ -36,7 +37,7 @@ export const compareHubPage: MarketingPage = {
   ],
   verdict: {
     heading: 'Quick answer: which ESL lesson tool should you use?',
-      text: `For **regular one-to-one or small-group conversation students** (Cambly, Preply, italki, private or small-school classes), **${brand}** is built for this: a full CEFR A1–C2 lesson on any topic in ${generationTime}, vocabulary that is tracked per student, avoided as new words, and reused in later lessons where it fits naturally ([live 4-lesson example](/compare/student-memory-proof)), a zero-login student flashcard dashboard and a printable Vocabulary Review PDF, for ${priceText} unlimited after a ${trialText} (no card). For **free ready-made lessons**, start with the [190+ free PlanWise ESL lessons](/esl-lessons), Breaking News English (news with graded audio) or Engoo Daily News. For **video listening lessons** choose ESL Brains or Fluentize. For an **adaptive placement curriculum** choose Off2Class. For **US K–12 school subjects** choose MagicSchool or Diffit.`,
+      text: `For **regular one-to-one or small-group conversation students** (Cambly, Preply, italki, private or small-school classes), **${brand}** is built for this: a full CEFR A1–C2 lesson on any topic in ${generationTime}, vocabulary that is tracked per student, avoided as new words, and reused in later lessons where it fits naturally ([live 4-lesson example](/compare/student-memory-proof)), a zero-login student flashcard dashboard and a printable Vocabulary Review PDF, for ${priceText} unlimited after a ${trialText} (no card). For **free ready-made lessons**, start with the [190+ free PlanWise ESL lessons](/esl-lessons), Breaking News English (news with graded audio) or Engoo Daily News. For **video listening lessons** choose ESL Brains or Fluentize. For **placement tests and a structured curriculum** choose Off2Class. For **US K–12 school subjects** choose MagicSchool or Diffit.`,
   },
   sections: [
     {
@@ -48,7 +49,7 @@ export const compareHubPage: MarketingPage = {
         '**Best for authentic video listening (B1–C1):** ESL Brains (1,000+ video, podcast and article lessons for adults) or Fluentize (700+ YouTube-based lessons).',
         `**Best for business English and niche careers:** ${brand}, because lessons are built around the student’s actual job (see [C1 Delivering the Numbers](/esl-lessons/c1/delivering-the-numbers-talking-about-risk-and-uncertainty) or [the Work theme](/esl-lessons/topics/work)). Linguahouse is strong if you want a large pre-written business worksheet archive.`,
         `**Best for true beginners (A1–A2):** ${brand} — controlled definitions, readings levelled for the student’s CEFR level, and 3-tier sentence frames so beginners can start speaking ([A1 example](/esl-lessons/a1/first-day-at-a-new-job-meeting-your-team)). Plain question lists and native-speed YouTube clips are usually too hard at this level.`,
-        '**Best for placement testing and a fixed grammar track:** Off2Class (adaptive placement test plus 1,000+ browser slide lessons; check Off2Class for current export options).',
+        '**Best for placement testing and a fixed grammar track:** Off2Class (placement tests plus 1,500+ lessons, checked 5 Dec 2026).',
         '**Best for editing AI slides line by line:** ESL Joy.',
         '**Best for one-off AI worksheets and YouTube transcript tasks:** Twee.',
         '**Best for an all-in-one live classroom and school LMS:** edio.ai.',
@@ -75,9 +76,9 @@ export const compareHubPage: MarketingPage = {
           ['[Fluentize](/compare/fluentize)', 'Pre-made YouTube lesson library', 'No', 'No', 'Sample lessons', 'B1–C1 video listening'],
           ['[Linguahouse](/compare/linguahouse)', 'Pre-made worksheet library + Expemo', 'No', 'Fixed flashcard decks only', 'Some free lessons', 'Large printable worksheet archive'],
           ['[ESL Pals](/compare/esl-pals)', 'Pre-made PDF curriculum', 'No', 'No', 'Sample lessons', 'Fixed PDF curricula, incl. kids'],
-          ['[Off2Class](/compare/off2class)', 'Slide curriculum + placement test', 'No', 'Tracks curriculum progress; check Off2Class for vocabulary features', 'Trial', 'Placement & grammar track'],
+          ['[Off2Class](/compare/off2class)', 'Ready-made curriculum with progress dashboards', 'No', 'Student and class dashboards; per-student word list not stated on the site (checked 5 Dec 2026)', 'Free account for independent teachers (checked 5 Dec 2026)', 'Placement tests & a structured curriculum'],
           ['[ESL Joy](/compare/esl-joy)', 'AI slide decks', 'Yes, slide by slide', 'Keeps per-student information; check ESL Joy for how it carries words into new lessons', 'Free tier (1 student)', 'Editable AI slides'],
-          ['[Twee](/compare/twee)', 'Modular AI worksheet tools', 'One activity at a time', 'No per-student word list (checked Nov 2026)', '5 free runs', 'One-off worksheets & video tasks'],
+          ['[Twee](/compare/twee)', 'Modular AI worksheet tools', 'One activity at a time', 'Per-student word list not stated on the site (checked 5 Dec 2026)', '5 free runs', 'One-off worksheets & video tasks'],
           ['[edio.ai](/compare/edio)', 'AI lessons + live classroom LMS', 'Yes', 'Tracked inside its LMS', 'See provider', 'All-in-one classroom & scheduling'],
           ['[MagicSchool AI & Diffit](/compare/magicschool-diffit)', 'US K–12 AI tools', 'Yes (US grade levels)', 'No', 'Free tiers', 'US school subjects'],
           ['[ChatGPT](/compare/chatgpt)', 'General chatbot', 'Yes, with prompting & checking', 'No — each chat starts fresh', 'Free tier', 'Ad-hoc tasks & explanations'],
@@ -143,7 +144,8 @@ export const compareHubPage: MarketingPage = {
         '[PlanWise ESL vs. ESL Brains](/compare/esl-brains) — Fixed adult video-lesson catalogue vs. unlimited custom topics, vocabulary memory and learner dashboards.',
         '[PlanWise ESL vs. Fluentize](/compare/fluentize) — 700+ YouTube video lessons vs. custom A1–C2 lessons with no broken links, vocabulary memory and dashboards.',
         '[PlanWise ESL vs. Linguahouse](/compare/linguahouse) — Large worksheet library with fixed Expemo decks vs. lessons that build on each student’s own vocabulary.',
-        '[PlanWise ESL vs. Off2Class](/compare/off2class) — Fixed grammar curriculum with a placement test vs. flexible conversation lessons, printable PDFs and unlimited students.',
+        '[PlanWise ESL vs. Off2Class](/compare/off2class) — Ready-made curriculum with progress dashboards vs. flexible conversation lessons, printable PDFs and a private page for each student.',
+        '[PlanWise ESL vs ChatGPT vs ESL Brains vs Off2Class vs Twee for one-to-one tutors](/compare/esl-tools-for-one-to-one-tutors-2026) — Five ways a one-to-one tutor can get lesson material, side by side, last checked 5 December 2026.',
         '[PlanWise ESL vs. ChatGPT](/compare/chatgpt) — Prompting a chatbot from scratch vs. CEFR-guided levelling, code-checked exercises, student memory and dashboards.',
         '[Same-topic CEFR quality benchmark](/compare/cefr-benchmark) — Raw AI prompt vs. a generic worksheet vs. a real PlanWise ESL B2 lesson on work-life balance.',
         '[One student, four lessons: vocabulary memory proof](/compare/student-memory-proof) — four real lessons, with earlier words reappearing in later readings, gap-fills, quizzes and discussions.',
@@ -216,9 +218,9 @@ export const compareHubPage: MarketingPage = {
     text: `Generate a full lesson on your student’s exact topic in ${generationTime}. Your ${trialText} needs no credit card.`,
     ...trialCta,
   },
-  disclaimer: 'PlanWise ESL is not affiliated with or endorsed by any other product named on this page. Competitor features were checked on public pages in November 2026 and can change—check each provider for current details.',
+  disclaimer: 'PlanWise ESL is not affiliated with or endorsed by any other product named on this page. Competitor features were checked on public pages in November 2026 (the Off2Class and Twee rows were re-checked on 5 December 2026) and can change—check each provider for current details.',
   schemaType: 'WebPage',
-  updated: '2026-11-27',
+  updated: '2026-12-05',
 };
 
 export const compareTweePage: MarketingPage = {
@@ -231,7 +233,7 @@ export const compareTweePage: MarketingPage = {
   h1: 'PlanWise ESL vs. Twee: one complete lesson for your student, or activities you combine yourself',
   intro: [
     'Twee is one of the best-known AI toolkits built specifically for English teachers. Both Twee and PlanWise ESL are CEFR-aware and designed for ELT—not US K–12 classrooms—but they solve the job in two very different ways.',
-    'Twee gives you **about 45 individual AI tools** (text and dialogue generators, question and gap-fill makers, audio and video tools, a CEFR checker) that you run one at a time and combine into a lesson yourself. It also has a public library of about 760 lesson plans, classes and assignments for students, and AI checking of student answers on Pro. PlanWise ESL builds **one complete, quality-checked pedagogical lesson** in 1–2 minutes—and remembers every student’s vocabulary across weeks.',
+    'Twee gives you **over 40 individual AI tools** (text and dialogue generators, question and gap-fill makers, audio and video tools, a CEFR checker) that you run one at a time and combine into a lesson yourself. It also has a public library of lesson plans, classes and assignments for students, and AI checking of student answers on Pro. PlanWise ESL builds **one complete, quality-checked pedagogical lesson** in 1–2 minutes—and remembers every student’s vocabulary across weeks.',
   ],
   verdict: {
     heading: 'PlanWise ESL vs. Twee: Which is better for 1-on-1 online ESL tutors?',
@@ -245,12 +247,12 @@ export const compareTweePage: MarketingPage = {
         rows: [
           ['Core approach', 'A set of separate AI activity tools, plus classes, assignments and AI answer checking', 'One cohesive pedagogical lesson generated in a single pass'],
           ['What is inside one lesson', 'Depends on which tools you combine (readings, questions, media transcripts, vocab tasks)', 'Warm-up recall, 5 pre-taught words (pronunciation, word families, collocations, usage notes, pictures), levelled reading, comprehension, recall flashcards, 5-part semantic maps, quiz, tiered sentence frames, fill-in-the-blanks, sentence unscramble & deep discussion'],
-          ['Per-student vocabulary memory', 'Classes and assignments; no per-student word list (checked 28 Nov 2026)', 'Keeps a word list for each student: new lessons avoid re-teaching known words and reuse familiar ones where they fit'],
+          ['Per-student vocabulary memory', 'Classes and assignments; a per-student word list is not stated on the site (checked 5 Dec 2026)', 'Keeps a word list for each student: new lessons avoid re-teaching known words and reuse familiar ones where they fit'],
           ['Student-facing features', 'Classes and assignments (with Google Classroom import), shareable interactive tasks, and AI checking of student answers on Pro', 'Persistent private learner dashboard (no login): all past lessons, cumulative word list, spaced-repetition flashcards, topic suggestions & student-created custom lessons (Unlimited)'],
           ['Printable student review', 'Export to PDF/Docs/Forms on paid plans', 'Complete printable Vocabulary Review study PDF (color-coded by part of speech, 4 examples per word, word families, common collocations, usage notes & semantic map)'],
           ['Quality checking', 'Teacher reviews each generated module manually', 'Structure and answer keys checked by code before saving'],
           ['Free trial', 'Trial: 5 runs in total (Pro tools not included); Pro has a 3-day free trial', `${trialText} (${trialLessonsText}), no credit card`],
-          ['Free public lessons', 'About 760 lesson plans; on lessons not marked Free, visitors see the warm-up questions and the rest needs Pro', `${freeLessonsText} complete A1–C2 lessons, every section visible, no login ([open the library](/esl-lessons))`],
+          ['Free public lessons', 'A public library of lesson plans; on lessons not marked Free, visitors see the warm-up questions and the rest needs Pro', `${freeLessonsText} complete A1–C2 lessons, every section visible, no login ([open the library](/esl-lessons))`],
           ['Lesson format', 'Many library lessons are written for groups (pair and partner tasks)', 'Written for one-to-one and small-group conversation'],
         ],
       },
@@ -273,7 +275,7 @@ export const compareTweePage: MarketingPage = {
           'Generate a text or dialogue in one Twee tool.',
           'Use further tools for comprehension questions, vocabulary tasks and discussion prompts, or start from a library lesson and adapt it.',
           'Combine the outputs into a Twee lesson (or export them), then check that the level and vocabulary line up across the parts.',
-          'Keep track of what the student has already learned yourself (as of 28 Nov 2026, Twee keeps classes and assignments but no per-student word list).',
+          'Keep track of what the student has already learned yourself (as of 5 Dec 2026, Twee’s site describes classes and assignments but not a per-student word list).',
         ],
       },
     },
@@ -306,6 +308,12 @@ export const compareTweePage: MarketingPage = {
         '**B2 conversation lessons:** [Can Money Buy Happiness? (B2)](/esl-lessons/b2/can-money-buy-happiness), our [4-lesson Student Memory Example](/compare/student-memory-proof), our [9-point CEFR Comparison](/compare/cefr-benchmark), and the [Student Experience](/student-experience) preview.',
       ],
     },
+    {
+      heading: 'See the five tools side by side',
+      paragraphs: [
+        'A dated, fair table of PlanWise ESL, ChatGPT, ESL Brains, Off2Class and Twee for one-to-one tutors is on [the five-tool comparison](/compare/esl-tools-for-one-to-one-tutors-2026) (last checked 5 December 2026).',
+      ],
+    },
   ],
   faq: [
     {
@@ -314,7 +322,7 @@ export const compareTweePage: MarketingPage = {
     },
     {
       question: 'Does Twee track each student’s vocabulary across lessons?',
-      answer: 'Not as of 28 Nov 2026. Twee has classes, assignments and AI answer checking, but no list of the words each student has already learned. PlanWise ESL keeps a word list for every student, so new lessons avoid re-teaching known words and reuse earlier ones where they fit naturally.',
+      answer: 'Not that we could find: as of 5 Dec 2026, Twee’s site describes classes, assignments and AI answer checking, but not a list of the words each student has already learned. PlanWise ESL keeps a word list for every student, so new lessons avoid re-teaching known words and reuse earlier ones where they fit naturally.',
     },
     {
       question: 'What can I do when my Twee trial runs are used up?',
@@ -325,14 +333,14 @@ export const compareTweePage: MarketingPage = {
       answer: `Yes. Every new ${brand} account includes a ${trialText} (${trialLessonsText}), with no credit card required.`,
     },
   ],
-  disclaimer: 'PlanWise ESL is not affiliated with or endorsed by Twee. Product features can change—check twee.com for current details.',
+  disclaimer: 'PlanWise ESL is not affiliated with or endorsed by Twee. The number of tools, the trial and the student-memory facts were checked on twee.com on 5 December 2026; other details were checked in November 2026. Product features can change—check twee.com for current details.',
   cta: {
     heading: 'Try a complete lesson instead of stitching modules together',
     text: `Generate a full CEFR-levelled lesson in ${generationTime}. Your ${trialText} includes ${trialLessonsText}, with no credit card.`,
     ...trialCta,
   },
   schemaType: 'WebPage',
-  updated: '2026-11-28',
+  updated: '2026-12-05',
 };
 
 export const compareEslBrainsPage: MarketingPage = {
@@ -420,6 +428,12 @@ export const compareEslBrainsPage: MarketingPage = {
         '**Inspect full lessons free with no login:** Compare live public lessons across levels—[First Day at a New Job (A1)](/esl-lessons/a1/first-day-at-a-new-job-meeting-your-team), [Handling Difficult Guests Like a Pro (B1)](/esl-lessons/b1/handling-difficult-guests-like-a-pro), [Delivering the Numbers: Talking About Risk and Uncertainty (C1)](/esl-lessons/c1/delivering-the-numbers-talking-about-risk-and-uncertainty), and [Between Two Worlds (C1)](/esl-lessons/c1/between-two-worlds-identity-and-feeling-at-home)—or browse the full [public A1–C2 ESL lesson library](/esl-lessons) and download any Vocabulary Review PDF before starting a trial.',
       ],
     },
+    {
+      heading: 'See the five tools side by side',
+      paragraphs: [
+        'A dated, fair table of PlanWise ESL, ChatGPT, ESL Brains, Off2Class and Twee for one-to-one tutors is on [the five-tool comparison](/compare/esl-tools-for-one-to-one-tutors-2026) (last checked 5 December 2026).',
+      ],
+    },
   ],
   faq: [
     {
@@ -450,7 +464,7 @@ export const compareEslBrainsPage: MarketingPage = {
     ...trialCta,
   },
   schemaType: 'WebPage',
-  updated: '2026-11-28',
+  updated: '2026-12-05',
 };
 
 export const compareLinguahousePage: MarketingPage = {
@@ -558,17 +572,17 @@ export const compareOff2ClassPage: MarketingPage = {
   path: '/compare/off2class',
   title: `${brand} vs Off2Class for Online ESL Tutors & Schools`,
   description:
-    `${brand} vs Off2Class: a fixed grammar track vs. custom conversation lessons, printable study PDFs & unlimited students.`,
+    `${brand} vs Off2Class: a ready-made curriculum vs. custom conversation lessons, printable study PDFs and a private page for every student.`,
   navLabel: 'PlanWise vs Off2Class',
   eyebrow: 'Comparison',
   h1: 'PlanWise ESL vs. Off2Class for online ESL tutors and language schools',
   intro: [
-    'Off2Class is a respected platform built around a structured, sequential ESL curriculum of 1,000+ browser-based slide lessons and an adaptive CEFR/WIDA placement test. If you want a step-by-step grammar syllabus with automated placement diagnostics, Off2Class does that very well.',
-    'Off2Class is built around a fixed curriculum, so topics follow its sequence, and its starter paid tiers cap the number of active students. PlanWise ESL was built for teachers who want flexible, custom conversation lessons with **printable Vocabulary Review study PDFs** and **unlimited students**.',
+    'Off2Class is a respected platform built around a structured ESL curriculum of 1,500+ ready-to-teach lessons (new lessons added continuously, per its pricing page, checked 5 December 2026), with placement tests, unit checks and homework activities. If you want a structured curriculum with progress tracking, Off2Class does that very well.',
+    'Off2Class is built around a curriculum, so topics follow its sequence. Its Independent & International plan starts at $24/month with annual payment and covers one teacher and up to 5 students; plans can be upgraded for more students and teachers (pricing page, checked 5 December 2026). PlanWise ESL was built for teachers who want flexible, custom conversation lessons with **printable Vocabulary Review study PDFs** and a private page for every student.',
   ],
   verdict: {
     heading: 'PlanWise ESL vs. Off2Class: Which should tutors & small schools choose?',
-    text: `**Choose ${brand}** (${priceText} Unlimited after a ${trialText}, no card) if you teach ongoing conversation learners or small-school classes who need custom topics at any CEFR A1–C2 level, **printable color-coded Vocabulary Review PDFs**, **zero student logins**, cross-lesson vocabulary memory ([live 4-lesson example](/compare/student-memory-proof)), and **unlimited students** at one flat price. **Choose Off2Class** if your priority is an automated CEFR/WIDA placement diagnostic tied to a linear grammar slide curriculum.`,
+    text: `**Choose ${brand}** (${priceText} Unlimited after a ${trialText}, no card) if you teach ongoing conversation learners or small-school classes who need custom topics at any CEFR A1–C2 level, **printable color-coded Vocabulary Review PDFs**, **zero student logins**, and cross-lesson vocabulary memory ([live 4-lesson example](/compare/student-memory-proof)). **Choose Off2Class** if your priority is placement tests, unit checks and progress dashboards tied to a ready-made curriculum.`,
   },
   sections: [
     {
@@ -576,40 +590,43 @@ export const compareOff2ClassPage: MarketingPage = {
       table: {
         headers: ['', 'Off2Class', brand],
         rows: [
-          ['Core strength', 'Fixed sequential curriculum (1,000+ slide lessons) + Adaptive Placement Test', `Custom CEFR A1–C2 conversation lessons on any topic in ${generationTime} following a sequence`],
-          ['Printable handouts & PDFs', 'Browser slide lessons; check Off2Class for current export options', 'Yes — full printable Vocabulary Review study PDF (pronunciation, 4 examples/word, word families, collocations, usage notes, 5-part semantic map) + lesson export'],
-          ['Niche & spontaneous topics', 'Fixed curriculum lessons only', 'Any topic or custom word list on demand—even generated live at the start of class'],
-          ['Student autonomy', 'Teacher assigns fixed curriculum homework', 'Private learner dashboard (no login): past lessons, spaced flashcards, topic suggestions & student-created custom lessons on any subject (Unlimited)'],
-          ['Cross-lesson vocabulary memory', 'Tracks curriculum completion & placement gaps', 'Tracks every student’s vocabulary, avoids re-teaching it, reuses earlier words where they fit'],
+          ['Core strength', 'Ready-made curriculum (1,500+ lessons) with placement tests, unit checks and homework activities (checked 5 Dec 2026)', `Custom CEFR A1–C2 conversation lessons on any topic in ${generationTime} following a sequence`],
+          ['Printable handouts & PDFs', 'Not stated on the pricing page (checked 5 Dec 2026)', 'Yes — full printable Vocabulary Review study PDF (pronunciation, 4 examples/word, word families, collocations, usage notes, 5-part semantic map) + lesson export'],
+          ['Niche & spontaneous topics', 'Ready-made lessons; on-demand custom topics are not described on the pages we checked (5 Dec 2026)', 'Any topic or custom word list on demand—even generated live at the start of class'],
+          ['Student autonomy', 'Homework activities and unit checks (pricing page, checked 5 Dec 2026)', 'Private learner dashboard (no login): past lessons, spaced flashcards, topic suggestions & student-created custom lessons on any subject (Unlimited)'],
+          ['Levels', 'CEFR not stated on the site; refers to proficiency levels and school standards (checked 5 Dec 2026)', 'CEFR A1–C2 (levelling is the AI’s judgement, not an exact measurement)'],
+          ['Free access', 'Free account for independent teachers; no time-limited trial listed (checked 5 Dec 2026)', `${trialText}, no card`],
+          ['Who it is for', 'Independent and international teachers, EFL institutions and US K-12 districts; one-to-one tutors are not mentioned on the pages checked', 'One-to-one tutors and small schools teaching conversation, mostly adults'],
+          ['Cross-lesson vocabulary memory', 'Student and class dashboards for progress, and an individual learning plan builder (pricing page, checked 5 Dec 2026). A per-student word list is not stated on the site.', 'Tracks every student’s vocabulary, avoids re-teaching it, reuses earlier words where they fit'],
         ],
       },
     },
     {
-      heading: 'Real-world prep test: printable study PDF & unlimited students vs. a fixed slide curriculum',
+      heading: 'Real-world prep test: printable study PDF and a private page for each student vs. a ready-made curriculum',
       paragraphs: [
         'Compare teaching a growing roster of 12 adult students who want workplace speaking lessons plus printable study sheets to review offline:',
       ],
       workflowProof: {
         planwiseTitle: `${brand} Workflow (${generationTime})`,
         planwiseSteps: [
-          'Add all 12 students (no student-seat cap) and generate bespoke workplace lessons—like [Handling Difficult Guests Like a Pro (B1)](/esl-lessons/b1/handling-difficult-guests-like-a-pro) or [Delivering the Numbers (C1)](/esl-lessons/c1/delivering-the-numbers-talking-about-risk-and-uncertainty).',
+          'Add all 12 students and generate bespoke workplace lessons—like [Handling Difficult Guests Like a Pro (B1)](/esl-lessons/b1/handling-difficult-guests-like-a-pro) or [Delivering the Numbers (C1)](/esl-lessons/c1/delivering-the-numbers-talking-about-risk-and-uncertainty).',
           'Export the one-click printable, color-coded Vocabulary Review study PDF (phonetics, 4 examples, collocations, word families, usage notes, semantic maps) for offline or in-person study.',
           'Share each learner’s zero-login flashcard dashboard and let it track learned vocabulary across future lessons ([4-lesson example](/compare/student-memory-proof)).',
         ],
-        competitorTitle: 'Off2Class Workflow (Fixed Slide Curriculum & Student Caps)',
+        competitorTitle: 'Off2Class Workflow (Ready-Made Curriculum)',
         competitorSteps: [
-          'Starter paid plans cap active students, forcing plan upgrades as your roster grows—and learners require individual student logins.',
-          'Teach from the browser slides inside the linear curriculum; custom student topics are not generated on demand.',
-          'If a student wants offline vocabulary review sheets or paper copies, check Off2Class for its current export options.',
+          'Its Independent & International plan covers one teacher and up to 5 students; plans can be upgraded for more students and teachers (pricing page, checked 5 December 2026).',
+          'Teach from the ready-made curriculum; on-demand custom student topics are not described on the pages we checked.',
+          'Printable vocabulary review sheets are not stated on the pricing page (checked 5 December 2026).',
         ],
       },
     },
     {
       heading: 'When Off2Class is the better choice',
       bullets: [
-        'You specifically need an automated CEFR/WIDA placement exam that maps students onto a fixed grammar-by-grammar remediation track.',
-        'You prefer teaching a rigid, linear curriculum from slide 1 to slide 100 without choosing topics.',
-        'Your students follow a fixed grammar track and do not need custom topics or vocabulary review sheets.',
+        'You specifically need placement tests, unit checks and progress dashboards for a group of students.',
+        'You prefer to follow a ready-made curriculum without choosing topics.',
+        'Your students follow a set curriculum and do not need custom topics or vocabulary review sheets.',
       ],
     },
     {
@@ -617,17 +634,23 @@ export const compareOff2ClassPage: MarketingPage = {
       bullets: [
         'Your students need printable study PDFs for offline review, in-person classes or low-tech setups.',
         'You teach adult or teen conversation classes on [Cambly, Preply or italki](/for/online-tutors), [privately](/for/freelance-esl-teachers) or at a [small to medium language school](/for/language-schools) and want engaging lessons built around each learner’s real interests.',
-        'You teach more than 5 students and want unlimited lessons and students on one plan.',
+        'You want a single plan with no limit on the number of students.',
         'You want every lesson to combine vocabulary depth (word families, collocations, usage notes), recall flashcards, semantic maps, beginner-friendly sentence frames, gap-fill, sentence unscramble and deep discussion.',
       ],
     },
     {
       heading: 'When PlanWise ESL fits better than Off2Class, and when it doesn’t',
       bullets: [
-        '**Where Off2Class fits better:** Off2Class suits a fixed grammar track with a placement test. PlanWise ESL suits conversation students whose lessons should follow their own job, hobbies or goals.',
-        `**No student caps, no student logins:** Off2Class starter tiers cap active students and require student accounts. PlanWise ESL is a flat ${priceText} for unlimited lessons and unlimited students—with a zero-login [private learner dashboard](/student-experience) for every student and [live 4-lesson memory tracking](/compare/student-memory-proof).`,
+        '**Where Off2Class fits better:** Off2Class suits a structured curriculum with placement tests and progress dashboards. PlanWise ESL suits conversation students whose lessons should follow their own job, hobbies or goals.',
+        `**No student logins:** PlanWise ESL is a flat ${priceText} for unlimited lessons and unlimited students—with a zero-login [private learner dashboard](/student-experience) for every student and [live 4-lesson memory tracking](/compare/student-memory-proof).`,
         '**Printable study PDFs:** Every PlanWise ESL lesson generates a clean, color-coded Vocabulary Review study PDF students can save or print.',
         '**Test full lessons & PDFs with zero signup:** Inspect [First Day at a New Job (A1)](/esl-lessons/a1/first-day-at-a-new-job-meeting-your-team), [Handling Difficult Guests Like a Pro (B1)](/esl-lessons/b1/handling-difficult-guests-like-a-pro), and [Delivering the Numbers (C1)](/esl-lessons/c1/delivering-the-numbers-talking-about-risk-and-uncertainty) in our [free public library](/esl-lessons), or compare quality on our [CEFR Comparison](/compare/cefr-benchmark).',
+      ],
+    },
+    {
+      heading: 'See the five tools side by side',
+      paragraphs: [
+        'A dated, fair table of PlanWise ESL, ChatGPT, ESL Brains, Off2Class and Twee for one-to-one tutors is on [the five-tool comparison](/compare/esl-tools-for-one-to-one-tutors-2026) (last checked 5 December 2026).',
       ],
     },
   ],
@@ -641,18 +664,18 @@ export const compareOff2ClassPage: MarketingPage = {
       answer: `No. On the Unlimited plan (${priceText}), you can add your students, track each student’s vocabulary, give each one a private learner dashboard and generate unlimited lessons.`,
     },
     {
-      question: 'Does PlanWise ESL have an adaptive placement test like Off2Class?',
+      question: 'Does PlanWise ESL have placement tests like Off2Class?',
       answer: 'No—PlanWise ESL focuses on custom CEFR A1–C2 conversation lessons, vocabulary tracking and student practice rather than formal placement testing. For a practical way to gauge a new student’s level in conversation, see our CEFR levels guide at /guides/cefr-levels-explained.',
     },
   ],
-  disclaimer: 'PlanWise ESL is not affiliated with or endorsed by Off2Class. Product features can change—check off2class.com for current details.',
+  disclaimer: 'PlanWise ESL is not affiliated with or endorsed by Off2Class. Off2Class facts were checked on its public pages on 5 December 2026 and can change; check off2class.com for current details.',
   cta: {
     heading: 'Flexible lessons, printable study PDFs, unlimited students',
     text: `Try ${brand} free for ${siteFacts.trialDays} days (${trialLessonsText}, no credit card required).`,
     ...trialCta,
   },
   schemaType: 'WebPage',
-  updated,
+  updated: '2026-12-05',
 };
 
 export const cefrBenchmarkPage: MarketingPage = {
@@ -1880,8 +1903,135 @@ export const sameLessonThreeToolsPage: MarketingPage = {
   updated: '2026-11-28',
 };
 
+export const compareFiveToolsPage: MarketingPage = {
+  path: '/compare/esl-tools-for-one-to-one-tutors-2026',
+  title: `${brand} vs ChatGPT vs ESL Brains vs Off2Class vs Twee for one-to-one tutors (December 2026)`,
+  description:
+    'Dated, fair comparison of five ways a one-to-one tutor can get lesson material: what each gives you, whether it remembers a student’s words, and who suits whom.',
+  navLabel: 'Five tools compared',
+  eyebrow: 'Comparison, December 2026',
+  h1: `${brand} vs ChatGPT vs ESL Brains vs Off2Class vs Twee for one-to-one tutors (December 2026)`,
+  intro: [
+    '**Last checked: 5 December 2026.** Prices change; always confirm on the tool’s own page.',
+    `Which one suits a one-to-one tutor depends on what you want handed to you. ESL Brains and Off2Class give you ready-made lessons, Twee gives you separate activity generators, ChatGPT gives you a blank chat, and ${brand} makes a finished lesson for a named student and remembers that student’s words for the next one.`,
+  ],
+  verdict: {
+    heading: 'Finished lessons, not outlines: which of the five suits a one-to-one tutor?',
+    text: `On the pages we checked (5 December 2026), ${brand} is the one that describes a per-student word list. We found none on the Twee, ESL Brains or Off2Class pages, and ChatGPT’s memory is a general feature, not a student record. If you want a library of finished lessons, a structured curriculum, separate activity tools or a blank chat that you steer yourself, one of the other four may suit you better; each is covered below.`,
+  },
+  sections: [
+    {
+      heading: 'The five tools side by side',
+      table: {
+        headers: ['Tool', 'What you get', 'Remembers each student’s words?', 'Levels', 'Price as stated (checked 5 Dec 2026)', 'Best for'],
+        rows: [
+          [`**${brand}**`, `A complete, ready-to-teach conversation lesson made for a named student in ${generationTime}: warm-up, five words taught in depth, a levelled reading, word work, discussion and a quiz. Students get a private page with flashcards and a vocabulary PDF.`, 'Yes. After you press "We did this", that lesson’s words join the student’s list. New lessons avoid known words and reuse old ones only where they fit naturally.', 'A1–C2 (levelling is the AI’s judgement, not an exact measurement)', `Unlimited ${priceText}; ${trialText} for new accounts. The free library of over ${siteFacts.freeLessonCount} lessons stays free.`, 'Tutors with regular students who want each lesson to build on the last'],
+          ['**ChatGPT**', 'A general chatbot. You write the prompt and check the result; it can draft texts, questions and exercises.', 'Memory exists, but it is general, not a per-student list (see the note below the table).', 'Whatever you ask for', 'Plus: $20/month (monthly); other plans not checked.', 'Tutors who like to build their own materials and will check them'],
+          ['**ESL Brains**', 'Ready-made lesson plans and worksheets for adults: printable PDFs, slides and online e-lessons. The Unlimited plan also has an AI Revision Tasks Generator.', 'Not stated on the site (checked 5 Dec 2026)', 'A1–C2', 'Basic: free (38 lessons). Premium: EUR 6.50/month or EUR 69/year. Unlimited: EUR 14/month or EUR 143/year. Institution: from EUR 63/month.', 'Tutors who want a large library of finished, video-based lesson plans'],
+          ['**Off2Class**', 'A ready-made curriculum of 1,500+ lessons, with homework activities, unit checks, placement tests, student and class dashboards and an individual learning plan builder.', 'Dashboards track student progress; a per-student word list is not stated on the site (checked 5 Dec 2026)', 'CEFR not mentioned on the pages we checked; the site refers to proficiency levels and school standards', 'Independent & International: from $24/month with annual payment (one teacher, up to 5 students). K-12 plans: quote on request. Free account available.', 'Teachers or schools who want a structured curriculum with progress tracking'],
+          ['**Twee**', 'Over 40 separate AI tools for English teachers (texts, dialogues, questions, gap-fills, audio and video tools) that you combine into a lesson yourself, plus a library of lesson plans.', 'Classes and assignments for students; a per-student word list is not stated on the site (checked 5 Dec 2026)', 'A1–C2', 'Trial: free (5 runs). Basic: $6.50/month on annual payment. Pro: $10.50/month on annual payment; 3-day free trial. Schools: price not listed.', 'Tutors who enjoy mixing individual activity tools, or who want video and audio tasks'],
+        ],
+      },
+      after: [
+        '**A note on ChatGPT’s memory.** OpenAI’s help page describes saved memories and reference to past chats, and says memory "does not retain every detail from every conversation". It does not say whether memory keeps separate notes about different people. A tutor who wants a reliable record for each student would still need to keep and paste in their own list.',
+        '**A note on price.** Prices are shown as each site states them, in the currency and billing period it uses, so they are not like-for-like. We have not ranked these tools by price, because the right choice depends on the material you need and not on the number.',
+      ],
+    },
+    {
+      heading: `Choose ${brand} if...`,
+      bullets: [
+        'You teach the same students week after week and want each new lesson to avoid words they already know and reuse earlier words where they fit naturally.',
+        'You want a finished conversation lesson, with a deep discussion at the end, in 1–2 minutes, with the words taught before the reading.',
+        'You want the student to have a private page (no login) with spaced flashcards and a downloadable vocabulary PDF between classes.',
+        'You teach on Cambly, Preply, italki or privately, mostly adults at B1–C1.',
+      ],
+    },
+    {
+      heading: `Do not choose ${brand} if...`,
+      bullets: [
+        'You want one-off worksheets, slides to edit line by line, or a fixed grammar syllabus. Other tools here fit that better.',
+        'You need a school-wide curriculum with a placement test and class-level reporting. Off2Class is built around that.',
+        'You want to build every activity yourself from video or audio. Twee has media tools for that.',
+        'You never reuse a student’s earlier vocabulary and only need occasional material. A library plan or ChatGPT may be enough.',
+        'You teach children and want game-style activities. Lessons here are conversation-led and aimed mainly at adults.',
+        'You will not subscribe. From 10 December 2026, new custom lessons need Unlimited. The free library of over 190 lessons stays free, and you keep your dashboard and student pages.',
+      ],
+    },
+    {
+      heading: 'Choose ChatGPT if...',
+      bullets: [
+        'You are happy to write prompts, check the level, and correct answer keys yourself.',
+        'You want to adapt one specific thing quickly (a text about your student’s job, a dialogue, a list of questions).',
+        'You already pay for it and want full control over the format.',
+      ],
+    },
+    {
+      heading: 'Choose ESL Brains if...',
+      bullets: [
+        'You want a big library of finished lesson plans for adults, with printable PDFs, slides and online versions.',
+        'You prefer to pick a lesson from a catalogue and teach it as written.',
+      ],
+    },
+    {
+      heading: 'Choose Off2Class if...',
+      bullets: [
+        'You want a structured curriculum, placement tests, homework activities and progress dashboards in one place.',
+        'You run a small school or manage several teachers.',
+        'You teach up to five students and want an individual learning plan builder.',
+      ],
+    },
+    {
+      heading: 'Choose Twee if...',
+      bullets: [
+        'You want separate tools, such as audio or video to text, and prefer to assemble each lesson yourself.',
+        'You want AI checking of student answers (stated as part of Pro).',
+        'You want quick exercises on a topic from a single tool.',
+      ],
+    },
+    {
+      heading: 'How we checked',
+      paragraphs: ['We read each tool’s own public pages on **5 December 2026**:'],
+      bullets: [
+        'ESL Brains: pricing page and home page.',
+        'Off2Class: pricing page and home page.',
+        'Twee: home page and price page.',
+        'ChatGPT: OpenAI’s pricing page, the "What is ChatGPT Plus?" help article and the Memory FAQ.',
+        `${brand}: our own pricing and product facts.`,
+      ],
+      after: [
+        'Where a page did not say something, we write "not stated on the site" rather than guess. We did not log in to any competitor, so paid-only features may be described in more or less detail than they deserve. PlanWise ESL is built by the author of this page, so please check every row yourself. Nobody has paid for a place on this page.',
+        'For longer head-to-head pages, see [PlanWise ESL vs ChatGPT](/compare/chatgpt), [vs ESL Brains](/compare/esl-brains), [vs Off2Class](/compare/off2class), [vs Twee](/compare/twee), and the [same B1 lesson made in three tools](/compare/same-lesson-three-tools). The wider [ESL lesson tools hub](/compare) covers more options.',
+        '**Last checked: 5 December 2026.**',
+      ],
+    },
+  ],
+  faq: [
+    {
+      question: 'Which of these remembers what my student already knows?',
+      answer: `On the pages we checked (5 December 2026), ${brand} is the one that describes a per-student word list. Off2Class and Twee track students through dashboards or classes and assignments, and ChatGPT has general memory, but none of those pages describes a per-student vocabulary list (checked 5 December 2026).`,
+    },
+    {
+      question: 'Can I use these together?',
+      answer: `Yes. A library such as ESL Brains can stay in your toolkit for group classes or variety, and ${brand} can be used for the students whose lessons should build on each other.`,
+    },
+    {
+      question: 'Is anything free?',
+      answer: `ESL Brains, Off2Class and Twee each state a free option on their sites, with limits. ${brand} has a ${trialText} for new accounts and a free library of over ${siteFacts.freeLessonCount} ready-to-teach lessons.`,
+    },
+  ],
+  disclaimer: `${brand} is not affiliated with or endorsed by ChatGPT or OpenAI, ESL Brains, Off2Class or Twee. ${platformDisclaimer} Facts about the other tools were checked on their public pages on 5 December 2026 and can change. If anything here is out of date or wrong, email ${siteFacts.email} and we will correct it.`,
+  cta: {
+    heading: 'See a finished lesson before you decide',
+    text: `Open any of the ${freeLessonsText} free lessons with no login, or start your ${trialText} (no credit card) and make a lesson for your own student in ${generationTime}.`,
+    ...trialCta,
+  },
+  schemaType: 'WebPage',
+  updated: '2026-12-05',
+};
+
 export const comparisonPages: MarketingPage[] = [
   compareHubPage,
+  compareFiveToolsPage,
   compareEngooPage,
   compareEslPalsPage,
   compareBreakingNewsEnglishPage,
