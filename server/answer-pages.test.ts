@@ -113,6 +113,14 @@ describe("answer guides: set and wording", () => {
       expect([generator, freeList], path).toContain(path);
       if (path === generator) expect(text).toContain("search");
     }
+    // Intro and FAQ never use the wording, except the generator guide's quoted search term.
+    for (const p of answerPages) {
+      const introAndFaq = [...p.intro, ...(p.faq ?? []).flatMap((f) => [f.question, f.answer])];
+      for (const t of introAndFaq.filter((x) => /lesson[- ]plan/i.test(x))) {
+        expect(p.path, `lesson-plan wording in intro or FAQ: ${t.slice(0, 60)}`).toBe(generator);
+        expect(t).toContain("search");
+      }
+    }
     // On the free-resources page, "lesson plans" only describes the British Council's site, never PlanWise.
     const freePage = answerPages.find((p) => p.path === freeList)!;
     for (const s of freePage.sections) {

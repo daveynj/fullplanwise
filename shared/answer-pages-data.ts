@@ -1728,7 +1728,7 @@ export const answerPageData: AnswerPageData[] =
   {
     "path": "/guides/zero-prep-activities-for-online-tutors",
     "title": "Zero-Prep Activities for Online Tutors (5 to 10 Minutes)",
-    "description": "Five zero-prep activities for one-to-one online tutors, each 5 to 10 minutes, needing no materials and building on words your student already knows.",
+    "description": "Five zero-prep activities for one-to-one online tutors, each 5 to 10 minutes, needing no materials, most using words and topics from your student's life.",
     "navLabel": "Zero-Prep Activities for Online Tutors",
     "h1": "Zero-Prep Activities for Online Tutors: 5 to 10 Minute Fillers That Use Your Student's Words",
     "intro": [
@@ -2588,7 +2588,7 @@ export const answerPageData: AnswerPageData[] =
         ]
       },
       {
-        "heading": "The list (alphabetical)"
+        "heading": "The list (alphabetical)", "paragraphs": ["Each site below is listed alphabetically, with PlanWise last, not ranked."]
       },
       {
         "heading": "Breaking News English",
@@ -2607,7 +2607,7 @@ export const answerPageData: AnswerPageData[] =
           "**What is free:** the site states that its teaching resources are free to download.",
           "**Check:** there is no separate adult section, and many plans are for younger learners or mixed age groups, so use the Adults filter.",
           "**Good for:** structured, teacher-written lesson plans with clear stages.",
-          "**Source:** [TeachingEnglish teaching resources page](https://www.teachingenglish.org.uk/teaching-resources), read in a browser on 5 Dec 2026. The page says there are over 400 full lesson plans for primary, secondary or adult learners, organised by CEFR level, and that all its teaching resources are free to download."
+          "**Source:** [TeachingEnglish teaching resources page](https://www.teachingenglish.org.uk/teaching-resources), read in a browser on 5 Dec 2026. The page says there are more than 400 lesson plans for primary, secondary or adult learners, organised by CEFR level, and that all its teaching resources are free to download."
         ],
         "after": [
           "(The British Council's LearnEnglish Teens site is written for students, so it is not listed here.)"
@@ -2694,7 +2694,7 @@ export const answerPageData: AnswerPageData[] =
       },
       {
         "question": "Do I need an account?",
-        "answer": "Not verified for every site. Check before sending a student a link."
+        "answer": "It varies by site and can change, so open each link yourself before you send it to a student."
       },
       {
         "question": "Can I mix resources?",
