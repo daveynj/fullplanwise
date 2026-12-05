@@ -8,6 +8,7 @@ import {
   type MarketingSection,
 } from '@shared/marketing-pages';
 import { siteFacts, founderPerson } from '@shared/site-facts';
+import { trustpilotLinkHtml } from './prerender-footer';
 
 /**
  * Server-side prerender of the public information pages (/how-it-works,
@@ -126,6 +127,7 @@ export function buildMarketingPageHtml(page: MarketingPage): string {
       <p class="mp-refs"><small>Built by British ESL teacher Dave Jackson. Looking for 1-on-1 English lessons? <a href="${e(siteFacts.founderSite)}" rel="noopener noreferrer">SpeakWithDave.com</a></small></p>
     </aside>
   </main>
+  <footer class="mp-footer"><p><small>${trustpilotLinkHtml()}</small></p></footer>
 </div>`;
 }
 

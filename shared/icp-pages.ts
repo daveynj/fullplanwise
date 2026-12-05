@@ -9,7 +9,7 @@
  * (React page + crawler-readable SSR HTML + JSON-LD + /sitemap.xml + /llms-full.txt).
  */
 import type { MarketingPage } from './marketing-pages';
-import { siteFacts, trialText, trialLessonsText, priceText } from './site-facts';
+import { siteFacts, trialText, trialLessonsText, priceText, platformDisclaimer } from './site-facts';
 
 const { brand, generationTime } = siteFacts;
 const updated = '2026-11-26';
@@ -68,7 +68,7 @@ export const onlineTutorsPage: MarketingPage = {
     {
       heading: 'What a subscription changes for your students and your prep time',
       paragraphs: [
-        `On Cambly, Preply or italki, students stay when they can see progress: each lesson built on the words they already learned, a word list that grows, and their own page with flashcards. It also saves prep time, because every unpaid hour spent planning lowers your real hourly rate. ${brand} is **${priceText}** for unlimited lessons (after a **${trialText}**, no credit card required).`,
+        `On Cambly, Preply or italki, students can see their progress between lessons: each lesson built on the words they already learned, a word list that grows, and their own page with flashcards. It also saves prep time, because every unpaid hour spent planning lowers your real hourly rate. ${brand} is **${priceText}** for unlimited lessons (after a **${trialText}**, no credit card required).`,
         'Want a practical routine for turning new students into long-term regulars? Read our guide on [how to personalise ESL lessons for one-to-one students](/guides/personalise-esl-lessons).',
       ],
     },
@@ -101,7 +101,7 @@ export const onlineTutorsPage: MarketingPage = {
       answer: `Yes. Every new account includes a ${trialText} (${trialLessonsText}), with no credit card needed, and you keep every lesson you create.`,
     },
   ],
-  disclaimer: 'PlanWise ESL is not affiliated with or endorsed by Cambly, Preply or italki. Those names belong to their respective owners.',
+  disclaimer: platformDisclaimer,
   cta: {
     heading: 'Try it before your next online class',
     text: `Generate a real lesson for one of your current students in ${generationTime}. Your ${trialText} needs no credit card.`,

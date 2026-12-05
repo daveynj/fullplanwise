@@ -36,7 +36,7 @@ export const compareHubPage: MarketingPage = {
   ],
   verdict: {
     heading: 'Quick answer: which ESL lesson tool should you use?',
-      text: `For **regular one-to-one or small-group conversation students** (Cambly, Preply, italki, private or small-school classes), **${brand}** is the most complete option: a full CEFR A1–C2 lesson on any topic in ${generationTime}, vocabulary that is tracked per student, avoided as new words, and reused in later lessons where it fits naturally ([live 4-lesson example](/compare/student-memory-proof)), a zero-login student flashcard dashboard and a printable Vocabulary Review PDF, for ${priceText} unlimited after a ${trialText} (no card). For **free ready-made lessons**, start with the [190+ free PlanWise ESL lessons](/esl-lessons), Breaking News English (news with graded audio) or Engoo Daily News. For **video listening lessons** choose ESL Brains or Fluentize. For an **adaptive placement curriculum** choose Off2Class. For **US K–12 school subjects** choose MagicSchool or Diffit.`,
+      text: `For **regular one-to-one or small-group conversation students** (Cambly, Preply, italki, private or small-school classes), **${brand}** is built for this: a full CEFR A1–C2 lesson on any topic in ${generationTime}, vocabulary that is tracked per student, avoided as new words, and reused in later lessons where it fits naturally ([live 4-lesson example](/compare/student-memory-proof)), a zero-login student flashcard dashboard and a printable Vocabulary Review PDF, for ${priceText} unlimited after a ${trialText} (no card). For **free ready-made lessons**, start with the [190+ free PlanWise ESL lessons](/esl-lessons), Breaking News English (news with graded audio) or Engoo Daily News. For **video listening lessons** choose ESL Brains or Fluentize. For an **adaptive placement curriculum** choose Off2Class. For **US K–12 school subjects** choose MagicSchool or Diffit.`,
   },
   sections: [
     {
@@ -104,7 +104,7 @@ export const compareHubPage: MarketingPage = {
         '**Pre-made libraries** are reliable, human-edited and often cheap or free. If your students are happy with general topics and you mostly need something ready to teach tonight, a good library is a sensible choice. Their limit is that every student gets the same catalogue, and the library does not build on what an individual learner has already done.',
         '**AI worksheet and slide tools** are fast and flexible for one-off tasks. Their limit is that you still design the lesson yourself: choosing activities, checking the level and stitching pieces together.',
         '**General chatbots** can write almost anything, free or cheaply. Their limit is consistency: levels drift, answer keys need checking, formatting takes time, and each new chat starts fresh unless you paste context in.',
-        `**${brand}** is built for the teacher who sees the same students every week. It is not the cheapest tool on this page and it does not include kids’ curricula, placement tests, live classroom software or US K–12 features. If you need those, choose the tool named above for that job.`,
+        `**${brand}** is built for the teacher who teaches regular students. It is not the cheapest tool on this page and it does not include kids’ curricula, placement tests, live classroom software or US K–12 features. If you need those, choose the tool named above for that job.`,
       ],
     },
     {
@@ -184,7 +184,7 @@ export const compareHubPage: MarketingPage = {
     },
     {
       question: 'What is the best ESL tool for Cambly, Preply and italki tutors?',
-      answer: `Online tutors usually see the same students every week, so student memory matters most. ${brand} tracks each student’s words, avoids repeating them and brings them back in later lessons, gives every student a zero-login flashcard dashboard, and lets you build a lesson on the student’s real job or hobby in ${generationTime}. Lessons are ready to screen-share in your usual class on Preply, italki, Zoom, Meet or Teams.`,
+      answer: `If you teach regular students, student memory matters most. ${brand} tracks each student’s words, avoids repeating them and brings them back in later lessons, gives every student a zero-login flashcard dashboard, and lets you build a lesson on the student’s real job or hobby in ${generationTime}. Lessons are ready to screen-share in your usual class on Preply, italki, Zoom, Meet or Teams.`,
     },
     {
       question: 'Can ChatGPT replace a dedicated ESL lesson tool?',

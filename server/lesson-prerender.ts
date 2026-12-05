@@ -10,6 +10,7 @@ import {
   wordSheetSummaryClause, wordSheetPdfLabel, wordSheetHtmlLabel,
 } from '@shared/word-sheet';
 import { founderPerson, freeLessonUseRightsSection, freeLessonUseRights } from '@shared/site-facts';
+import { trustpilotLinkHtml } from './prerender-footer';
 import { lessonStages, lessonTeaches, lessonDesign, lessonDifference, libraryDesign, freeLibraryTeachingGuide, freeLibraryFaq, soloLearnerAiGuide } from '@shared/lesson-pedagogy';
 import {
   PUBLIC_LESSON_TAGS,
@@ -559,6 +560,7 @@ export function buildLessonPageHtml(lesson: LessonForPrerender, sections: any[],
       <p>${tutorLinkSentenceHtml(lesson)}</p>
     </aside>
   </main>
+  <footer class="lp-footer"><p><small>${trustpilotLinkHtml()}</small></p></footer>
 </div>`;
 }
 
@@ -673,7 +675,7 @@ ${wordsHtml}
 ${discussionHtml}
 <p class="meta">Full lesson, with the reading, exercises and quiz: <a href="${e(lessonHref)}">${e(lessonUrl)}</a></p>
 </main>
-<footer class="site"><a href="/">PlanWise ESL</a></footer>
+<footer class="site"><a href="/">PlanWise ESL</a> &middot; ${trustpilotLinkHtml()}</footer>
 </body>
 </html>`;
 }

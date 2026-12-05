@@ -457,7 +457,7 @@ export const personaliseGuide: MarketingPage = {
         `**Type the topic and a note about the student** (for example, “works in fashion, loves travel, B2”), and a finished, ready-to-teach conversation lesson is ready in ${generationTime}: warm-up, new words, a levelled reading, exercises and discussion ([how it works](/how-it-works)).`,
         '**It keeps the word list for you:** lessons made for a student avoid words they already know and bring earlier words back in new readings and questions, as in Kenji’s four lessons above.',
         '**Each student gets a private page with no login:** their lessons, words and flashcards, and a place to suggest topics for your next class. On Unlimited they can make their own lessons too ([see the student page](/student-experience)).',
-        'Built for tutors who see the same students every week: [online tutors, including Cambly teachers](/for/online-tutors), [Preply tutors](/for/preply-tutors), [italki tutors](/for/italki-tutors) and [freelance teachers](/for/freelance-esl-teachers).',
+        'If you teach regular students, PlanWise ESL is built for you: [online tutors, including Cambly teachers](/for/online-tutors), [Preply tutors](/for/preply-tutors), [italki tutors](/for/italki-tutors) and [freelance teachers](/for/freelance-esl-teachers).',
       ],
     },
   ],
@@ -1073,7 +1073,7 @@ export const englishAsAHobbyGuide: MarketingPage = {
     },
     {
       question: 'How do you keep a long-term conversation student interested?',
-      answer: 'Change the topic often, remember what they told you and bring back words they have used before. Students stay when lessons feel fresh and they can see they are making progress.',
+      answer: 'Change the topic often, remember what they told you and bring back words they have used before. Lessons that feel fresh and show students their progress are easier to keep going.',
     },
   ],
   cta: {

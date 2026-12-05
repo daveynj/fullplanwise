@@ -14,7 +14,8 @@ import {
   faq,
   footer,
 } from '@shared/homepage-content';
-import { siteFacts, trialText } from '@shared/site-facts';
+import { siteFacts, trialText, platformDisclaimer, trustpilotQuotes, trustpilotSummaryText, tutorsSayHeading, trustpilotProfileUrl } from '@shared/site-facts';
+import { trustpilotLinkHtml } from './prerender-footer';
 import { publicNav } from '@shared/marketing-pages';
 
 /**
@@ -212,6 +213,12 @@ export function buildLandingPrerenderHtml(): string {
   </section>
 
   <section class="lp-section">
+    <h2>${e(tutorsSayHeading)}</h2>
+    ${trustpilotQuotes.map((q) => `<blockquote><p>&ldquo;${e(q.text)}&rdquo;</p><footer>${e(q.attribution)}</footer></blockquote>`).join('\n    ')}
+    <p><a href="${trustpilotProfileUrl}" rel="noopener">${e(trustpilotSummaryText)}</a></p>
+  </section>
+
+  <section class="lp-section">
     <h2>${e(faq.heading)}</h2>
     <p>${e(faq.subheading)}</p>
     ${faqHtml}
@@ -233,8 +240,10 @@ export function buildLandingPrerenderHtml(): string {
       <a href="${e(footer.social.youtube)}" rel="noopener noreferrer">YouTube</a> &bull;
       <a href="${e(footer.social.twitter)}" rel="noopener noreferrer">X (Twitter)</a>
     </p>
+    <p>${trustpilotLinkHtml()}</p>
     <p>${e(footer.copyright)}</p>
     <p>${e(footer.tagline)}</p>
+    <p><small>${e(platformDisclaimer)}</small></p>
   </footer>
 </div>`;
 }
