@@ -77,8 +77,25 @@ export interface MarketingPage {
   schemaType: 'WebPage' | 'AboutPage' | 'Article';
   /** For guides: who wrote it and when it was first published (YYYY-MM-DD). */
   byline?: { author: string; published: string; note?: string };
+  /** Optional short first-hand note from the founder's own lessons (plain text). Shown after the intro. */
+  teacherNote?: TeacherNote;
   /** Last meaningful content change (YYYY-MM-DD), used for the sitemap and dateModified. */
   updated: string;
+}
+
+export interface TeacherNote {
+  text: string;
+  /** YYYY-MM-DD */
+  date: string;
+}
+
+export const TEACHER_NOTE_HEADING = "From Dave's own lessons";
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** "Dave Jackson, British English teacher, 5 December 2026" for a teacher note's YYYY-MM-DD date. */
+export function teacherNoteAttribution(date: string): string {
+  const [y, m, d] = date.split('-').map(Number);
+  return `${siteFacts.founder}, British English teacher, ${d} ${MONTHS[m - 1]} ${y}`;
 }
 
 const { brand, generationTime } = siteFacts;

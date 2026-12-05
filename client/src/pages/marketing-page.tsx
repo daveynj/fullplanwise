@@ -10,6 +10,8 @@ import {
   marketingPageByPath,
   ctaHref,
   renderInline,
+  TEACHER_NOTE_HEADING,
+  teacherNoteAttribution,
   type MarketingSection,
 } from '@shared/marketing-pages';
 import { siteFacts, priceText, yearlyPriceText, yearlyMonthlyEquivalentText, trialText } from '@shared/site-facts';
@@ -258,6 +260,13 @@ export default function MarketingPage() {
             {page.intro.map((p, i) => (
               <Inline key={i} as="p" text={p} className="max-w-3xl text-lg md:text-xl text-slate-600 leading-relaxed mb-4" />
             ))}
+            {page.teacherNote && (
+              <aside aria-label={TEACHER_NOTE_HEADING} className="max-w-3xl rounded-xl border border-amber-200 bg-white p-5 my-4">
+                <h2 className="text-base font-nunito font-bold text-brand-navy mb-1">{TEACHER_NOTE_HEADING}</h2>
+                <p className="text-slate-700 leading-relaxed">{page.teacherNote.text}</p>
+                <p className="text-sm text-slate-500 mt-2">{teacherNoteAttribution(page.teacherNote.date)}</p>
+              </aside>
+            )}
             <Link href={ctaHref(page)}>
               <Button size="lg" variant="brand" className="mt-4 rounded-full px-8 shadow-lg shadow-brand-yellow/40">
                 {page.cta.label} <ArrowRight className="ml-2 h-4 w-4" />

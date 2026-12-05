@@ -9,7 +9,7 @@
  * {{freeLessonCount}}, filled in here from shared/site-facts.ts so the facts
  * cannot drift from the rest of the site.
  */
-import type { MarketingPage, MarketingSection, MarketingFaq } from './marketing-pages';
+import type { MarketingPage, MarketingSection, MarketingFaq, TeacherNote } from './marketing-pages';
 import { siteFacts, trialText } from './site-facts';
 import { answerPageData } from './answer-pages-data';
 
@@ -30,6 +30,8 @@ export interface AnswerPageData {
   intro: string[];
   sections: MarketingSection[];
   faq: MarketingFaq[];
+  /** Optional first-hand note from Dave's own lessons. Leave out until he has written one. */
+  teacherNote?: TeacherNote;
 }
 
 const facts: Record<string, string> = {

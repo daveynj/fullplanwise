@@ -340,3 +340,60 @@ describe("answer guides: no duplicate text", () => {
     expect(sharedShare(mine[0].grams, mine[0].grams)).toBe(1);
   });
 });
+
+// Dave's rule: until a guide carries a real teacherNote, it makes no first-hand or "tutor-written" claim.
+const FIRST_HAND = /tutor-written|written by (a|an experienced) (tutor|teacher)|from (my|our) (own )?(lessons|classes)|in my (own )?(lessons|classes)|classroom-tested|tried and tested|tested (it |this |them )?with (real |my )?students|(I|we) (have )?(tested|tried) (this|it) (with|in)/i;
+
+/** Text without quoted example phrases (straight or curly double quotes), which may be a student's words. */
+function withoutQuotes(s: string): string {
+  return s.replace(/"[^"]*"|“[^”]*”/g, " ");
+}
+
+describe("answer guides: optional teacher note", () => {
+  it("pages without a teacherNote make no first-hand or tutor-written claim", () => {
+    for (const p of answerPages.filter((x) => !x.teacherNote)) {
+      for (const t of pageStrings(p)) {
+        expect(withoutQuotes(t), `${p.path}: ${t.slice(0, 60)}`).not.toMatch(FIRST_HAND);
+      }
+    }
+  });
+
+  it("the first-hand check catches claims and ignores quoted student phrases", () => {
+    for (const bad of ["Tutor-written advice.", "From my own lessons.", "We have tested this with real students.", "It is classroom-tested."]) {
+      expect(withoutQuotes(bad)).toMatch(FIRST_HAND);
+    }
+    expect(withoutQuotes('A student says "in my lessons I am blocked because".')).not.toMatch(FIRST_HAND);
+  });
+
+  it("any teacherNote has a real past-or-today date and at most 400 characters", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    for (const p of answerPages.filter((x) => x.teacherNote)) {
+      const { text, date } = p.teacherNote!;
+      expect(date, p.path).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10), `${p.path}: not a real date`).toBe(date);
+      expect(date <= today, `${p.path}: date in the future`).toBe(true);
+      expect(text.length, p.path).toBeGreaterThan(0);
+      expect(text.length, p.path).toBeLessThanOrEqual(400);
+    }
+  });
+
+  it("the Article author stays the organisation on every page", () => {
+    for (const p of answerPages) {
+      const article = marketingStructuredData(p).find((x: any) => x["@type"] === "Article") as any;
+      expect(article.author["@type"], p.path).toBe("Organization");
+    }
+  });
+
+  it("renders a note server-side with its heading and dated attribution, and nothing without one", () => {
+    const base = answerPages[0];
+    const withNote: MarketingPage = { ...base, teacherNote: { text: "A short <b>plain</b> note.", date: "2026-12-05" } };
+    const html = buildMarketingPageHtml(withNote);
+    expect(html).toContain('class="mp-note"');
+    expect(html).toContain("Dave Jackson, British English teacher, 5 December 2026");
+    expect(html).toContain("A short &lt;b&gt;plain&lt;/b&gt; note.");
+    expect(html.indexOf("mp-note")).toBeGreaterThan(html.indexOf("</header>"));
+    expect(buildMarketingPageHtml(base)).not.toContain("mp-note");
+    const article = marketingStructuredData(withNote).find((x: any) => x["@type"] === "Article") as any;
+    expect(article.author["@type"]).toBe("Organization");
+  });
+});
