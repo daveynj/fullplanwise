@@ -74,6 +74,7 @@ import { db, pool } from "./db";
 import { registerNextClassEmailRoutes } from "./next-class-email";
 import { registerLibraryLessonTeachRoutes } from "./library-lesson-teach";
 import { registerLessonAttachStudentRoutes } from "./lesson-attach-student";
+import { registerTaughtExportRoutes } from "./taught-export";
 import { studentMemoryNoteFor } from "./student-memory-note";
 import { studentContextFor } from "./student-context";
 import { sql } from "drizzle-orm";
@@ -806,6 +807,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     checkLessonAssignment: (studentId, lessonId) => storage.checkLessonAssignment(studentId, lessonId),
     deleteLesson: (id) => storage.deleteLesson(id),
   });
+  // "Download lesson list" (CSV and printable), only for allow-listed teachers.
+  registerTaughtExportRoutes(app, { ensureAuthenticated, db: pool });
   // "Next class" reminder email: click and stop links (token is the key) and an admin preview.
   registerNextClassEmailRoutes(app, { db: pool, getUser: (id) => storage.getUser(id) });
 

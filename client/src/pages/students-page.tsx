@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/header";
 import { StudentForm } from "@/components/student/student-form";
 import { StudentCard } from "@/components/student/student-card";
 import { StudentAddedStep } from "@/components/student/student-added-step";
+import { TaughtLessonsExport } from "@/components/student/taught-lessons-export";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -122,7 +123,8 @@ export default function StudentsPage() {
                 <h1 className="text-2xl md:text-3xl font-nunito font-bold">Students</h1>
                 <p className="text-gray-600">Manage your student profiles and track progress</p>
               </div>
-              <div className="mt-4 md:mt-0">
+              <div className="mt-4 md:mt-0 flex flex-wrap gap-2">
+                <TaughtLessonsExport />
                 <Dialog open={isAddStudentOpen} onOpenChange={setAddDialogOpen}>
                   <DialogTrigger asChild>
                     <Button className="bg-primary hover:bg-primary/90">
