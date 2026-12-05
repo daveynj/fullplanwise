@@ -30,6 +30,7 @@ describe("review request card", () => {
     render(h(ReviewRequestCard, { userId: 7, totalLessons: 12 }));
     expect(screen.getByText(/You've made 12 lessons/)).toBeTruthy();
     expect(screen.getByText(/good or bad/)).toBeTruthy();
+    expect(screen.queryByText(/There are no public reviews yet/i)).toBeNull();
     for (const link of reviewLinks) {
       const a = screen.getByRole("link", { name: `Review on ${link.name}` });
       expect(a.getAttribute("href")).toBe(link.href);

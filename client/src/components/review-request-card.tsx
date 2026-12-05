@@ -49,7 +49,7 @@ export function ReviewRequestCard({ userId, totalLessons }: { userId: number; to
             <div>
               <h2 className="text-lg font-nunito font-bold">You've made {totalLessons} lessons. Would you review PlanWise ESL?</h2>
               <p className="text-gray-700 mt-1">
-                There are no public reviews yet, and teachers look for them before trying a new tool. An honest review in your own words, good or bad, takes about five minutes and helps other teachers decide.
+                Teachers look for honest reviews before trying a new tool. A review in your own words, good or bad, takes about five minutes and helps other teachers decide.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {reviewLinks.map((link) => (

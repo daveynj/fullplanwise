@@ -36,13 +36,13 @@ export const compareHubPage: MarketingPage = {
   ],
   verdict: {
     heading: 'Quick answer: which ESL lesson tool should you use?',
-    text: `For **regular one-to-one or small-group conversation students** (Preply, italki, private or small-school classes), **${brand}** is the most complete option: a full CEFR A1–C2 lesson on any topic in ${generationTime}, vocabulary that is tracked per student, avoided as new words, and reused in later lessons where it fits naturally ([live 4-lesson example](/compare/student-memory-proof)), a zero-login student flashcard dashboard and a printable Vocabulary Review PDF, for ${priceText} unlimited after a ${trialText} (no card). For **free ready-made lessons**, start with the [190+ free PlanWise ESL lessons](/esl-lessons), Breaking News English (news with graded audio) or Engoo Daily News. For **video listening lessons** choose ESL Brains or Fluentize. For an **adaptive placement curriculum** choose Off2Class. For **US K–12 school subjects** choose MagicSchool or Diffit.`,
+      text: `For **regular one-to-one or small-group conversation students** (Cambly, Preply, italki, private or small-school classes), **${brand}** is the most complete option: a full CEFR A1–C2 lesson on any topic in ${generationTime}, vocabulary that is tracked per student, avoided as new words, and reused in later lessons where it fits naturally ([live 4-lesson example](/compare/student-memory-proof)), a zero-login student flashcard dashboard and a printable Vocabulary Review PDF, for ${priceText} unlimited after a ${trialText} (no card). For **free ready-made lessons**, start with the [190+ free PlanWise ESL lessons](/esl-lessons), Breaking News English (news with graded audio) or Engoo Daily News. For **video listening lessons** choose ESL Brains or Fluentize. For an **adaptive placement curriculum** choose Off2Class. For **US K–12 school subjects** choose MagicSchool or Diffit.`,
   },
   sections: [
     {
       heading: 'Best ESL tool for each need',
       bullets: [
-        `**Best for online tutors with regular 1-on-1 students:** ${brand} — custom topics for each student, vocabulary memory across lessons and a student dashboard between classes ([for online tutors](/for/online-tutors), [Preply](/for/preply-tutors), [italki](/for/italki-tutors)).`,
+        `**Best for online tutors with regular 1-on-1 students:** ${brand} — custom topics for each student, vocabulary memory across lessons and a student dashboard between classes ([for Cambly, Preply and italki tutors](/for/online-tutors), [Preply](/for/preply-tutors), [italki](/for/italki-tutors)).`,
         '**Best free ESL conversation lessons with no login:** the [PlanWise ESL free library](/esl-lessons) (190+ complete A1–C2 lessons across 17 themes, each with a printable study PDF). Also good: Immerly (100+ interactive A1–C1 lessons) and Engoo Daily News (free daily news articles).',
         '**Best for news-based lessons with graded audio:** Breaking News English (a large free archive of news handouts with multi-speed listening).',
         '**Best for authentic video listening (B1–C1):** ESL Brains (1,000+ video, podcast and article lessons for adults) or Fluentize (700+ YouTube-based lessons).',
@@ -183,8 +183,8 @@ export const compareHubPage: MarketingPage = {
       answer: 'PlanWise ESL has 190+ complete A1–C2 lessons across 17 themes at /esl-lessons, each with a printable Vocabulary Review PDF and no login. Breaking News English and Engoo Daily News offer free news-based materials, Immerly offers 100+ interactive A1–C1 lessons, and PrintDiscuss offers free conversation question lists.',
     },
     {
-      question: 'What is the best ESL tool for Preply and italki tutors?',
-      answer: `Online tutors usually see the same students every week, so student memory matters most. ${brand} tracks each student’s words, avoids repeating them and brings them back in later lessons, gives every student a zero-login flashcard dashboard, and lets you build a lesson on the student’s real job or hobby in ${generationTime}. Lessons screen-share cleanly on Preply, italki, Zoom, Meet or Teams.`,
+      question: 'What is the best ESL tool for Cambly, Preply and italki tutors?',
+      answer: `Online tutors usually see the same students every week, so student memory matters most. ${brand} tracks each student’s words, avoids repeating them and brings them back in later lessons, gives every student a zero-login flashcard dashboard, and lets you build a lesson on the student’s real job or hobby in ${generationTime}. Lessons are ready to screen-share in your usual class on Preply, italki, Zoom, Meet or Teams.`,
     },
     {
       question: 'Can ChatGPT replace a dedicated ESL lesson tool?',
@@ -235,7 +235,7 @@ export const compareTweePage: MarketingPage = {
   ],
   verdict: {
     heading: 'PlanWise ESL vs. Twee: Which is better for 1-on-1 online ESL tutors?',
-    text: `**Choose ${brand}** (${priceText} Unlimited after a ${trialText}, no card) if you teach regular 1-on-1 students on [Preply, italki](/for/online-tutors), or privately and want a complete, code-checked CEFR A1–C2 conversation lesson ready in ${generationTime}—which avoids re-teaching words the student already knows and reuses familiar ones where they fit, backed by a zero-login student dashboard with **spaced-repetition flashcards** and a printable color-coded Vocabulary Review PDF. **Choose Twee** if you primarily want standalone, modular activity generators (like YouTube transcript questions or single-task worksheets) that you combine into a lesson yourself, interactive class assignments with AI answer-checking, and do not need per-student memory.`,
+      text: `**Choose ${brand}** (${priceText} Unlimited after a ${trialText}, no card) if you teach regular 1-on-1 students on [Cambly, Preply or italki](/for/online-tutors), or privately and want a complete, code-checked CEFR A1–C2 conversation lesson ready in ${generationTime}—which avoids re-teaching words the student already knows and reuses familiar ones where they fit, backed by a zero-login student dashboard with **spaced-repetition flashcards** and a printable color-coded Vocabulary Review PDF. **Choose Twee** if you primarily want standalone, modular activity generators (like YouTube transcript questions or single-task worksheets) that you combine into a lesson yourself, interactive class assignments with AI answer-checking, and do not need per-student memory.`,
   },
   sections: [
     {
@@ -288,7 +288,7 @@ export const compareTweePage: MarketingPage = {
     {
       heading: `When ${brand} is the better choice`,
       bullets: [
-        'You teach regular one-to-one or small-group students on [Preply or italki](/for/online-tutors), [privately](/for/freelance-esl-teachers), or at a [language school](/for/language-schools) and want each lesson to build on the words the student already learned.',
+        'You teach regular one-to-one or small-group students on [Cambly, Preply or italki](/for/online-tutors), [privately](/for/freelance-esl-teachers), or at a [language school](/for/language-schools) and want each lesson to build on the words the student already learned.',
         'You want a complete, ready-to-screen-share conversation lesson in 1–2 minutes without combining separate tool outputs yourself.',
         'You want every student to leave class with a polished Vocabulary Review study PDF (including common collocations, word families, usage notes and synonyms/antonyms) plus a private learner dashboard with spaced-repetition flashcards.',
         'You want students to suggest topics or create their own custom lessons on any subject between classes.',
@@ -616,7 +616,7 @@ export const compareOff2ClassPage: MarketingPage = {
       heading: `When ${brand} is the better choice`,
       bullets: [
         'Your students need printable study PDFs for offline review, in-person classes or low-tech setups.',
-        'You teach adult or teen conversation classes on [Preply or italki](/for/online-tutors), [privately](/for/freelance-esl-teachers) or at a [small to medium language school](/for/language-schools) and want engaging lessons built around each learner’s real interests.',
+        'You teach adult or teen conversation classes on [Cambly, Preply or italki](/for/online-tutors), [privately](/for/freelance-esl-teachers) or at a [small to medium language school](/for/language-schools) and want engaging lessons built around each learner’s real interests.',
         'You teach more than 5 students and want unlimited lessons and students on one plan.',
         'You want every lesson to combine vocabulary depth (word families, collocations, usage notes), recall flashcards, semantic maps, beginner-friendly sentence frames, gap-fill, sentence unscramble and deep discussion.',
       ],
@@ -953,7 +953,7 @@ export const compareMagicSchoolDiffitPage: MarketingPage = {
   ],
   verdict: {
     heading: 'PlanWise ESL vs. MagicSchool AI & Diffit: Which should ESL tutors choose?',
-    text: `**Choose ${brand}** (${priceText} Unlimited after a ${trialText}, no card) if you teach teenage or adult ESL/EFL learners (on [Preply, italki](/for/online-tutors), [privately](/for/freelance-esl-teachers), or in a [language school](/for/language-schools)) and need true **CEFR A1–C2 calibration**, explicit adult speaking scaffolding (3-tier frames + idioms with right/wrong notes), cross-lesson vocabulary memory across future readings and quizzes, a zero-login student flashcard hub, and a printable Vocabulary Review PDF. **Choose MagicSchool AI or Diffit** if you teach US K–12 school subjects and want grade-level reading differentiation, IEP helpers, or Google Classroom exports.`,
+        text: `**Choose ${brand}** (${priceText} Unlimited after a ${trialText}, no card) if you teach teenage or adult ESL/EFL learners (on [Cambly, Preply or italki](/for/online-tutors), [privately](/for/freelance-esl-teachers), or in a [language school](/for/language-schools)) and need true **CEFR A1–C2 calibration**, explicit adult speaking scaffolding (3-tier frames + idioms with right/wrong notes), cross-lesson vocabulary memory across future readings and quizzes, a zero-login student flashcard hub, and a printable Vocabulary Review PDF. **Choose MagicSchool AI or Diffit** if you teach US K–12 school subjects and want grade-level reading differentiation, IEP helpers, or Google Classroom exports.`,
   },
   sections: [
     {
@@ -1614,7 +1614,7 @@ export const compareEdioPage: MarketingPage = {
   ],
   verdict: {
     heading: 'PlanWise ESL vs. edio.ai: Which fits your teaching workflow?',
-    text: `**Choose ${brand}** (${priceText} Unlimited after a ${trialText}, no card, unlimited students) if you already teach over Zoom, Preply, italki, or Teams and want deep CEFR A1–C2 conversation lessons, cross-lesson vocabulary memory ([live 4-lesson example](/compare/student-memory-proof)), zero-login spaced flashcards, printable colour-coded study PDFs, and 190+ free public lessons to inspect right away. **Choose edio.ai** if you specifically want an integrated virtual LMS with student scheduling and real-time collaborative exercise typing inside the platform itself.`,
+      text: `**Choose ${brand}** (${priceText} Unlimited after a ${trialText}, no card, unlimited students) if you already teach over Zoom, Cambly, Preply, italki, or Teams and want deep CEFR A1–C2 conversation lessons, cross-lesson vocabulary memory ([live 4-lesson example](/compare/student-memory-proof)), zero-login spaced flashcards, printable colour-coded study PDFs, and 190+ free public lessons to inspect right away. **Choose edio.ai** if you specifically want an integrated virtual LMS with student scheduling and real-time collaborative exercise typing inside the platform itself.`,
   },
   sections: [
     {

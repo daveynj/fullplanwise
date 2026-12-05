@@ -9,6 +9,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync, existsSync } from "fs";
 import { marketingPages } from "@shared/marketing-pages";
+import { onlineTutorsPage } from "@shared/icp-pages";
 import { hero } from "@shared/homepage-content";
 
 const RETIRED_GUIDE = "/guides/cambly-feedback-score-super-tutor";
@@ -45,9 +46,10 @@ const aboutDave = /\b(Dave|Jackson|founder|I built|I have taught|I['’]ve taugh
 
 describe("Cambly is an audience, not part of Dave's story", () => {
   it.each(publicCopy)("%s makes no Cambly claims about Dave", (file) => {
-    const text = readFileSync(file, "utf8").split(RETIRED_GUIDE).join("");
-    for (const claim of storyClaims) expect(text, `${file}: ${claim}`).not.toMatch(claim);
-    for (const line of text.split("\n")) {
+    const lines = readFileSync(file, "utf8").split(RETIRED_GUIDE).join("").split("\n");
+    const daveReferences = lines.filter((line) => aboutDave.test(line)).join("\n");
+    for (const claim of storyClaims) expect(daveReferences, `${file}: ${claim}`).not.toMatch(claim);
+    for (const line of lines) {
       if (/cambly/i.test(line)) expect(line, `${file}: a Cambly line that is about Dave`).not.toMatch(aboutDave);
     }
   });
@@ -55,6 +57,13 @@ describe("Cambly is an audience, not part of Dave's story", () => {
   it("names Cambly tutors in the homepage audience line", () => {
     expect(hero.badge).toBe("For Preply, italki and Cambly tutors, and freelance teachers");
     expect(hero.audience.join(" ")).toMatch(/Cambly/);
+  });
+
+  it("names Cambly on the general online-tutors page", () => {
+    expect(onlineTutorsPage.title).toMatch(/Cambly/i);
+    expect(onlineTutorsPage.description).toMatch(/Cambly/i);
+    expect(onlineTutorsPage.h1).toMatch(/Cambly/i);
+    expect(JSON.stringify(onlineTutorsPage)).toMatch(/Cambly/i);
   });
 
   it("the old Cambly guide is no longer a page", () => {

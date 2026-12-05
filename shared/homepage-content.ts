@@ -376,7 +376,7 @@ export const faq = {
       answer: [
         {
           type: 'text',
-          text: 'Online ESL tutors on Preply, italki and other platforms, freelance and independent English teachers, and small to medium language schools. It is built for one-to-one and small-group classes with teenagers and adults.',
+          text: 'Online ESL tutors on Cambly, Preply, italki and other platforms, freelance and independent English teachers, and small to medium language schools. It is built for one-to-one and small-group classes with teenagers and adults.',
         },
       ] as FaqAnswerPart[],
     },

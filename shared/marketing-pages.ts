@@ -212,7 +212,7 @@ const howItWorks: MarketingPage = {
     {
       heading: 'What PlanWise ESL does not do',
       paragraphs: [
-        'It does not replace the teacher. You guide the conversation, listen for natural errors, and build the relationship with your student. PlanWise ESL does the hours of structured pedagogical preparation in 1–2 minutes, whether you teach on Preply or italki, run an independent tutoring practice, or manage a small to medium language school.',
+        'It does not replace the teacher. You guide the conversation, listen for natural errors, and build the relationship with your student. PlanWise ESL does the hours of structured pedagogical preparation in 1–2 minutes, whether you teach on Cambly, Preply or italki, run an independent tutoring practice, or manage a small to medium language school.',
       ],
     },
   ],
@@ -234,8 +234,8 @@ const howItWorks: MarketingPage = {
       answer: 'You choose the level, from A1 to C2, and the AI writes the reading length, sentence style and definitions to the targets in the table on this page, guided by CEFR descriptors. The level is the AI’s judgement, not a measured word count, so look over a lesson before you teach it. The lesson’s structure and answers are checked by code before it is saved.',
     },
     {
-      question: 'Does it work for Preply and italki tutors, freelance teachers and language schools?',
-      answer: 'Yes. Lessons are built specifically for online tutors on Preply and italki, independent freelance English teachers, and small to medium language schools teaching one-to-one or small-group teenage and adult classes.',
+      question: 'Does it work for Cambly, Preply and italki tutors, freelance teachers and language schools?',
+      answer: 'Yes. Lessons are built for online tutors on Cambly, Preply and italki, independent freelance English teachers, and small to medium language schools teaching one-to-one or small-group teenage and adult classes.',
     },
   ],
   references: [
@@ -313,7 +313,7 @@ const about: MarketingPage = {
     {
       heading: 'Who it is for',
       paragraphs: [
-        'PlanWise ESL is built for [Preply and italki tutors](/for/online-tutors), [freelance and independent English teachers](/for/freelance-esl-teachers), and [small to medium language schools](/for/language-schools). It works for any ESL or EFL teacher with teenage or adult learners who wants structured, high-quality, personalised conversation lessons instead of generic off-the-shelf material.',
+        'PlanWise ESL is built for [Cambly, Preply and italki tutors](/for/online-tutors), [freelance and independent English teachers](/for/freelance-esl-teachers), and [small to medium language schools](/for/language-schools). It works for any ESL or EFL teacher with teenage or adult learners who wants structured, high-quality, personalised conversation lessons instead of generic off-the-shelf material.',
       ],
     },
     {
@@ -471,7 +471,7 @@ const compareChatGpt: MarketingPage = {
     {
       heading: `When ${brand} is the better choice`,
       bullets: [
-        'You teach regular students on Preply, italki, privately, or at a small to medium language school and want each lesson to build on the last.',
+        'You teach regular students on Cambly, Preply, italki, privately, or at a small to medium language school and want each lesson to build on the last.',
         'You want every lesson to follow a complete pedagogical sequence—vocab depth, reading, recall flashcards, synonyms/antonyms, guided exercises and deep discussion—without prompting each part by hand.',
         'You want the level and the exercises handled for you, with the structure and answers checked by code.',
         'You want your students to practise between classes on their own learner dashboard, study from a full vocabulary PDF, and even create custom lessons on subjects they love.',

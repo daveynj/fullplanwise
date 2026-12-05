@@ -16,7 +16,7 @@ import {
   founder, pricing, verifiableProof, finalCta, faq, footer, FeatureIcon, FaqAnswerPart,
 } from '@shared/homepage-content';
 import { publicNav } from '@shared/marketing-pages';
-import { siteFacts, trialLessonsText, yearlyMonthlyEquivalent, yearlyMonthlyEquivalentText } from '@shared/site-facts';
+import { siteFacts, trialLessonsText, yearlyMonthlyEquivalent, yearlyMonthlyEquivalentText, trustpilotProfileUrl } from '@shared/site-facts';
 import { cleanStudentName, saveSignupHandoff } from '@/lib/signup-handoff';
 import { CookieSettingsLink } from '@/components/consent-bar';
 
@@ -1016,6 +1016,16 @@ export default function LandingPage() {
                     </Link>
                   </li>
                 ))}
+                <li>
+                  <a
+                    href={trustpilotProfileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-white/60 hover:text-white transition-colors duration-200"
+                  >
+                    Read our Trustpilot reviews
+                  </a>
+                </li>
                 <li>
                   <CookieSettingsLink className="text-white/60 hover:text-white transition-colors duration-200" />
                 </li>

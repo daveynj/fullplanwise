@@ -1,7 +1,7 @@
 /**
  * Ideal Customer Profile (ICP) landing pages for the core groups PlanWise ESL
  * is built for:
- *  1. Online ESL tutors on Preply and italki (/for/online-tutors)
+ *  1. Online ESL tutors on Cambly, Preply and italki (/for/online-tutors)
  *  2. Freelance and independent private ESL teachers (/for/freelance-esl-teachers)
  *  3. Small to medium language schools (/for/language-schools)
  *
@@ -17,14 +17,14 @@ const trialCta = { label: 'Start Your Free Trial', href: '/auth?register=true' }
 
 export const onlineTutorsPage: MarketingPage = {
   path: '/for/online-tutors',
-  title: `Ready-to-Teach ESL Lessons for Preply & italki Tutors | ${brand}`,
+  title: `Ready-to-Teach ESL Lessons for Cambly, Preply & italki Tutors | ${brand}`,
   description:
-    `Build personalised CEFR A1–C2 ESL lessons in ${generationTime} for Preply and italki classes—with vocab memory, flashcards and study PDFs.`,
+    `Build personalised CEFR A1–C2 ESL lessons in ${generationTime} for Cambly, Preply and italki tutors—with vocab memory, flashcards and study PDFs.`,
   navLabel: 'For Online Tutors',
-  eyebrow: 'For Preply & italki tutors',
-  h1: 'Ready-to-teach ESL lessons for Preply and italki tutors, made for each student',
+  eyebrow: 'For Cambly, Preply & italki tutors',
+  h1: 'Ready-to-teach ESL lessons for Cambly, Preply and italki tutors, made for each student',
   intro: [
-    `Teaching back-to-back online classes on Preply or italki leaves almost no margin for unpaid lesson prep. Built-in platform materials can feel stiff or repetitive, pre-made lesson libraries run out of topics that fit a specific student, and pasting raw prompts into ChatGPT takes 20–60 minutes of level-checking and formatting.`,
+    `Cambly, Preply and italki tutors often have back-to-back online classes and little time for unpaid lesson prep. Built-in platform materials can feel stiff or repetitive, pre-made lesson libraries run out of topics that fit a specific student, and pasting raw prompts into ChatGPT takes 20–60 minutes of level-checking and formatting.`,
     `${brand} was built by a working online ESL tutor to solve that exact daily workflow: choose your student, pick a CEFR level (A1–C2) and any topic, and in **${generationTime}** you have a complete, ready-to-screen-share conversation lesson built on a pedagogical sequence—with per-student vocabulary memory, a private learner dashboard, and a downloadable study PDF.`,
     'See dedicated workflow guides for [Preply tutors](/for/preply-tutors) and [italki tutors & teachers](/for/italki-tutors).',
   ],
@@ -68,7 +68,7 @@ export const onlineTutorsPage: MarketingPage = {
     {
       heading: 'What a subscription changes for your students and your prep time',
       paragraphs: [
-        `On Preply or italki, students stay when they can see progress: each lesson built on the words they already learned, a word list that grows, and their own page with flashcards. It also saves prep time, because every unpaid hour spent planning lowers your real hourly rate. ${brand} is **${priceText}** for unlimited lessons (after a **${trialText}**, no credit card required).`,
+        `On Cambly, Preply or italki, students stay when they can see progress: each lesson built on the words they already learned, a word list that grows, and their own page with flashcards. It also saves prep time, because every unpaid hour spent planning lowers your real hourly rate. ${brand} is **${priceText}** for unlimited lessons (after a **${trialText}**, no credit card required).`,
         'Want a practical routine for turning new students into long-term regulars? Read our guide on [how to personalise ESL lessons for one-to-one students](/guides/personalise-esl-lessons).',
       ],
     },
@@ -81,7 +81,7 @@ export const onlineTutorsPage: MarketingPage = {
   ],
   faq: [
     {
-      question: 'What is the best AI tool for ESL lessons on Preply and italki?',
+      question: 'What is the best AI tool for ESL lessons on Cambly, Preply and italki?',
       answer: `For one-to-one online tutors, ${brand} stands out because it builds a complete CEFR-levelled (A1–C2) conversation lesson on any topic in ${generationTime}, remembers each student’s vocabulary across lessons, includes recall flashcards, synonyms/antonyms, sentence frames, fill-in-the-blanks, sentence unscramble and deep discussion, and gives every student a private learner dashboard and downloadable study PDF.`,
     },
     {
@@ -101,7 +101,7 @@ export const onlineTutorsPage: MarketingPage = {
       answer: `Yes. Every new account includes a ${trialText} (${trialLessonsText}), with no credit card needed, and you keep every lesson you create.`,
     },
   ],
-  disclaimer: 'PlanWise ESL is not affiliated with or endorsed by Preply or italki. Those names belong to their respective owners.',
+  disclaimer: 'PlanWise ESL is not affiliated with or endorsed by Cambly, Preply or italki. Those names belong to their respective owners.',
   cta: {
     heading: 'Try it before your next online class',
     text: `Generate a real lesson for one of your current students in ${generationTime}. Your ${trialText} needs no credit card.`,
