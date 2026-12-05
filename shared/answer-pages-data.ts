@@ -2468,7 +2468,7 @@ export const answerPageData: AnswerPageData[] =
       {
         "heading": "How this page is different",
         "paragraphs": [
-          "[CEFR levels explained](/guides/cefr-levels-explained) describes what each level looks like. [Prepare a trial lesson in 10 minutes](/guides/prepare-trial-lesson-in-10-minutes) covers preparation. This page is the in-class routine for deciding where to start."
+          "[CEFR levels explained](/guides/cefr-levels-explained) describes what each level looks like. [Prepare a trial lesson in 10 minutes](/guides/prepare-trial-lesson-in-10-minutes) covers preparation. This page is the in-class routine for deciding where to start. Once you know the level, [British vs American English: what to teach adult students](/guides/british-vs-american-english-what-to-teach-adult-students) helps you choose which variety to model."
         ]
       },
       {
