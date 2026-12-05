@@ -146,6 +146,7 @@ export interface IStorage {
   getPublicLessons(page?: number, pageSize?: number, search?: string, cefrLevel?: string, category?: string): Promise<{ lessons: Lesson[], total: number }>;
   getPublicLessonSummaries(cefrLevel?: string): Promise<Array<Pick<Lesson, 'id' | 'title' | 'cefrLevel' | 'publicCategory' | 'createdAt' | 'publicSlug' | 'publicLevel' | 'tags'>>>;
   getPublicLessonsWithContent(): Promise<Array<Pick<Lesson, 'id' | 'title' | 'cefrLevel' | 'publicCategory' | 'createdAt' | 'publicSlug' | 'publicLevel' | 'tags' | 'isPublic' | 'content'>>>;
+  getPublicLessonContentsByIds(ids: number[]): Promise<Array<Pick<Lesson, 'id' | 'content'>>>;
   getPublicTagCandidates(afterId: number, limit: number): Promise<PublicTagSource[]>;
   applyReviewedPublicTags(approvals: Array<{ id: number; fingerprint: string; tags: PublicLessonTag[] }>): Promise<number>;
   findPublicTagLessons(search: string, afterId: number, limit: number): Promise<Array<{ id: number; title: string; cefrLevel: string; tags: string[] | null }>>;
@@ -1281,6 +1282,17 @@ export class DatabaseStorage implements IStorage {
       .where(eq(lessons.isPublic, true))
       .orderBy(desc(lessons.createdAt));
     return rows.map((row) => ({ ...row, tags: publicTags(row.tags) }));
+  }
+
+  // Content of the given public lessons only (never private ones), for the
+  // short excerpts on the level-by-theme browse pages.
+  async getPublicLessonContentsByIds(ids: number[]) {
+    const unique = Array.from(new Set(ids.filter((id) => Number.isInteger(id))));
+    if (!unique.length) return [];
+    return db
+      .select({ id: lessons.id, content: lessons.content })
+      .from(lessons)
+      .where(and(eq(lessons.isPublic, true), inArray(lessons.id, unique)));
   }
 
   // Lightweight list of every public lesson (no content), for the crawlable

@@ -793,12 +793,98 @@ export interface LessonSummary {
   createdAt: Date | string;
 }
 
-function lessonCardHtml(l: LessonSummary): string {
+/** A short excerpt of a public lesson's own content, shown on level-by-theme pages. */
+export interface LessonSnippet {
+  words: string[];
+  /** "term: short definition" for each word that has a definition. */
+  meanings: string[];
+  opening: string;
+  /** One warm-up and one discussion question, when the lesson has them. */
+  questions: string[];
+}
+
+/** The first one or two sentences of a text, at most `max` characters. */
+function firstSentences(text: string, max: number): string {
+  const sentences = text.replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) ?? [];
+  let out = '';
+  for (const raw of sentences.slice(0, 2)) {
+    const next = out ? `${out} ${raw.trim()}` : raw.trim();
+    if (next.length > max && out) break;
+    out = next;
+  }
+  return out.length > max ? truncate(out, max) : out;
+}
+
+/**
+ * From a lesson's own public content: its target words, the opening of its
+ * reading and one discussion question. Never reads topic, notes or answers.
+ */
+export function lessonSnippet(content: unknown): LessonSnippet {
+  const sections = sectionsOf(content);
+  const vocab = sections
+    .filter((s) => s?.type === 'vocabulary')
+    .flatMap((s) => arr(s.words))
+    .map((w) => ({ term: str(w?.term) || str(w?.word), def: str(w?.definition) || str(w?.coreDefinition) }))
+    .filter((w) => w.term)
+    .slice(0, 6);
+  const words = vocab.map((w) => w.term);
+  const meanings = vocab.filter((w) => w.def).map((w) => `${w.term}: ${truncate(w.def, 110)}`);
+  const reading = sections.find((s) => s?.type === 'reading');
+  const firstPara = arr(reading?.paragraphs).map(str).find(Boolean) ?? '';
+  const questionOf = (types: string[]) =>
+    sections
+      .filter((s) => s && types.includes(s.type))
+      .flatMap((s) => arr(s.questions).map(questionText))
+      .find(Boolean) ?? '';
+  return {
+    words,
+    meanings,
+    opening: firstSentences(firstPara, 320),
+    questions: [questionOf(['warmup', 'warm-up']), questionOf(['discussion', 'speaking'])].filter(Boolean),
+  };
+}
+
+function lessonCardHtml(l: LessonSummary, snippet?: LessonSnippet): string {
   const label = categoryLabel(l.publicCategory);
+  const extra = snippet
+    ? `${snippet.opening ? `\n        <p>${e(snippet.opening)}</p>` : ''}${snippet.words.length ? `\n        <p><strong>Key words:</strong> ${e(snippet.words.join(', '))}</p>` : ''}${snippet.meanings.length ? `\n        <ul>${snippet.meanings.map((m) => `<li>${e(m)}</li>`).join('')}</ul>` : ''}${snippet.questions.length ? `\n        <p><strong>Talk about it:</strong> ${e(snippet.questions.join(' '))}</p>` : ''}`
+    : '';
   return `<article class="lp-card">
         <h3><a href="${e(lessonPath(l))}">${e(l.title)}</a></h3>
-        <p class="lp-meta"><span class="lp-tag">${e(l.cefrLevel)}</span>${label ? `<span class="lp-tag">${e(label)}</span>` : ''}</p>
+        <p class="lp-meta"><span class="lp-tag">${e(l.cefrLevel)}</span>${label ? `<span class="lp-tag">${e(label)}</span>` : ''}</p>${extra}
       </article>`;
+}
+
+const SNIPPET_CACHE_MS = 10 * 60 * 1000;
+const snippetCache = new Map<number, { at: number; snippet: LessonSnippet }>();
+
+/** Excerpts for the given public lessons. Empty when they cannot be loaded: the page still renders. */
+async function loadSnippets(ids: number[]): Promise<Map<number, LessonSnippet>> {
+  const out = new Map<number, LessonSnippet>();
+  const missing: number[] = [];
+  const now = Date.now();
+  for (const id of ids) {
+    const hit = snippetCache.get(id);
+    if (hit && now - hit.at < SNIPPET_CACHE_MS) out.set(id, hit.snippet);
+    else missing.push(id);
+  }
+  if (missing.length) {
+    try {
+      const rows = arr(await storage.getPublicLessonContentsByIds(missing));
+      for (const row of rows) {
+        const snippet = lessonSnippet(row.content);
+        snippetCache.set(row.id, { at: now, snippet });
+        out.set(row.id, snippet);
+      }
+    } catch (error) {
+      console.error('Lesson excerpts unavailable for a library page:', error);
+    }
+  }
+  return out;
+}
+
+export function clearLessonSnippetCache(): void {
+  snippetCache.clear();
 }
 
 function levelLinksHtml(current?: string, topic?: PublicLessonTag, counts?: Map<string, number>): string {
@@ -873,6 +959,7 @@ export function buildLessonIndexHtml(
   level?: string,
   topic?: PublicLessonTag,
   allLessonsForThemes?: LessonSummary[],
+  snippets?: Map<number, LessonSnippet>,
 ): string {
   const isMainIndex = !level && !topic;
   const topicLabel = topic ? PUBLIC_LESSON_TAGS[topic] : '';
@@ -895,7 +982,13 @@ export function buildLessonIndexHtml(
 
   let listing: string;
   if (level) {
-    listing = lessons.map(lessonCardHtml).join('\n');
+    listing = lessons.map((l) => lessonCardHtml(l, topic ? snippets?.get(l.id) : undefined)).join('\n');
+    if (topic && snippets?.size) {
+      const words = [...new Set(lessons.flatMap((l) => snippets.get(l.id)?.words ?? []))];
+      if (words.length) {
+        listing = `<p>Together these ${lessons.length} lessons teach ${words.length} target words, including ${e(joinList(words.slice(0, 12)))}.</p>\n${listing}`;
+      }
+    }
   } else {
     listing = CEFR_LEVELS.map((lv) => {
       const inLevel = lessons.filter((l) => l.cefrLevel === lv);
@@ -904,7 +997,7 @@ export function buildLessonIndexHtml(
       const toLevelTopic = !!topic && hasLevelTopicPage(counts, lv, topic);
       const href = toLevelTopic ? levelTopicPath(lv, topic!) : `/esl-lessons/${lv.toLowerCase()}`;
       const text = toLevelTopic ? `${lv} ${e(topicLabel)} lessons (${inLevel.length})` : `${lv} ${e(CEFR_LEVEL_NAMES[lv])}`;
-      return `<section><h2><a href="${e(href)}">${text}</a></h2>${inLevel.map(lessonCardHtml).join('\n')}</section>`;
+      return `<section><h2><a href="${e(href)}">${text}</a></h2>${inLevel.map((l) => lessonCardHtml(l)).join('\n')}</section>`;
     }).join('\n');
   }
 
@@ -1123,7 +1216,7 @@ async function prerenderLevelTopicIndex(template: string, level: CefrLevel, topi
       ogType: 'website',
       structuredData: [itemList, breadcrumbSchema],
     },
-    buildLessonIndexHtml(lessons, level, topic, allLessons),
+    buildLessonIndexHtml(lessons, level, topic, allLessons, await loadSnippets(lessons.map((l) => l.id))),
   );
 }
 

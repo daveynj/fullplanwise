@@ -301,6 +301,36 @@ ${relatedHtml}`;
   });
 }
 
+const SAMPLE_QUESTIONS_PER_TOPIC = 6;
+
+/** Up to six questions from different lessons, spread across the topic's levels, one per lesson. */
+export function sampleQuestions(items: LessonQuestions[]): Array<{ level: string; question: string }> {
+  const picked: Array<{ level: string; question: string }> = [];
+  const seen = new Set<string>();
+  const step = Math.max(1, items.length / SAMPLE_QUESTIONS_PER_TOPIC);
+  for (let i = 0; i < items.length && picked.length < SAMPLE_QUESTIONS_PER_TOPIC; i += step) {
+    const { lesson, questions } = items[Math.floor(i)];
+    const question = questions[Math.floor(questions.length / 2)];
+    if (!question || seen.has(question)) continue;
+    seen.add(question);
+    picked.push({ level: lesson.cefrLevel, question });
+  }
+  return picked;
+}
+
+/** One hub section: the topic, its real counts, sample questions and a link to each level's questions. */
+function topicSampleHtml(tag: PublicLessonTag, items: LessonQuestions[]): string {
+  const path = `${CONVERSATION_QUESTIONS_PATH}/${tag}`;
+  const levels = levelsIn(items);
+  const sample = sampleQuestions(items);
+  return `<section>
+<h2><a href="${e(path)}">${e(PUBLIC_LESSON_TAGS[tag])} conversation questions</a></h2>
+<p>${plural(countQuestions(items), 'question', 'questions')} from ${plural(items.length, 'lesson', 'lessons')}, at ${levels.length === 1 ? `level ${levels[0]}` : `${levels.length} levels`}. A few to start with:</p>
+<ul>${sample.map((s) => `<li>${e(s.question)} (${e(s.level)})</li>`).join('')}</ul>
+<p>Questions by level: ${levels.map((lv) => `<a href="${e(`${path}#${lv.toLowerCase()}`)}">${e(lv)}</a>`).join(' &middot; ')}</p>
+</section>`;
+}
+
 export function buildConversationQuestionsHubHtml(groups: Map<PublicLessonTag, LessonQuestions[]>): string {
   const tags = topicOrder(groups.keys(), groups);
   const title = 'Conversation questions by topic: free ESL discussion questions | PlanWise ESL';
@@ -338,6 +368,7 @@ ${tags
   })
   .join('\n')}
 </ul>
+${tags.map((t) => topicSampleHtml(t, groups.get(t)!)).join('\n')}
 <aside class="cta"><p>Teaching one student? Type their first name, pick their level and a topic: a finished lesson in 1&ndash;2 minutes</p><a class="button" href="/auth?register=true&amp;source=questions&amp;redirect=${e(encodeURIComponent('/generate'))}" rel="nofollow">Make a lesson</a></aside>
 <p><a href="/esl-lessons">Browse all free lessons</a> &middot; <a href="/how-it-works">How PlanWise ESL works</a></p>`;
 
