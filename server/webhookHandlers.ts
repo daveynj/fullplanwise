@@ -10,13 +10,19 @@ export function isInvoiceEventWithoutId(event: any): boolean {
   return event.type.startsWith('invoice.') && !event.data?.object?.id;
 }
 
-function isSignatureError(error: unknown): boolean {
+// stripe-replit-sync 1.0.0 passes an invoice with no id straight to an INSERT
+// into "stripe"."invoices", whose "id" column is
+//   GENERATED ALWAYS AS ((_raw_data->>'id')::TEXT) STORED, PRIMARY KEY
+// (dist/migrations/0050_rename_id_to_match_stripe_api.sql), so Postgres rejects
+// it with error code 23502 and the message:
+//   null value in column "id" of relation "invoices" violates not-null constraint
+const MISSING_INVOICE_ID_ERROR =
+  /^null value in column "id" of relation "invoices" violates not-null constraint$/;
+
+export function isMissingInvoiceIdError(error: unknown): boolean {
   const e = error as any;
-  return (
-    e?.type === 'StripeSignatureVerificationError' ||
-    e?.name === 'StripeSignatureVerificationError' ||
-    /signature/i.test(String(e?.message ?? ''))
-  );
+  if (e?.code !== undefined && e.code !== '23502') return false;
+  return MISSING_INVOICE_ID_ERROR.test(String(e?.message ?? ''));
 }
 
 export class WebhookHandlers {
@@ -43,7 +49,7 @@ export class WebhookHandlers {
     try {
       await sync.processWebhook(payload, signature);
     } catch (error) {
-      if (!isSignatureError(error) && isInvoiceEventWithoutId(event)) {
+      if (isInvoiceEventWithoutId(event) && isMissingInvoiceIdError(error)) {
         // Nothing to store for these: answer 200 so Stripe does not retry.
         console.warn(
           `Stripe webhook: skipped ${event.type} event ${event.id ?? '(no id)'} with no invoice id`

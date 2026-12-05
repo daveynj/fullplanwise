@@ -15,6 +15,15 @@ import { WebhookHandlers } from "./webhookHandlers";
 
 const body = (event: unknown) => Buffer.from(JSON.stringify(event), "utf8");
 
+// What Postgres raises when the sync library inserts an invoice with no id.
+const missingIdError = () =>
+  Object.assign(
+    new Error('null value in column "id" of relation "invoices" violates not-null constraint'),
+    { code: "23502" },
+  );
+
+const upcoming = { id: "evt_u", type: "invoice.upcoming", data: { object: { object: "invoice" } } };
+
 let warn: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
   syncProcessWebhook.mockReset();
@@ -40,7 +49,7 @@ describe("WebhookHandlers.processWebhook", () => {
   });
 
   it("skips an invoice.upcoming event with no invoice id instead of failing", async () => {
-    syncProcessWebhook.mockRejectedValue(new Error("invoice has no id"));
+    syncProcessWebhook.mockRejectedValue(missingIdError());
     const event = {
       id: "evt_2",
       type: "invoice.upcoming",
@@ -78,6 +87,35 @@ describe("WebhookHandlers.processWebhook", () => {
     };
 
     await expect(WebhookHandlers.processWebhook(body(event), "bad")).rejects.toBe(err);
+    expect(handleSubscriptionWebhookEvent).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("still fails on any other error for an id-less invoice.upcoming event", async () => {
+    const err = new Error("Connection terminated unexpectedly");
+    syncProcessWebhook.mockRejectedValue(err);
+
+    await expect(WebhookHandlers.processWebhook(body(upcoming), "sig")).rejects.toBe(err);
+    expect(handleSubscriptionWebhookEvent).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("still fails on a missing webhook secret for an invoice.upcoming event", async () => {
+    const err = new Error(
+      "No webhook secret provided. Either create a managed webhook or configure stripeWebhookSecret.",
+    );
+    syncProcessWebhook.mockRejectedValue(err);
+
+    await expect(WebhookHandlers.processWebhook(body(upcoming), "sig")).rejects.toBe(err);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("still fails when sync throws on an invoice event that has an id", async () => {
+    const err = missingIdError();
+    syncProcessWebhook.mockRejectedValue(err);
+    const event = { id: "evt_5", type: "invoice.paid", data: { object: { id: "in_1" } } };
+
+    await expect(WebhookHandlers.processWebhook(body(event), "sig")).rejects.toBe(err);
     expect(handleSubscriptionWebhookEvent).not.toHaveBeenCalled();
     expect(warn).not.toHaveBeenCalled();
   });
