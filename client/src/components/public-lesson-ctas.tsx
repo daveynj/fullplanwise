@@ -1,5 +1,9 @@
 import { BookOpen } from "lucide-react";
 import { freeLessonUseRights } from "@shared/site-facts";
+import {
+  wordSheetLinkText, wordSheetPdfPath, wordSheetHtmlPath, wordSheetWordCount, wordSheetSentence, wordSheetHtmlSentence,
+  wordSheetPdfLabel, wordSheetHtmlLabel,
+} from "@shared/word-sheet";
 
 interface TopRemixBannerProps {
   title: string;
@@ -51,6 +55,23 @@ export function VocabFlashcardCTA({ href }: VocabFlashcardCTAProps) {
 /** Whether the lesson page shows the use-rights note: public lessons with content, in the normal (not class or full-screen) view. */
 export function showFreeLessonUseRights(lesson: { isPublic?: boolean | null }, hasContent: boolean, showExtras: boolean): boolean {
   return !!lesson.isPublic && hasContent && showExtras;
+}
+
+/** The free word sheet links on a public lesson (same words as the server-rendered page). Nothing when the lesson has no vocabulary. */
+export function WordSheetLinks({ lessonId, content }: { lessonId: number; content: unknown }) {
+  const count = wordSheetWordCount(content);
+  if (!count) return null;
+  return (
+    <section className="my-4 max-w-4xl mx-auto text-sm text-slate-700 print:hidden" data-testid="word-sheet-links" aria-labelledby="word-sheet-heading">
+      <h2 id="word-sheet-heading" className="font-semibold text-brand-navy">{wordSheetLinkText}</h2>
+      <p>
+        <a href={wordSheetPdfPath(lessonId)} target="_blank" rel="noopener noreferrer" className="underline font-medium text-brand-navy">{wordSheetPdfLabel}</a>
+        {" · "}
+        <a href={wordSheetHtmlPath(lessonId)} target="_blank" rel="noopener noreferrer" className="underline font-medium text-brand-navy">{wordSheetHtmlLabel}</a>
+      </p>
+      <p>{wordSheetSentence(count)} {wordSheetHtmlSentence}</p>
+    </section>
+  );
 }
 
 /** Use rights for a free public lesson, shown near the top of the page (same wording as the server-rendered page). */

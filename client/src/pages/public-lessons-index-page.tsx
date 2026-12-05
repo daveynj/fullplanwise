@@ -1119,7 +1119,7 @@ export default function PublicLessonsIndexPage() {
             </>
           ) : (
             <p className="mt-10 text-sm text-slate-600">
-              Every lesson is free to open and teach with no login (
+              Every lesson is free to open and teach with no login, and a printable PDF word sheet is included (
               <a href="/esl-lessons#how-to-teach-free-lessons" className="font-medium text-brand-navy underline underline-offset-2 hover:text-amber-700">
                 30- &amp; 60-minute teaching guide
               </a>
